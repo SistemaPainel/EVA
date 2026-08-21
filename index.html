@@ -155,10 +155,7 @@
                         
                         <div class="text-center pt-3 border-t border-slate-200 dark:border-slate-800 mt-2">
                             <div class="text-[10px] font-mono text-slate-500 mb-1">TOLERÂNCIA DE COR <span class="text-slate-700 dark:text-slate-300">±10%</span></div>
-                            <div class="font-mono text-4xl text-slate-700 dark:text-slate-200 mb-1">ΔE <span id="deltaEResult" class="font-bold text-indigo-600 dark:text-indigo-400">-</span></div>
-                            <div class="font-mono text-xs text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-2 bg-slate-100 dark:bg-slate-900 py-1 rounded">
-                                Compatibilidade: <span id="compatibilidadeResult" class="font-bold text-slate-400 text-sm">-</span>
-                            </div>
+                            <div class="font-mono text-4xl text-slate-700 dark:text-slate-200">ΔE <span id="deltaEResult" class="font-bold text-indigo-600 dark:text-indigo-400">-</span></div>
                         </div>
                     </div>
                     
@@ -331,8 +328,13 @@
                     ordensDetectadas[ordemStr] = {
                         ordem: ordemStr, formula: bn, corNome: cor, tipo: tipo, peso: peso, 
                         tol_cor: tol_cor, lista_tamanhos: esp_alvo, tol_esp: tol_esp,
-                        pigmentos: { branco: "", preto: "", vermelho: "", verde: "", amarelo: "", azul: "" }
+                        pigmentos: { branco: "", preto: "", vermelho: "", verde: "", amarelo: "", azul: "" },
+                        todos_componentes: []
                     };
+                }
+
+                if (materialNome !== "") {
+                    ordensDetectadas[ordemStr].todos_componentes.push(materialNome);
                 }
 
                 if (materialNome.includes("PIG MASTER") || 
@@ -395,8 +397,6 @@
                     document.getElementById('colorSwatchPadrao').style.backgroundImage = 'none';
                     document.getElementById('colorSwatchLido').style.backgroundImage = 'none';
                     document.getElementById('deltaEResult').innerText = '-';
-                    document.getElementById('compatibilidadeResult').innerText = '-';
-                    document.getElementById('compatibilidadeResult').className = 'font-bold text-slate-400 text-sm';
                     document.getElementById('thicknessResult').innerText = '-';
                     document.getElementById('lblEspessuraAlvo').innerText = '-';
                     document.getElementById('lblTolEsp').innerText = '-';
@@ -440,8 +440,6 @@
             document.getElementById('colorSwatchPadrao').style.backgroundImage = 'none';
             document.getElementById('colorSwatchLido').style.backgroundImage = 'none';
             document.getElementById('deltaEResult').innerText = '-';
-            document.getElementById('compatibilidadeResult').innerText = '-';
-            document.getElementById('compatibilidadeResult').className = 'font-bold text-slate-400 text-sm';
             
             document.getElementById('cardCorrecaoCor').classList.add('hidden');
             document.getElementById('cardCorrecaoCor').classList.remove('flex');
@@ -584,20 +582,10 @@
             const labLote = rgbToLab(imgLote.r, imgLote.g, imgLote.b);
             const deltaE = calculateDeltaE94(padraoFisico, labLote);
             
-            let compatibilidade = Math.max(0, 100 - (deltaE * 1.5)).toFixed(1);
-
             document.getElementById('colorSwatchLido').style.backgroundImage = `url(${imgLote.base64})`;
             document.getElementById('deltaEResult').innerText = deltaE.toFixed(2);
-            document.getElementById('compatibilidadeResult').innerText = compatibilidade + '%';
             
             const corAprovada = deltaE <= fichaAtual.tol_cor;
-            
-            const compatEl = document.getElementById('compatibilidadeResult');
-            if (corAprovada) {
-                compatEl.className = "font-bold text-emerald-500 dark:text-emerald-400 text-sm";
-            } else {
-                compatEl.className = "font-bold text-rose-500 dark:text-rose-400 text-sm";
-            }
             
             const bdgCor = document.getElementById('colorBadge');
             bdgCor.className = corAprovada 
@@ -652,7 +640,18 @@
                 
                 if(sugestoes.length === 0) sugestoes.push(`<li><i class="fas fa-info-circle text-amber-500 mr-2"></i>Desvios distribuídos. Recomendado reprocessar amostra antes de adicionar pigmento.</li>`);
 
-                document.getElementById('listaCorrecao').innerHTML = sugestoes.join('');
+                let htmlComponentes = '';
+                if (fichaAtual.todos_componentes && fichaAtual.todos_componentes.length > 0) {
+                    htmlComponentes = `
+                    <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700">
+                        <div class="text-[10px] text-slate-500 font-mono mb-3 tracking-widest uppercase"><i class="fas fa-list-ul mr-1"></i> Fórmula Completa Mapeada (${fichaAtual.formula}):</div>
+                        <ul class="text-[11px] font-mono text-slate-600 dark:text-slate-400 space-y-2 bg-slate-100 dark:bg-slate-900/50 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
+                            ${fichaAtual.todos_componentes.map(comp => `<li><i class="fas fa-vial text-indigo-400 mr-2"></i>${comp}</li>`).join('')}
+                        </ul>
+                    </div>`;
+                }
+
+                document.getElementById('listaCorrecao').innerHTML = sugestoes.join('') + htmlComponentes;
                 document.getElementById('pesoCorrecao').innerText = pesoBase;
                 cardCorrecao.classList.remove('hidden');
                 cardCorrecao.classList.add('flex');
