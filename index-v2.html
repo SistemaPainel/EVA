@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark transition-colors duration-500">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estação de Inspeção Automatizada</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', }
+    </script>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        .camera-container { position: relative; width: 100%; max-width: 500px; margin: 0 auto; border-radius: 0.75rem; overflow: hidden; box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.2); border: 2px solid var(--tw-border-opacity); background: #000; }
+        .dark .camera-container { box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5); }
+        #videoElement { width: 100%; display: block; }
+        
+        .target-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100px; height: 100px; border: 2px solid rgba(99, 102, 241, 0.4); box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.4); pointer-events: none; transition: all 0.3s ease; }
+        .dark .target-overlay { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.6); }
+        .target-overlay::before, .target-overlay::after { content: ''; position: absolute; width: 15px; height: 15px; border-color: #6366f1; border-style: solid; }
+        .target-overlay::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+        .target-overlay::after { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+        .target-label { position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); color: #6366f1; font-size: 10px; font-weight: bold; font-family: monospace; letter-spacing: 1px; white-space: nowrap; }
+        
+        .scanner-fx { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(99, 102, 241, 0) 0%, rgba(99, 102, 241, 0.1) 49%, rgba(99, 102, 241, 0.8) 50%, rgba(99, 102, 241, 0.1) 51%, rgba(99, 102, 241, 0) 100%); background-size: 100% 200%; animation: scan-sweep 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; z-index: 20; pointer-events: none; mix-blend-mode: screen; }
+        @keyframes scan-sweep { 0% { background-position: 0 -100%; } 100% { background-position: 0 100%; } }
+        .scanning .scanner-fx { display: block; }
+        .scanning .target-overlay { border-color: #4f46e5; box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.7); }
+        .dark .scanning .target-overlay { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.8); }
+        .scanning .target-overlay::before, .scanning .target-overlay::after { border-color: #4f46e5; }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-100 font-sans selection:bg-indigo-500 selection:text-white transition-colors duration-500">
+    
+    <nav class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-md dark:shadow-2xl relative z-10 transition-colors duration-500">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-satellite-dish text-2xl text-indigo-600 dark:text-indigo-500"></i>
+                <span class="text-xl font-black tracking-widest text-slate-800 dark:text-slate-200">Spectra   <span class="text-indigo-600 dark:text-indigo-500 font-light">VISION</span></span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="themeToggle" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i id="themeIcon" class="fas fa-sun text-amber-500 text-lg"></i>
+                </button>
+                
+                <button onclick="toggleModal('modalImport')" class="bg-indigo-100 dark:bg-indigo-600/20 hover:bg-indigo-200 dark:hover:bg-indigo-600/40 text-xs px-4 py-2 rounded-lg text-indigo-700 dark:text-indigo-300 transition border border-indigo-200 dark:border-indigo-500/30">
+                    <i class="fas fa-database mr-1"></i> Sincronizar ERP
+                </button>
+                <div id="statusFirebase" class="text-indigo-600 dark:text-indigo-400 text-xs font-mono font-bold tracking-wider">
+                    <i class="fas fa-spinner fa-spin mr-1"></i> INITIALIZING...
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MODAL ERP -->
+    <div id="modalImport" class="fixed inset-0 bg-slate-900/50 dark:bg-slate-950/90 z-50 hidden flex justify-center items-center backdrop-blur-md transition-all">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-2xl dark:shadow-[0_0_50px_-12px_rgba(79,70,229,0.5)] w-full max-w-4xl border border-slate-200 dark:border-indigo-500/30">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h2 class="text-xl font-bold text-indigo-700 dark:text-indigo-300"><i class="fas fa-project-diagram mr-2"></i>Mapeamento de Estrutura ERP</h2>
+                <button onclick="toggleModal('modalImport')" class="text-slate-400 hover:text-rose-500 transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <textarea id="txtERPData" class="w-full h-48 p-4 font-mono border-2 border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-300 whitespace-pre focus:border-indigo-500 outline-none transition" placeholder="Cole as 14 colunas padronizadas do ERP aqui..."></textarea>
+            <div class="mt-4 flex items-center justify-between">
+                <div id="importLog" class="text-xs text-emerald-600 dark:text-emerald-400 font-mono h-12 overflow-y-auto w-2/3">Aguardando dados...</div>
+                <button id="btnProcessImport" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold text-sm tracking-wide transition shadow-lg">PROCESSAR DADOS</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-0">
+        
+        <!-- Coluna Esquerda (Câmera e Controles) -->
+        <div class="lg:col-span-5 flex flex-col space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-5 border border-slate-200 dark:border-slate-800 transition-colors duration-500">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-sm font-bold text-slate-500 dark:text-slate-400 tracking-widest uppercase"><i class="fas fa-crosshairs mr-2 text-indigo-500"></i>Sensor Óptico</h2>
+                    <span class="flex h-3 w-3"><span class="animate-ping absolute inline-flex h-3 w-3 rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span></span>
+                </div>
+                
+                <div id="cameraWrapper" class="camera-container border-slate-300 dark:border-slate-700 mb-6">
+                    <video id="videoElement" autoplay playsinline></video>
+                    <div class="scanner-fx"></div>
+                    <div class="target-overlay">
+                        <div class="target-label">ÁREA DE AMOSTRA</div>
+                    </div>
+                    <canvas id="canvas" class="hidden"></canvas>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 mb-4 transition-colors">
+                    <label class="block text-xs font-mono text-slate-500 mb-2 uppercase tracking-wider">Insira a Ordem de Produção</label>
+                    <div class="flex space-x-2">
+                        <input type="text" id="barcodeInput" placeholder="16XXXXXX" autofocus autocomplete="off" class="w-full p-3 text-lg font-mono border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-emerald-600 dark:text-emerald-400 outline-none transition uppercase">
+                        <button id="btnBuscar" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 rounded-lg transition shadow-lg"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+
+                <!-- FICHA CARREGADA -->
+                <div id="fichaCarregada" class="hidden bg-indigo-50 dark:bg-indigo-950/30 p-4 rounded-xl border border-indigo-200 dark:border-indigo-500/30 transition-all relative overflow-hidden">
+                    <div id="badgeMestre" class="hidden absolute top-0 right-0 bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-l border-b border-emerald-200 dark:border-emerald-500/30 text-[9px] font-mono tracking-widest px-2 py-1 rounded-bl-lg shadow-sm">RECEITA MAPEADA</div>
+                    <div class="text-[10px] text-indigo-500 dark:text-indigo-400/70 font-mono mb-1">DADOS DA ORDEM</div>
+                    <h3 class="font-mono text-xl text-slate-800 dark:text-slate-100 mb-3 border-b border-indigo-200 dark:border-indigo-500/20 pb-2">OP: <span id="lblOrdem" class="text-indigo-600 dark:text-indigo-400 font-bold"></span></h3>
+                    <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-xs font-mono text-slate-600 dark:text-slate-400">
+                        <div><span class="text-slate-400 dark:text-slate-500">Form:</span> <span id="lblFormula" class="text-indigo-700 dark:text-indigo-300 font-bold"></span></div>
+                        <div><span class="text-slate-400 dark:text-slate-500">Cor:</span> <span id="lblCor" class="text-slate-800 dark:text-slate-200 font-bold"></span></div>
+                        <div><span class="text-slate-400 dark:text-slate-500">Tipo:</span> <span id="lblTipo" class="text-amber-600 dark:text-amber-400 font-bold"></span></div>
+                        <div><span class="text-slate-400 dark:text-slate-500">Peso:</span> <span id="lblPeso" class="text-slate-800 dark:text-slate-200"></span><span class="text-slate-400 dark:text-slate-600">kg</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTROLES -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-5 border border-slate-200 dark:border-slate-800 transition-colors">
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btnCapturarPadrao" disabled class="bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700 cursor-not-allowed">
+                        <i class="fas fa-fingerprint text-xl block mb-1"></i> PADRÃO
+                    </button>
+                    <button id="btnInspecionarLote" disabled class="bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700 cursor-not-allowed">
+                        <i class="fas fa-layer-group text-xl block mb-1"></i> LOTE
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coluna Direita (Análise IA) -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden relative transition-colors duration-500">
+            <div class="absolute inset-0 opacity-50 dark:opacity-100 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMTQ4LDE2MywxODQsMC4wNSkiLz48L3N2Zz4=')] dark:bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wMykiLz48L3N2Zz4=')] z-0 pointer-events-none"></div>
+            
+            <div class="p-6 relative z-10 flex-grow flex flex-col">
+                <h2 class="text-sm font-bold text-slate-500 dark:text-slate-400 tracking-widest uppercase mb-6 flex items-center"><i class="fas fa-brain mr-2 text-indigo-500"></i>Motor Analítico CIE94 + IA</h2>
+                
+                <div id="statusBanner" class="w-full py-5 rounded-xl text-center font-mono font-bold text-xl mb-6 bg-slate-50 dark:bg-slate-950 text-slate-400 dark:text-slate-600 border border-slate-200 dark:border-slate-800 uppercase tracking-widest shadow-inner transition-colors">
+                    Aguardando Referência
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <!-- PAINEL COR -->
+                    <div class="p-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 relative shadow-inner transition-colors">
+                        <span id="colorBadge" class="absolute top-4 right-4 px-3 py-1.5 text-xs font-mono font-black tracking-widest rounded bg-slate-200 dark:bg-slate-800 text-slate-500">STANDBY</span>
+                        <h3 class="font-mono text-xs text-slate-500 dark:text-slate-400 mb-4 uppercase tracking-wider">Espectrometria</h3>
+                        
+                        <div class="flex items-center justify-between mb-4 px-2 mt-4">
+                            <div class="flex flex-col items-center">
+                                <div id="colorSwatchPadrao" class="w-14 h-14 rounded-lg border border-slate-300 dark:border-slate-600 shadow-md bg-white dark:bg-slate-900 bg-cover bg-center mb-2"></div>
+                                <span class="text-[9px] font-mono text-slate-500">REF (L*)</span>
+                            </div>
+                            <div class="text-slate-400 dark:text-slate-700"><i class="fas fa-random text-xl"></i></div>
+                            <div class="flex flex-col items-center">
+                                <div id="colorSwatchLido" class="w-14 h-14 rounded-lg border border-slate-300 dark:border-slate-600 shadow-md bg-white dark:bg-slate-900 bg-cover bg-center mb-2"></div>
+                                <span class="text-[9px] font-mono text-slate-500">AMOSTRA</span>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center pt-3 border-t border-slate-200 dark:border-slate-800 mt-2">
+                            <div class="text-[10px] font-mono text-slate-500 mb-1">TOLERÂNCIA DE COR <span class="text-slate-700 dark:text-slate-300">±10%</span></div>
+                            <div class="font-mono text-4xl text-slate-700 dark:text-slate-200 mb-1">ΔE <span id="deltaEResult" class="font-bold text-indigo-600 dark:text-indigo-400">-</span></div>
+                            <div class="font-mono text-xs text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-2 bg-slate-100 dark:bg-slate-900 py-1 rounded">
+                                Compatibilidade: <span id="compatibilidadeResult" class="font-bold text-slate-400 text-sm">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- PAINEL ESPESSURA AUTOMÁTICA -->
+                    <div class="p-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 relative shadow-inner flex flex-col justify-between transition-colors">
+                        <div>
+                            <span id="thicknessBadge" class="absolute top-4 right-4 px-3 py-1.5 text-xs font-mono font-black tracking-widest rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/30">BASE ERP</span>
+                            <h3 class="font-mono text-xs text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Dimensional (Info)</h3>
+                            <div class="grid grid-cols-2 gap-2 text-xs font-mono mb-4 mt-4">
+                                <div class="bg-white dark:bg-slate-900 p-2 rounded border border-slate-200 dark:border-slate-800">
+                                    <span class="block text-[10px] text-slate-400 dark:text-slate-500">TARGET ERP</span>
+                                    <span id="lblEspessuraAlvo" class="text-slate-600 dark:text-slate-300 font-bold text-lg">-</span>
+                                </div>
+                                <div class="bg-white dark:bg-slate-900 p-2 rounded border border-slate-200 dark:border-slate-800">
+                                    <span class="block text-[10px] text-slate-400 dark:text-slate-500">TOLERÂNCIA (±10%)</span>
+                                    <span class="text-slate-600 dark:text-slate-300 font-bold text-lg">±<span id="lblTolEsp">-</span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div class="font-mono text-5xl font-black text-slate-700 dark:text-slate-200">
+                                <span id="thicknessResult">-</span><span class="text-lg font-normal text-slate-400 dark:text-slate-600 ml-1">mm</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAINEL DE SUGESTÃO -->
+                <div id="cardCorrecaoCor" class="hidden mb-6 flex-col">
+                    <div class="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 rounded-t-xl p-4">
+                        <h3 class="font-mono text-sm font-bold text-rose-600 dark:text-rose-400 tracking-wider flex items-center">
+                            <i class="fas fa-exclamation-triangle mr-2 text-rose-500"></i> PRESCRIÇÃO TÉCNICA DE CORREÇÃO
+                        </h3>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-slate-950 border-x border-b border-rose-200 dark:border-rose-900/50 rounded-b-xl p-4 transition-colors">
+                        <div id="vetorLab" class="mb-4 p-3 bg-slate-50 dark:bg-slate-900/80 rounded border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300">
+                            <!-- Injetado via JS -->
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800">
+                            <div class="text-[10px] text-slate-500 font-mono mb-2 tracking-widest uppercase">Diretrizes Estequiométricas Baseadas em <span id="pesoCorrecao" class="text-indigo-600 dark:text-indigo-400 font-bold"></span>kg</div>
+                            <ul id="listaCorrecao" class="text-sm font-mono text-slate-700 dark:text-slate-300 space-y-3"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LOG DA IA -->
+                <div class="mt-auto h-24 bg-slate-100 dark:bg-black/50 rounded-lg p-3 overflow-y-auto font-mono text-[10px] text-emerald-700 dark:text-emerald-500/70 border border-slate-200 dark:border-slate-800 transition-colors" id="logArea">
+                    [SYS] Módulo de interface adaptável carregado.<br>
+                    [SYS] Motor Dimensional configurado para extração passiva ("N/A").<br>
+                    [SYS] Validação do lote focada exclusivamente em Espectrometria.<br>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getDatabase, ref, update, get, child } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        // CONFIGURAÇÃO DO FIREBASE
+        const firebaseConfig = {
+            databaseURL: "https://projeto-hackton-618ca-default-rtdb.firebaseio.com",
+            projectId: "projeto-hackton-618ca"
+        };
+        
+        try {
+            const app = initializeApp(firebaseConfig);
+            window.db = getDatabase(app);
+            document.getElementById('statusFirebase').innerHTML = '<i class="fas fa-wifi text-emerald-500 dark:text-emerald-400 mr-1"></i> ERP Online';
+        } catch(e) {
+            console.error("Erro ao conectar:", e);
+            document.getElementById('statusFirebase').innerHTML = '<i class="fas fa-exclamation-triangle text-rose-500 dark:text-rose-400 mr-1"></i> Erro DB';
+        }
+
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        
+        if (document.documentElement.classList.contains('dark')) {
+            themeIcon.className = 'fas fa-sun text-amber-500 text-lg';
+        } else {
+            themeIcon.className = 'fas fa-moon text-indigo-600 text-lg';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            if (document.documentElement.classList.contains('dark')) {
+                themeIcon.className = 'fas fa-sun text-amber-500 text-lg';
+            } else {
+                themeIcon.className = 'fas fa-moon text-indigo-600 text-lg';
+            }
+        });
+
+        const video = document.getElementById('videoElement');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const logArea = document.getElementById('logArea');
+        const barcodeInput = document.getElementById('barcodeInput');
+        const btnCapturarPadrao = document.getElementById('btnCapturarPadrao');
+        const btnInspecionarLote = document.getElementById('btnInspecionarLote');
+        const cameraWrapper = document.getElementById('cameraWrapper');
+        
+        let fichaAtual = null, padraoFisico = null, base64Padrao = null, receitaAtual = null, isPadraoNovo = false;
+
+        window.toggleModal = function(id) { document.getElementById(id).classList.toggle('hidden'); }
+        function addLog(msg) { logArea.innerHTML += `[${new Date().toLocaleTimeString('pt-BR', {hour12: false})}] ${msg}<br>`; logArea.scrollTop = logArea.scrollHeight; }
+
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(stream => video.srcObject = stream);
+        }
+
+        document.getElementById('btnProcessImport').addEventListener('click', async () => {
+            if(!window.db) {
+                document.getElementById('importLog').innerHTML = "<span class='text-rose-500'>[ERRO FATAL] Sem conexão com a rede de dados.</span>";
+                return;
+            }
+            
+            let rawData = document.getElementById('txtERPData').value.trim();
+            if(!rawData) return;
+            
+            const btn = document.getElementById('btnProcessImport');
+            btn.innerHTML = "PROCESSANDO..."; btn.disabled = true;
+            
+            const linhas = rawData.split('\n');
+            const ordensDetectadas = {};
+            
+            for (let i = 0; i < linhas.length; i++) {
+                const colunas = linhas[i].split('\t'); 
+                const ordemStr = colunas[0] ? colunas[0].trim() : "";
+                if(!/16\d{6}/.test(ordemStr)) continue;
+                
+                const materialNome = colunas[3] ? colunas[3].trim().toUpperCase() : "";
+                const produtoCod = colunas[8] ? colunas[8].trim().toUpperCase() : "";
+                const nomeProduto = colunas[9] ? colunas[9].trim().toUpperCase() : "";
+                const corResumida = colunas[11] ? colunas[11].trim().toUpperCase() : "";
+                
+                let pesoStr = colunas[13] || colunas[7] || "0";
+                let peso = parseFloat(pesoStr.replace(',', '.'));
+                if (isNaN(peso)) peso = 0; 
+                
+                const formulaMatch = produtoCod.match(/BN\d{4,5}/) || nomeProduto.match(/BN\d{4,5}/) || ["N/A"];
+                let bn = formulaMatch[0];
+
+                if (!ordensDetectadas[ordemStr]) {
+                    let tipo = "MANTA", cor = "INDEFINIDA";
+                    let esp_alvo = "N/A";
+                    let tol_esp = "-";
+                    let tol_cor = 10.0; 
+                    
+                    if (nomeProduto.includes("PCTD") || nomeProduto.includes("PCT") || nomeProduto.includes("PICOTADO")) {
+                        tipo = "PCTD";
+                    } else { 
+                        const mm = nomeProduto.match(/(\d+,\d+)\s*MM/); 
+                        if(mm) {
+                            esp_alvo = parseFloat(mm[1].replace(',','.')); 
+                            tol_esp = esp_alvo * 0.10;
+                        }
+                    }
+
+                    const baseBuscaCor = (corResumida + " " + nomeProduto).toUpperCase();
+                    if(baseBuscaCor.includes("PRETO")||baseBuscaCor.includes("PTO")){ cor="PRETO"; }
+                    else if(baseBuscaCor.includes("VERMELHO")||baseBuscaCor.includes("VRM")){ cor="VERMELHO"; }
+                    else if(baseBuscaCor.includes("BRANCO")||baseBuscaCor.includes("BCO")){ cor="BRANCO"; }
+                    else if(baseBuscaCor.includes("CINZA")||baseBuscaCor.includes("CZA")){ cor="CINZA"; }
+                    else if(baseBuscaCor.includes("AZUL")||baseBuscaCor.includes("AZL")){ cor="AZUL"; }
+                    else if(baseBuscaCor.includes("AMARELO")||baseBuscaCor.includes("AMR")){ cor="AMARELO"; }
+                    else if(baseBuscaCor.includes("ROSA")||baseBuscaCor.includes("RSA")){ cor="ROSA"; }
+                    else if(corResumida) { cor = corResumida; } 
+
+                    ordensDetectadas[ordemStr] = {
+                        ordem: ordemStr, formula: bn, corNome: cor, tipo: tipo, peso: peso, 
+                        tol_cor: tol_cor, lista_tamanhos: esp_alvo, tol_esp: tol_esp,
+                        pigmentos: { branco: "", preto: "", vermelho: "", verde: "", amarelo: "", azul: "" }
+                    };
+                }
+
+                if (materialNome.includes("PIG MASTER") || 
+                    materialNome.includes("PIGMENTO") || 
+                    materialNome.includes("MASTER") || 
+                    materialNome.includes("CORANTE") || 
+                    materialNome.includes("BASE") || 
+                    materialNome.includes("MB")) {
+                    
+                    if (materialNome.includes("BCO") || materialNome.includes("BR ") || materialNome.includes("BRANCO")) ordensDetectadas[ordemStr].pigmentos.branco = materialNome;
+                    else if (materialNome.includes("PTO") || materialNome.includes("PRETO")) ordensDetectadas[ordemStr].pigmentos.preto = materialNome;
+                    else if (materialNome.includes("VR") || materialNome.includes("RS ") || materialNome.includes("VERMELHO") || materialNome.includes("ROSA")) ordensDetectadas[ordemStr].pigmentos.vermelho = materialNome;
+                    else if (materialNome.includes("VD") || materialNome.includes("VERDE")) ordensDetectadas[ordemStr].pigmentos.verde = materialNome;
+                    else if (materialNome.includes("AM") || materialNome.includes("AMARELO")) ordensDetectadas[ordemStr].pigmentos.amarelo = materialNome;
+                    else if (materialNome.includes("AZ") || materialNome.includes("AZUL")) ordensDetectadas[ordemStr].pigmentos.azul = materialNome;
+                }
+            }
+
+            const pacotao = {}; let contador = 0;
+            for (const key in ordensDetectadas) { pacotao['ordens/' + key] = ordensDetectadas[key]; contador++; }
+
+            if(contador === 0) {
+                 document.getElementById('importLog').innerHTML = "<span class='text-rose-500'>Abortado: Assinatura de OP não encontrada.</span>";
+                 btn.innerHTML = "PROCESSAR DADOS"; btn.disabled = false; return;
+            }
+
+            try {
+                await update(ref(window.db), pacotao);
+                addLog(`[DB] Matriz de dados sincronizada (${contador} OPs).`);
+                document.getElementById('txtERPData').value = '';
+                toggleModal('modalImport');
+            } catch(e) { document.getElementById('importLog').innerText = "Erro DB: " + e.message; }
+            btn.innerHTML = "PROCESSAR DADOS"; btn.disabled = false;
+        });
+
+        btnBuscar.addEventListener('click', async () => {
+            if(!window.db) return;
+            
+            let rawVal = barcodeInput.value.trim();
+            let ordem = rawVal.substring(0, 8); 
+            
+            if(ordem.length < 8) {
+                addLog(`<span class='text-amber-500'>Código inválido. Bipe um código de barras de OP válido.</span>`);
+                barcodeInput.value = '';
+                return;
+            }
+            
+            try {
+                const snap = await get(child(ref(window.db), `ordens/${ordem}`));
+                if (snap.exists()) {
+                    addLog(`OP ${ordem} validada. Carregando parâmetros dimensionais...`);
+                    prepararInspecao(snap.val());
+                } else {
+                    addLog(`<span class='text-rose-500'>OP ${ordem} finalizada ou inexistente no buffer.</span>`);
+                    
+                    document.getElementById('fichaCarregada').classList.add('hidden');
+                    document.getElementById('cardCorrecaoCor').classList.add('hidden');
+                    document.getElementById('cardCorrecaoCor').classList.remove('flex');
+                    
+                    document.getElementById('colorSwatchPadrao').style.backgroundImage = 'none';
+                    document.getElementById('colorSwatchLido').style.backgroundImage = 'none';
+                    document.getElementById('deltaEResult').innerText = '-';
+                    document.getElementById('compatibilidadeResult').innerText = '-';
+                    document.getElementById('compatibilidadeResult').className = 'font-bold text-slate-400 text-sm';
+                    document.getElementById('thicknessResult').innerText = '-';
+                    document.getElementById('lblEspessuraAlvo').innerText = '-';
+                    document.getElementById('lblTolEsp').innerText = '-';
+                    
+                    const banner = document.getElementById('statusBanner');
+                    banner.className = "w-full py-6 rounded-xl text-center font-mono font-black text-2xl mb-6 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 border border-rose-300 dark:border-rose-700 tracking-widest shadow-inner transition-colors";
+                    banner.innerHTML = `<i class="fas fa-ban mr-2"></i> ORDEM ${ordem} FINALIZADA / NÃO ENCONTRADA`;
+                    
+                    btnCapturarPadrao.disabled = true;
+                    btnCapturarPadrao.innerHTML = '<i class="fas fa-fingerprint text-xl block mb-1"></i> PADRÃO';
+                    btnCapturarPadrao.className = "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700 cursor-not-allowed";
+                    
+                    btnInspecionarLote.disabled = true;
+                    btnInspecionarLote.className = "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700 cursor-not-allowed";
+                }
+            } catch(e) { 
+                addLog(`<span class='text-rose-500'>Erro de Acesso DB.</span>`); 
+            }
+            
+            barcodeInput.value = '';
+        });
+        
+        barcodeInput.addEventListener('keydown', e => { if(e.key === 'Enter') btnBuscar.click(); });
+
+        async function prepararInspecao(dados) {
+            fichaAtual = dados; padraoFisico = null; base64Padrao = null; isPadraoNovo = false;
+            fichaAtual.isPicotado = dados.tipo.includes('PCT');
+            receitaAtual = dados.pigmentos || {};
+            
+            document.getElementById('fichaCarregada').classList.remove('hidden');
+            document.getElementById('lblOrdem').innerText = dados.ordem;
+            document.getElementById('lblFormula').innerText = dados.formula;
+            document.getElementById('lblCor').innerText = dados.corNome;
+            document.getElementById('lblTipo').innerText = dados.tipo;
+            document.getElementById('lblPeso').innerText = dados.peso;
+            
+            let temPigmento = Object.values(receitaAtual).some(val => val !== "");
+            if(temPigmento) document.getElementById('badgeMestre').classList.remove('hidden');
+            else document.getElementById('badgeMestre').classList.add('hidden');
+            
+            document.getElementById('colorSwatchPadrao').style.backgroundImage = 'none';
+            document.getElementById('colorSwatchLido').style.backgroundImage = 'none';
+            document.getElementById('deltaEResult').innerText = '-';
+            document.getElementById('compatibilidadeResult').innerText = '-';
+            document.getElementById('compatibilidadeResult').className = 'font-bold text-slate-400 text-sm';
+            
+            document.getElementById('cardCorrecaoCor').classList.add('hidden');
+            document.getElementById('cardCorrecaoCor').classList.remove('flex');
+
+            let espTarget = dados.lista_tamanhos;
+            let espTol = dados.tol_esp;
+            
+            if (espTarget === "N/A" || fichaAtual.isPicotado) {
+                document.getElementById('lblEspessuraAlvo').innerText = "N/A";
+                document.getElementById('lblTolEsp').innerText = "-";
+                document.getElementById('thicknessResult').innerText = "N/A";
+            } else {
+                document.getElementById('lblEspessuraAlvo').innerText = espTarget.toFixed(2);
+                document.getElementById('lblTolEsp').innerText = espTol.toFixed(2);
+                document.getElementById('thicknessResult').innerText = espTarget.toFixed(2);
+            }
+            
+            document.getElementById('colorBadge').className = "absolute top-4 right-4 px-3 py-1.5 text-xs font-mono font-black tracking-widest rounded bg-slate-200 dark:bg-slate-800 text-slate-500";
+            document.getElementById('colorBadge').innerText = "STANDBY";
+
+            const banner = document.getElementById('statusBanner');
+            banner.innerText = "CALIBRAR REFERÊNCIA (PADRÃO)";
+            banner.className = "w-full py-5 rounded-xl text-center font-mono font-bold text-xl mb-6 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/50 tracking-widest uppercase shadow-sm dark:shadow-[0_0_15px_-3px_rgba(79,70,229,0.3)] transition-colors";
+            
+            btnCapturarPadrao.disabled = false;
+            btnCapturarPadrao.innerHTML = '<i class="fas fa-fingerprint text-xl block mb-1"></i> PADRÃO';
+            btnCapturarPadrao.className = "bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-bold py-4 rounded-xl shadow-lg transition border border-indigo-400";
+            
+            btnInspecionarLote.disabled = true;
+            btnInspecionarLote.className = "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700 cursor-not-allowed";
+
+            if (dados.formula && dados.formula !== "N/A") {
+                try {
+                    addLog(`Verificando banco de dados para a receita ${dados.formula}...`);
+                    const snapPadrao = await get(child(ref(window.db), `padroes_bn/${dados.formula}`));
+                    
+                    if (snapPadrao.exists()) {
+                        const dbData = snapPadrao.val();
+                        padraoFisico = dbData.lab;
+                        base64Padrao = dbData.imagem;
+                        isPadraoNovo = false; 
+                        
+                        document.getElementById('colorSwatchPadrao').style.backgroundImage = `url(${base64Padrao})`;
+                        addLog(`[DB] Referência Aprovada Histórica encontrada! (L*:${padraoFisico.L.toFixed(1)} a*:${padraoFisico.a.toFixed(1)} b*:${padraoFisico.b.toFixed(1)}).`);
+                        
+                        banner.innerText = "INSERIR AMOSTRA DO LOTE";
+                        banner.className = "w-full py-5 rounded-xl text-center font-mono font-bold text-xl mb-6 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-500 border border-amber-200 dark:border-amber-600/50 tracking-widest uppercase shadow-sm transition-colors";
+
+                        btnCapturarPadrao.className = "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700";
+                        btnCapturarPadrao.innerHTML = '<i class="fas fa-fingerprint text-xl block mb-1"></i> RECAPTURAR';
+
+                        btnInspecionarLote.disabled = false;
+                        btnInspecionarLote.className = "bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-bold py-4 rounded-xl shadow-lg transition border border-emerald-400";
+                    }
+                } catch(e) {
+                    addLog(`<span class='text-amber-500'>Aviso: Falha ao checar histórico do padrão.</span>`);
+                }
+            }
+        }
+
+        function rgbToLab(r,g,b){ 
+            let r_n=r/255.0, g_n=g/255.0, b_n=b/255.0; 
+            r_n=r_n>0.04045?Math.pow((r_n+0.055)/1.055,2.4):r_n/12.92; 
+            g_n=g_n>0.04045?Math.pow((g_n+0.055)/1.055,2.4):g_n/12.92; 
+            b_n=b_n>0.04045?Math.pow((b_n+0.055)/1.055,2.4):b_n/12.92; 
+            r_n*=100; g_n*=100; b_n*=100; 
+            let x=r_n*0.4124564+g_n*0.3575761+b_n*0.1804375; 
+            let y=r_n*0.2126729+g_n*0.7151522+b_n*0.0721750; 
+            let z=r_n*0.0193339+g_n*0.1191920+b_n*0.9503041; 
+            x/=95.047;y/=100.000;z/=108.883; 
+            x=x>0.008856?Math.pow(x,1/3):(7.787*x)+(16/116); 
+            y=y>0.008856?Math.pow(y,1/3):(7.787*y)+(16/116); 
+            z=z>0.008856?Math.pow(z,1/3):(7.787*z)+(16/116); 
+            return{L:(116*y)-16,a:500*(x-y),b:200*(y-z)}; 
+        }
+
+        function calculateDeltaE94(lab1, lab2) {
+            let dL = lab1.L - lab2.L, da = lab1.a - lab2.a, db = lab1.b - lab2.b;
+            let c1 = Math.sqrt(lab1.a*lab1.a + lab1.b*lab1.b), c2 = Math.sqrt(lab2.a*lab2.a + lab2.b*lab2.b);
+            let dC = c1 - c2, dH_sq = (da*da) + (db*db) - (dC*dC);
+            let dH = dH_sq > 0 ? Math.sqrt(dH_sq) : 0;
+            return Math.sqrt(Math.pow(dL,2)+Math.pow(dC/(1+0.045*c1),2)+Math.pow(dH/(1+0.015*c1),2));
+        }
+        
+        function capturarImagemArea() {
+            canvas.width = video.videoWidth || 100; canvas.height = video.videoHeight || 100;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const size = 100; const cx = canvas.width / 2; const cy = canvas.height / 2;
+            const imgData = ctx.getImageData(cx - size/2, cy - size/2, size, size);
+            
+            let rArr=[], gArr=[], bArr=[];
+            for(let i=0; i<imgData.data.length; i+=4){ rArr.push(imgData.data[i]); gArr.push(imgData.data[i+1]); bArr.push(imgData.data[i+2]); }
+            rArr.sort((a,b)=>a-b); gArr.sort((a,b)=>a-b); bArr.sort((a,b)=>a-b);
+            let m = Math.floor(rArr.length/2);
+            
+            const mini = document.createElement('canvas'); mini.width = size; mini.height = size;
+            mini.getContext('2d').putImageData(imgData, 0, 0);
+            return { r: rArr[m], g: gArr[m], b: bArr[m], base64: mini.toDataURL("image/jpeg", 0.9) };
+        }
+
+        const scanFxDelay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        btnCapturarPadrao.addEventListener('click', async () => {
+            btnCapturarPadrao.disabled = true;
+            cameraWrapper.classList.add('scanning');
+            addLog("Mapeando espectro óptico do Padrão...");
+            
+            await scanFxDelay(1200);
+            cameraWrapper.classList.remove('scanning');
+
+            const imgData = capturarImagemArea();
+            const lab = rgbToLab(imgData.r, imgData.g, imgData.b);
+            padraoFisico = { L: lab.L, a: lab.a, b: lab.b };
+            base64Padrao = imgData.base64;
+            isPadraoNovo = true; 
+            
+            document.getElementById('colorSwatchPadrao').style.backgroundImage = `url(${base64Padrao})`;
+            addLog(`Assinatura lida (L*:${lab.L.toFixed(1)} a*:${lab.a.toFixed(1)} b*:${lab.b.toFixed(1)}). Aguardando validação do lote.`);
+            
+            const banner = document.getElementById('statusBanner');
+            banner.innerText = "INSERIR AMOSTRA DO LOTE";
+            banner.className = "w-full py-5 rounded-xl text-center font-mono font-bold text-xl mb-6 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-500 border border-amber-200 dark:border-amber-600/50 tracking-widest uppercase shadow-sm dark:shadow-[0_0_15px_-3px_rgba(245,158,11,0.3)] transition-colors";
+
+            btnCapturarPadrao.className = "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700";
+            btnCapturarPadrao.innerHTML = '<i class="fas fa-fingerprint text-xl block mb-1"></i> RECAPTURAR';
+            
+            btnInspecionarLote.disabled = false;
+            btnInspecionarLote.className = "bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-bold py-4 rounded-xl shadow-lg transition border border-emerald-400";
+        });
+
+        btnInspecionarLote.addEventListener('click', async () => {
+            btnInspecionarLote.disabled = true;
+            cameraWrapper.classList.add('scanning');
+            addLog("Processando tolerâncias de Cor 10%...");
+            
+            await scanFxDelay(1500); 
+            cameraWrapper.classList.remove('scanning');
+
+            const imgLote = capturarImagemArea();
+            const labLote = rgbToLab(imgLote.r, imgLote.g, imgLote.b);
+            const deltaE = calculateDeltaE94(padraoFisico, labLote);
+            
+            let compatibilidade = Math.max(0, 100 - (deltaE * 1.5)).toFixed(1);
+
+            document.getElementById('colorSwatchLido').style.backgroundImage = `url(${imgLote.base64})`;
+            document.getElementById('deltaEResult').innerText = deltaE.toFixed(2);
+            document.getElementById('compatibilidadeResult').innerText = compatibilidade + '%';
+            
+            const corAprovada = deltaE <= fichaAtual.tol_cor;
+            
+            const compatEl = document.getElementById('compatibilidadeResult');
+            if (corAprovada) {
+                compatEl.className = "font-bold text-emerald-500 dark:text-emerald-400 text-sm";
+            } else {
+                compatEl.className = "font-bold text-rose-500 dark:text-rose-400 text-sm";
+            }
+            
+            const bdgCor = document.getElementById('colorBadge');
+            bdgCor.className = corAprovada 
+                ? "absolute top-4 right-4 px-3 py-1.5 text-xs font-mono font-black tracking-widest rounded bg-emerald-500 text-white dark:text-slate-900 shadow-lg dark:shadow-[0_0_15px_rgba(16,185,129,0.6)]" 
+                : "absolute top-4 right-4 px-3 py-1.5 text-xs font-mono font-black tracking-widest rounded bg-rose-600 text-white shadow-lg dark:shadow-[0_0_20px_rgba(225,29,72,0.8)] animate-pulse border border-rose-400";
+            bdgCor.innerText = corAprovada ? "APROVADO" : "REPROVADO";
+
+            const cardCorrecao = document.getElementById('cardCorrecaoCor');
+            if (!corAprovada) {
+                const dL = labLote.L - padraoFisico.L; 
+                const da = labLote.a - padraoFisico.a; 
+                const db = labLote.b - padraoFisico.b;
+                
+                document.getElementById('vetorLab').innerHTML = `
+                    <div class="text-indigo-600 dark:text-indigo-400 font-bold mb-2 tracking-widest text-[10px] uppercase">Análise L*a*b* (Delta Relativo):</div>
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 rounded"><span class="block text-[9px] text-slate-400 dark:text-slate-500 mb-1">ΔL* (Lum)</span><span class="${dL > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-indigo-500 dark:text-indigo-300'} font-bold">${dL > 0 ? '+' : ''}${dL.toFixed(2)}</span></div>
+                        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 rounded"><span class="block text-[9px] text-slate-400 dark:text-slate-500 mb-1">Δa* (Ver-Vrm)</span><span class="${da > 0 ? 'text-rose-500 dark:text-rose-400' : 'text-emerald-500 dark:text-emerald-400'} font-bold">${da > 0 ? '+' : ''}${da.toFixed(2)}</span></div>
+                        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 rounded"><span class="block text-[9px] text-slate-400 dark:text-slate-500 mb-1">Δb* (Azl-Amr)</span><span class="${db > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-blue-500 dark:text-blue-400'} font-bold">${db > 0 ? '+' : ''}${db.toFixed(2)}</span></div>
+                    </div>
+                `;
+
+                const pesoBase = fichaAtual.peso > 0 ? fichaAtual.peso : 20; 
+                const proporcao = pesoBase / 20;
+                
+                const pBco = receitaAtual.branco || "Base Branca (Clareador)";
+                const pPto = receitaAtual.preto || "Base Preta (Escurecedor)";
+                const pVrm = receitaAtual.vermelho || "Pigmento Vermelho";
+                const pVer = receitaAtual.verde || "Pigmento Verde";
+                const pAmr = receitaAtual.amarelo || "Pigmento Amarelo";
+                const pAzl = receitaAtual.azul || "Pigmento Azul";
+                
+                let sugestoes = [];
+                
+                if (Math.abs(dL) > 1.0) {
+                    let g = (Math.abs(dL) * 0.5 * proporcao).toFixed(1);
+                    if(dL>0) sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Amostra Clara: Injetar <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pPto}</span></li>`);
+                    else sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Amostra Escura: Injetar <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pBco}</span></li>`);
+                }
+                
+                if (Math.abs(da) > 1.0) {
+                    let g = (Math.abs(da) * 0.6 * proporcao).toFixed(1);
+                    if(da>0) sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Avermelhada: Compensar com <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pVer}</span></li>`);
+                    else sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Esverdeada: Compensar com <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pVrm}</span></li>`);
+                }
+
+                if (Math.abs(db) > 1.0) {
+                    let g = (Math.abs(db) * 0.6 * proporcao).toFixed(1);
+                    if(db>0) sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Amarelada: Neutralizar com <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pAzl}</span></li>`);
+                    else sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Azulada: Neutralizar com <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pAmr}</span></li>`);
+                }
+                
+                if(sugestoes.length === 0) sugestoes.push(`<li><i class="fas fa-info-circle text-amber-500 mr-2"></i>Desvios distribuídos. Recomendado reprocessar amostra antes de adicionar pigmento.</li>`);
+
+                document.getElementById('listaCorrecao').innerHTML = sugestoes.join('');
+                document.getElementById('pesoCorrecao').innerText = pesoBase;
+                cardCorrecao.classList.remove('hidden');
+                cardCorrecao.classList.add('flex');
+            } else { 
+                cardCorrecao.classList.add('hidden'); 
+                cardCorrecao.classList.remove('flex');
+                
+                if (isPadraoNovo && fichaAtual && fichaAtual.formula && fichaAtual.formula !== "N/A") {
+                    try {
+                        const updateObj = {};
+                        updateObj[`padroes_bn/${fichaAtual.formula}`] = {
+                            lab: padraoFisico,
+                            imagem: base64Padrao,
+                            data_salvamento: new Date().toISOString()
+                        };
+                        await update(ref(window.db), updateObj);
+                        addLog(`[DB] Lote Validado! Padrão ${fichaAtual.formula} salvo permanentemente no banco.`);
+                        isPadraoNovo = false; 
+                    } catch (e) {
+                        addLog(`<span class='text-rose-500'>Erro ao salvar o Padrão Aprovado no banco.</span>`);
+                    }
+                }
+            }
+
+            const banner = document.getElementById('statusBanner');
+            if (corAprovada) {
+                banner.className = "w-full py-6 rounded-xl text-center font-mono font-black text-3xl mb-6 bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_40px_rgba(16,185,129,0.4)] dark:shadow-[0_0_40px_rgba(16,185,129,0.6)] border-2 border-emerald-400 tracking-widest scale-[1.02] transition-all duration-300"; 
+                banner.innerHTML = "<i class='fas fa-check-circle mr-3'></i> COR APROVADO";
+            } else {
+                banner.className = "w-full py-6 rounded-xl text-center font-mono font-black text-3xl mb-6 bg-rose-600 text-white shadow-[0_0_40px_rgba(225,29,72,0.4)] dark:shadow-[0_0_40px_rgba(225,29,72,0.7)] border-2 border-rose-400 tracking-widest scale-[1.02] transition-all duration-300"; 
+                banner.innerHTML = "<i class='fas fa-times-circle mr-3'></i> COR REJEITADO";
+            }
+            
+            addLog(`Inspeção finalizada. ΔE Resultante: ${deltaE.toFixed(2)}`);
+            btnInspecionarLote.disabled = false;
+        });
+    </script>
+</body>
+</html>
