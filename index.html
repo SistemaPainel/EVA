@@ -129,7 +129,7 @@
             <div class="absolute inset-0 opacity-50 dark:opacity-100 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMTQ4LDE2MywxODQsMC4wNSkiLz48L3N2Zz4=')] dark:bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wMykiLz48L3N2Zz4=')] z-0 pointer-events-none"></div>
             
             <div class="p-6 relative z-10 flex-grow flex flex-col">
-                <h2 class="text-sm font-bold text-slate-500 dark:text-slate-400 tracking-widest uppercase mb-6 flex items-center"><i class="fas fa-brain mr-2 text-indigo-500"></i>Motor Analítico CIE94 + IA</h2>
+                <h2 class="text-sm font-bold text-slate-500 dark:text-slate-400 tracking-widest uppercase mb-6 flex items-center"><i class="fas fa-brain mr-2 text-indigo-500"></i>Motor Analítico CIE94 + Hue Lock</h2>
                 
                 <div id="statusBanner" class="w-full py-5 rounded-xl text-center font-mono font-bold text-xl mb-6 bg-slate-50 dark:bg-slate-950 text-slate-400 dark:text-slate-600 border border-slate-200 dark:border-slate-800 uppercase tracking-widest shadow-inner transition-colors">
                     Aguardando Referência
@@ -154,7 +154,7 @@
                         </div>
                         
                         <div class="text-center pt-3 border-t border-slate-200 dark:border-slate-800 mt-2">
-                            <div class="text-[10px] font-mono text-slate-500 mb-1">TOLERÂNCIA DE COR <span class="text-slate-700 dark:text-slate-300">±10%</span></div>
+                            <div class="text-[10px] font-mono text-slate-500 mb-1">TOLERÂNCIA <span class="text-slate-700 dark:text-slate-300">ΔE ≤ 1,20 | Δa,Δb ≤ 0,8</span></div>
                             <div class="font-mono text-4xl text-slate-700 dark:text-slate-200">ΔE <span id="deltaEResult" class="font-bold text-indigo-600 dark:text-indigo-400">-</span></div>
                         </div>
                     </div>
@@ -205,7 +205,7 @@
                 <!-- LOG DA IA -->
                 <div class="mt-auto h-24 bg-slate-100 dark:bg-black/50 rounded-lg p-3 overflow-y-auto font-mono text-[10px] text-emerald-700 dark:text-emerald-500/70 border border-slate-200 dark:border-slate-800 transition-colors" id="logArea">
                     [SYS] Módulo de interface adaptável carregado.<br>
-                    [SYS] Motor Dimensional configurado para extração passiva ("N/A").<br>
+                    [SYS] Algoritmo Óptico recalibrado (Trava de Tonalidade Δa,Δb ≤ 0,8 + ΔE ≤ 1,20).<br>
                     [SYS] Validação do lote focada exclusivamente em Espectrometria.<br>
                 </div>
             </div>
@@ -216,7 +216,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getDatabase, ref, update, get, child } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
-        // CONFIGURAÇÃO DO FIREBASE
         const firebaseConfig = {
             databaseURL: "https://projeto-hackton-618ca-default-rtdb.firebaseio.com",
             projectId: "projeto-hackton-618ca"
@@ -303,7 +302,7 @@
                     let tipo = "MANTA", cor = "INDEFINIDA";
                     let esp_alvo = "N/A";
                     let tol_esp = "-";
-                    let tol_cor = 10.0; 
+                    let tol_cor = 1.20; // Tolerância ultra-rígida para bloqueio de tonalidade
                     
                     if (nomeProduto.includes("PCTD") || nomeProduto.includes("PCT") || nomeProduto.includes("PICOTADO")) {
                         tipo = "PCTD";
@@ -431,7 +430,7 @@
             document.getElementById('lblFormula').innerText = dados.formula;
             document.getElementById('lblCor').innerText = dados.corNome;
             document.getElementById('lblTipo').innerText = dados.tipo;
-            document.getElementById('lblPeso').innerText = dados.peso;
+            document.getElementById('lblPeso').innerText = dados.peso.toString().replace('.', ',');
             
             let temPigmento = Object.values(receitaAtual).some(val => val !== "");
             if(temPigmento) document.getElementById('badgeMestre').classList.remove('hidden');
@@ -452,9 +451,9 @@
                 document.getElementById('lblTolEsp').innerText = "-";
                 document.getElementById('thicknessResult').innerText = "N/A";
             } else {
-                document.getElementById('lblEspessuraAlvo').innerText = espTarget.toFixed(2);
-                document.getElementById('lblTolEsp').innerText = espTol.toFixed(2);
-                document.getElementById('thicknessResult').innerText = espTarget.toFixed(2);
+                document.getElementById('lblEspessuraAlvo').innerText = espTarget.toFixed(2).replace('.', ',');
+                document.getElementById('lblTolEsp').innerText = espTol.toFixed(2).replace('.', ',');
+                document.getElementById('thicknessResult').innerText = espTarget.toFixed(2).replace('.', ',');
             }
             
             document.getElementById('colorBadge').className = "absolute top-4 right-4 px-3 py-1.5 text-xs font-mono font-black tracking-widest rounded bg-slate-200 dark:bg-slate-800 text-slate-500";
@@ -483,7 +482,7 @@
                         isPadraoNovo = false; 
                         
                         document.getElementById('colorSwatchPadrao').style.backgroundImage = `url(${base64Padrao})`;
-                        addLog(`[DB] Referência Aprovada Histórica encontrada! (L*:${padraoFisico.L.toFixed(1)} a*:${padraoFisico.a.toFixed(1)} b*:${padraoFisico.b.toFixed(1)}).`);
+                        addLog(`[DB] Referência Aprovada Histórica encontrada! (L*:${padraoFisico.L.toFixed(1).replace('.',',')} a*:${padraoFisico.a.toFixed(1).replace('.',',')} b*:${padraoFisico.b.toFixed(1).replace('.',',')}).`);
                         
                         banner.innerText = "INSERIR AMOSTRA DO LOTE";
                         banner.className = "w-full py-5 rounded-xl text-center font-mono font-bold text-xl mb-6 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-500 border border-amber-200 dark:border-amber-600/50 tracking-widest uppercase shadow-sm transition-colors";
@@ -525,19 +524,47 @@
         }
         
         function capturarImagemArea() {
-            canvas.width = video.videoWidth || 100; canvas.height = video.videoHeight || 100;
+            canvas.width = video.videoWidth || 100; 
+            canvas.height = video.videoHeight || 100;
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const size = 100; const cx = canvas.width / 2; const cy = canvas.height / 2;
+            
+            const size = 100; 
+            const cx = canvas.width / 2; 
+            const cy = canvas.height / 2;
             const imgData = ctx.getImageData(cx - size/2, cy - size/2, size, size);
             
-            let rArr=[], gArr=[], bArr=[];
-            for(let i=0; i<imgData.data.length; i+=4){ rArr.push(imgData.data[i]); gArr.push(imgData.data[i+1]); bArr.push(imgData.data[i+2]); }
-            rArr.sort((a,b)=>a-b); gArr.sort((a,b)=>a-b); bArr.sort((a,b)=>a-b);
-            let m = Math.floor(rArr.length/2);
+            let pixels = [];
             
-            const mini = document.createElement('canvas'); mini.width = size; mini.height = size;
+            for(let i = 0; i < imgData.data.length; i += 4) {
+                let r = imgData.data[i];
+                let g = imgData.data[i+1];
+                let b = imgData.data[i+2];
+                let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                pixels.push({r, g, b, lum});
+            }
+            
+            pixels.sort((a, b) => a.lum - b.lum);
+            
+            let corte = Math.floor(pixels.length * 0.2);
+            let validPixels = pixels.slice(corte, pixels.length - corte);
+            
+            let sumR = 0, sumG = 0, sumB = 0;
+            for (let p of validPixels) {
+                sumR += p.r; 
+                sumG += p.g; 
+                sumB += p.b;
+            }
+            
+            let total = validPixels.length;
+            let finalR = Math.round(sumR / total);
+            let finalG = Math.round(sumG / total);
+            let finalB = Math.round(sumB / total);
+            
+            const mini = document.createElement('canvas'); 
+            mini.width = size; mini.height = size;
             mini.getContext('2d').putImageData(imgData, 0, 0);
-            return { r: rArr[m], g: gArr[m], b: bArr[m], base64: mini.toDataURL("image/jpeg", 0.9) };
+            
+            return { r: finalR, g: finalG, b: finalB, base64: mini.toDataURL("image/jpeg", 0.9) };
         }
 
         const scanFxDelay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -557,7 +584,7 @@
             isPadraoNovo = true; 
             
             document.getElementById('colorSwatchPadrao').style.backgroundImage = `url(${base64Padrao})`;
-            addLog(`Assinatura lida (L*:${lab.L.toFixed(1)} a*:${lab.a.toFixed(1)} b*:${lab.b.toFixed(1)}). Aguardando validação do lote.`);
+            addLog(`Assinatura lida (L*:${lab.L.toFixed(1).replace('.',',')} a*:${lab.a.toFixed(1).replace('.',',')} b*:${lab.b.toFixed(1).replace('.',',')}). Aguardando validação do lote.`);
             
             const banner = document.getElementById('statusBanner');
             banner.innerText = "INSERIR AMOSTRA DO LOTE";
@@ -573,7 +600,7 @@
         btnInspecionarLote.addEventListener('click', async () => {
             btnInspecionarLote.disabled = true;
             cameraWrapper.classList.add('scanning');
-            addLog("Processando tolerâncias de Cor 10%...");
+            addLog("Processando tolerâncias de Cor (ΔE ≤ 1,20 & Trava de Tonalidade)...");
             
             await scanFxDelay(1500); 
             cameraWrapper.classList.remove('scanning');
@@ -582,10 +609,21 @@
             const labLote = rgbToLab(imgLote.r, imgLote.g, imgLote.b);
             const deltaE = calculateDeltaE94(padraoFisico, labLote);
             
-            document.getElementById('colorSwatchLido').style.backgroundImage = `url(${imgLote.base64})`;
-            document.getElementById('deltaEResult').innerText = deltaE.toFixed(2);
+            // ISOLAMENTO DE VARIÁVEIS PARA TRAVA DE TONALIDADE
+            const dL = labLote.L - padraoFisico.L; 
+            const da = labLote.a - padraoFisico.a; 
+            const db = labLote.b - padraoFisico.b;
+
+            const desvioA = Math.abs(da);
+            const desvioB = Math.abs(db);
             
-            const corAprovada = deltaE <= fichaAtual.tol_cor;
+            document.getElementById('colorSwatchLido').style.backgroundImage = `url(${imgLote.base64})`;
+            document.getElementById('deltaEResult').innerText = deltaE.toFixed(2).replace('.', ',');
+            
+            const tolLimite = (fichaAtual && fichaAtual.tol_cor) ? fichaAtual.tol_cor : 1.20;
+            
+            // REGRA COM HUE LOCK: Delta E <= Limite E Desvio absoluto de matiz (a* ou b*) <= 0,8
+            const corAprovada = (deltaE <= tolLimite) && (desvioA <= 0.8) && (desvioB <= 0.8);
             
             const bdgCor = document.getElementById('colorBadge');
             bdgCor.className = corAprovada 
@@ -595,16 +633,12 @@
 
             const cardCorrecao = document.getElementById('cardCorrecaoCor');
             if (!corAprovada) {
-                const dL = labLote.L - padraoFisico.L; 
-                const da = labLote.a - padraoFisico.a; 
-                const db = labLote.b - padraoFisico.b;
-                
                 document.getElementById('vetorLab').innerHTML = `
                     <div class="text-indigo-600 dark:text-indigo-400 font-bold mb-2 tracking-widest text-[10px] uppercase">Análise L*a*b* (Delta Relativo):</div>
                     <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 rounded"><span class="block text-[9px] text-slate-400 dark:text-slate-500 mb-1">ΔL* (Lum)</span><span class="${dL > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-indigo-500 dark:text-indigo-300'} font-bold">${dL > 0 ? '+' : ''}${dL.toFixed(2)}</span></div>
-                        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 rounded"><span class="block text-[9px] text-slate-400 dark:text-slate-500 mb-1">Δa* (Ver-Vrm)</span><span class="${da > 0 ? 'text-rose-500 dark:text-rose-400' : 'text-emerald-500 dark:text-emerald-400'} font-bold">${da > 0 ? '+' : ''}${da.toFixed(2)}</span></div>
-                        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 rounded"><span class="block text-[9px] text-slate-400 dark:text-slate-500 mb-1">Δb* (Azl-Amr)</span><span class="${db > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-blue-500 dark:text-blue-400'} font-bold">${db > 0 ? '+' : ''}${db.toFixed(2)}</span></div>
+                        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 rounded"><span class="block text-[9px] text-slate-400 dark:text-slate-500 mb-1">ΔL* (Lum)</span><span class="${dL > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-indigo-500 dark:text-indigo-300'} font-bold">${dL > 0 ? '+' : ''}${dL.toFixed(2).replace('.',',')}</span></div>
+                        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 rounded"><span class="block text-[9px] text-slate-400 dark:text-slate-500 mb-1">Δa* (Ver-Vrm)</span><span class="${da > 0 ? 'text-rose-500 dark:text-rose-400' : 'text-emerald-500 dark:text-emerald-400'} font-bold">${da > 0 ? '+' : ''}${da.toFixed(2).replace('.',',')}</span></div>
+                        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 rounded"><span class="block text-[9px] text-slate-400 dark:text-slate-500 mb-1">Δb* (Azl-Amr)</span><span class="${db > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-blue-500 dark:text-blue-400'} font-bold">${db > 0 ? '+' : ''}${db.toFixed(2).replace('.',',')}</span></div>
                     </div>
                 `;
 
@@ -620,25 +654,25 @@
                 
                 let sugestoes = [];
                 
-                if (Math.abs(dL) > 1.0) {
-                    let g = (Math.abs(dL) * 0.5 * proporcao).toFixed(1);
+                if (Math.abs(dL) > 0.4) {
+                    let g = (Math.abs(dL) * 0.5 * proporcao).toFixed(1).replace('.',',');
                     if(dL>0) sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Amostra Clara: Injetar <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pPto}</span></li>`);
                     else sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Amostra Escura: Injetar <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pBco}</span></li>`);
                 }
                 
-                if (Math.abs(da) > 1.0) {
-                    let g = (Math.abs(da) * 0.6 * proporcao).toFixed(1);
+                if (desvioA > 0.4) {
+                    let g = (desvioA * 0.6 * proporcao).toFixed(1).replace('.',',');
                     if(da>0) sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Avermelhada: Compensar com <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pVer}</span></li>`);
                     else sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Esverdeada: Compensar com <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pVrm}</span></li>`);
                 }
 
-                if (Math.abs(db) > 1.0) {
-                    let g = (Math.abs(db) * 0.6 * proporcao).toFixed(1);
+                if (desvioB > 0.4) {
+                    let g = (desvioB * 0.6 * proporcao).toFixed(1).replace('.',',');
                     if(db>0) sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Amarelada: Neutralizar com <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pAzl}</span></li>`);
                     else sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Azulada: Neutralizar com <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pAmr}</span></li>`);
                 }
                 
-                if(sugestoes.length === 0) sugestoes.push(`<li><i class="fas fa-info-circle text-amber-500 mr-2"></i>Desvios distribuídos. Recomendado reprocessar amostra antes de adicionar pigmento.</li>`);
+                if(sugestoes.length === 0) sugestoes.push(`<li><i class="fas fa-info-circle text-amber-500 mr-2"></i>Desvios leves distribuídos. Recomendado reprocessar a amostragem antes de dosar pigmentos.</li>`);
 
                 let htmlComponentes = '';
                 if (fichaAtual.todos_componentes && fichaAtual.todos_componentes.length > 0) {
@@ -652,7 +686,7 @@
                 }
 
                 document.getElementById('listaCorrecao').innerHTML = sugestoes.join('') + htmlComponentes;
-                document.getElementById('pesoCorrecao').innerText = pesoBase;
+                document.getElementById('pesoCorrecao').innerText = pesoBase.toString().replace('.', ',');
                 cardCorrecao.classList.remove('hidden');
                 cardCorrecao.classList.add('flex');
             } else { 
@@ -685,7 +719,7 @@
                 banner.innerHTML = "<i class='fas fa-times-circle mr-3'></i> COR REJEITADO";
             }
             
-            addLog(`Inspeção finalizada. ΔE Resultante: ${deltaE.toFixed(2)}`);
+            addLog(`Inspeção finalizada. ΔE: ${deltaE.toFixed(2).replace('.', ',')} | Δa: ${da.toFixed(2).replace('.', ',')} | Δb: ${db.toFixed(2).replace('.', ',')}`);
             btnInspecionarLote.disabled = false;
         });
     </script>
