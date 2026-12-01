@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Gestão de Alocação · Pré-forma × Conformado</title>
 <style>
 :root{
@@ -88,6 +92,10 @@ header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px
 .pill.rp{background:var(--rp-bg);color:var(--rp-tx);border:1px solid rgba(249,115,22,.45)}
 .pill.nu{background:var(--bg);color:var(--mu);border:1px solid var(--bd)}
 
+.fbt{display:inline-block;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:5px;letter-spacing:.4px;margin-right:6px;vertical-align:middle;white-space:nowrap}
+.fbt.P{background:#12324f;color:#7dd3fc;border:1px solid #1d5a8a}.fbt.C{background:#5a2d0a;color:#fdba74;border:1px solid #8a4a14}
+.fabbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.scard-sc table.tmx{min-width:0;width:100%}.tmx th,.tmx td{padding:5px 6px;font-size:12px}.tmx td:nth-child(2){white-space:normal;word-break:break-word;min-width:110px}
 /* Cartões de Máquinas da Pré-forma */
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(650px,1fr));gap:14px}
 .mgrid.list,.work.split .mgrid{grid-template-columns:1fr}
@@ -172,12 +180,251 @@ select.er{background:var(--er-bg);border-color:var(--er);color:#fef2f2}
 
 /* Modal & Toast */
 .hid{display:none!important}
-#md{position:fixed;inset:0;background:rgba(4,8,15,.78);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:100;padding:12px}
+#md,#pmod{position:fixed;inset:0;background:rgba(4,8,15,.78);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:100;padding:12px}
 .mb{background:var(--cd);border:1px solid var(--bd2);border-radius:12px;padding:18px;width:min(640px,96vw);max-height:92vh;overflow-y:auto;box-shadow:0 16px 40px rgba(0,0,0,.6)}
 textarea{width:100%;height:105px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;font:11.5px monospace;padding:8px;margin:8px 0}
 code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;border-radius:6px;font-size:10.5px;word-break:break-all;max-height:76px;overflow:auto;margin:6px 0;color:#cbd5e1}
 .sm{font-size:12px;color:var(--mu)}
 #toast{position:fixed;bottom:16px;right:16px;background:var(--cd2);color:var(--tx);border:1px solid var(--ac);border-radius:9px;padding:10px 16px;font-weight:700;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:200;max-width:420px}
+
+/* Anel de progresso do envio ao banco */
+#upl{position:fixed;inset:0;background:rgba(4,8,15,.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:150;padding:16px}
+.upl-card{background:var(--cd);border:1px solid var(--bd2);border-radius:16px;padding:26px 30px 22px;width:min(370px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.65)}
+.ring{position:relative;width:150px;height:150px;margin:0 auto 14px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-width:9}
+.ring .rt{stroke:var(--bd)}
+.ring .rf{stroke:url(#uplG);stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73;transition:stroke-dashoffset .3s ease;filter:drop-shadow(0 0 6px rgba(56,189,248,.45))}
+#upl.ok .rf{stroke:var(--ok);filter:drop-shadow(0 0 6px rgba(16,185,129,.5))}
+#upl.er .rf{stroke:var(--er);filter:drop-shadow(0 0 6px rgba(239,68,68,.45))}
+.ring-c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.ring-c b{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+#upl.ok .ring-c b{color:var(--ok-tx)}
+#upl.er .ring-c b{color:var(--er-tx)}
+.upl-tt{font-size:15px;font-weight:800}
+.upl-dt{font-size:12px;color:var(--mu);margin-top:6px;min-height:34px;line-height:1.45}
+.upl-act{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid var(--bd2);border-top-color:var(--ac);border-radius:50%;animation:spn .7s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes spn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ring .rf{transition:none}.spin{animation-duration:2.4s}}
+
+/* ===================== RESPONSIVO + PRODUÇÃO (v2) ===================== */
+html{-webkit-text-size-adjust:100%}
+body{touch-action:manipulation}
+.l-short{display:none}
+.tabs button .ic{font-size:14px;line-height:1}
+.pl{display:none}
+.mgrid{grid-template-columns:repeat(auto-fit,minmax(min(650px,100%),1fr))}
+.pri-grid{grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr))}
+.wk-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 6px 4px 11px;border-radius:20px;background:var(--bg);border:1px solid var(--ac2);font-size:11.5px;color:var(--mu);font-weight:700;white-space:nowrap}
+.wk-pill select{padding:3px 6px;font-size:12px;font-weight:800;color:var(--ac);border-radius:14px;border-color:var(--bd2)}
+#tip{position:fixed;z-index:300;pointer-events:none;background:var(--cd2);border:1px solid var(--bd2);border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.45;white-space:pre;box-shadow:0 8px 24px rgba(0,0,0,.55);max-width:280px}
+
+/* ---- Aba Produção ---- */
+:root{--s1:#338ced;--s2:#e76624}
+.hero{background:linear-gradient(135deg,#0b2b4c 0%,#123656 48%,#0e2036 100%);border:1px solid var(--bd2);border-radius:14px;padding:16px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.26),transparent 70%);pointer-events:none}
+.hero-l{flex:1;min-width:230px;position:relative;z-index:1}
+.hero-k{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#7dd3fc;font-weight:800}
+.hero-wk{font-size:36px;font-weight:900;letter-spacing:-.8px;line-height:1.1;margin:2px 0 4px}
+.hero-sub{font-size:12px;color:#9fb6d0;display:flex;gap:6px 12px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:11.5px;font-weight:700;color:var(--tx)}
+.chip.wn{background:var(--wn-bg);border-color:var(--wn);color:var(--wn-tx)}
+.ring{position:relative;width:96px;height:96px;flex:none;z-index:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;font-weight:900;line-height:1}
+.ring b small{font-size:9.5px;color:var(--mu);font-weight:700;letter-spacing:.5px;margin-top:3px}
+.pfbar{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:flex-end;background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.pfbar label{display:flex;flex-direction:column;gap:3px;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mu);font-weight:700}
+.pfbar select,.pfbar input{font-size:12.5px;padding:6px 8px;min-width:104px;text-transform:none;letter-spacing:0;font-weight:600}
+.pfbar .grow{flex:1;min-width:170px}
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px;align-items:start}
+.span-all{grid-column:1/-1}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:3px;gap:2px}
+.seg button{background:none;border:0;color:var(--mu);padding:5px 11px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--cd2);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);padding:10px 14px 0}
+.lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chart-wrap{overflow-x:auto;padding:6px 8px 10px}
+.chart-wrap svg{display:block;max-width:none;height:auto}
+.chart-wrap text{font-family:inherit;fill:var(--mu);font-size:11px}
+.chart-wrap .bar{cursor:pointer;transition:opacity .15s}
+.chart-wrap .bar:hover{opacity:.82}
+.sel-row{background:rgba(56,189,248,.10)}
+tr.clk{cursor:pointer}
+tr.clk:hover td{background:rgba(56,189,248,.06)}
+.dual{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--bg);gap:2px;min-width:90px}
+.dual i{display:block;height:100%}
+.dual i:first-child{border-radius:4px 0 0 4px}.dual i:last-child{border-radius:0 4px 4px 0}
+.nums td,.nums th{text-align:right}.nums td:first-child,.nums th:first-child{text-align:left}
+.rk{display:grid;grid-template-columns:minmax(90px,1.1fr) 2fr auto;gap:4px 12px;align-items:center;padding:8px 14px;border-bottom:1px solid rgba(40,53,72,.65);cursor:pointer}
+.rk:hover{background:rgba(56,189,248,.06)}
+.rk.sel-row{background:rgba(56,189,248,.12)}
+.rk-n{font-weight:700;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-v{font-size:12px;text-align:right;white-space:nowrap}
+.heat{border-collapse:separate;border-spacing:2px;width:auto}
+.heat th,.heat td{padding:0;border:0;text-align:center}
+.heat th{background:none;font-size:11px;padding:4px 6px;color:var(--mu)}
+.heat td.hc{min-width:46px;height:34px;border-radius:5px;font-size:11.5px;font-weight:700;cursor:pointer;color:var(--tx)}
+.heat td.hc.hot{color:#04121f}
+.heat td.hc.z{color:#3b4961;background:var(--bg)!important;cursor:default}
+.heat th.rw{position:sticky;left:0;background:var(--cd);text-align:left;padding-right:10px;z-index:2;white-space:nowrap}
+.heat .colsel{color:var(--ac)}
+.note{font-size:12px;color:var(--mu);padding:10px 14px}
+.stt{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:800}
+.stt.ok{background:var(--ok-bg);color:var(--ok-tx)}.stt.wn{background:var(--wn-bg);color:var(--wn-tx)}.stt.er{background:var(--er-bg);color:var(--er-tx)}.stt.nu{background:var(--bg);color:var(--mu);border:1px solid var(--bd)}
+
+/* ---- Tablet / celular ---- */
+@media(max-width:820px){
+ body{font-size:14px;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+ header{position:static;padding:10px 12px calc(10px);gap:8px 10px}
+ .brand{order:1;margin-right:0;min-width:0}
+ .brand-sb{display:none}
+ .brand-tt{font-size:14px}
+ .rt{display:contents}
+ .sync-pill{order:2;margin-left:auto}
+ .wk-pill{order:3;flex:1 1 100%;justify-content:space-between}
+ .wk-pill select{flex:1;min-width:0}
+ .wk-pill{gap:6px}
+ .btn-cmp{order:4;flex:1;justify-content:center}
+ .rt>.btn{order:5;flex:1;justify-content:center;white-space:nowrap}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;order:9;border-radius:0;border:0;border-top:1px solid var(--bd2);background:rgba(17,24,39,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;justify-content:space-around}
+ .tabs button{flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:10.5px;min-width:0;position:relative;border:1px solid transparent;text-align:center;line-height:1.15}
+ .tabs button .ic{font-size:20px}
+ .tabs button.on{border-color:var(--bd2)}
+ .l-long{display:none}.l-short{display:inline}
+ .bdg-cnt{position:absolute;top:1px;right:calc(50% - 26px);font-size:10px;padding:0 5px}
+ .kpi-strip{padding:10px 12px 4px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .kcard{padding:9px 11px}
+ .kcard .kv{font-size:18px;flex-wrap:wrap;gap:2px 6px}
+ .kcard .kl{font-size:10px;flex-wrap:wrap;gap:2px}
+ .toolbar{padding:8px 12px;gap:8px}
+ .leg{gap:6px 12px;font-size:11.5px}
+ .search-box{flex:1 1 100%}.search-box input{width:100%}
+ .toolbar>div[style]{margin-left:0!important;width:100%}
+ .work{padding:10px 12px;gap:12px}
+ .pane-body{max-height:none!important;padding:10px}
+ .pane-hd{padding:9px 12px}
+ .page-pad{padding:12px}
+ .btn{min-height:38px;padding:7px 12px}
+ .pane-hd .btn,.pane-hd select,.mcard-hd .btn{min-height:38px}
+ select,input,textarea{font-size:16px!important}
+ .mn-inp{width:120px}
+ .mc-inp{width:38px}
+ #celFilter{flex:1;min-width:0}
+ .scard-sc table{min-width:560px}
+ .scard-sc,.chart-wrap,.tscroll{-webkit-overflow-scrolling:touch}
+ #p2 table td:first-child,#p2 table th:first-child{position:sticky;left:0;background:var(--cd);z-index:1}
+ .cov-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+ #md,#pmod{padding:0;align-items:flex-end}
+ .mb{width:100%;max-height:94vh;max-height:94dvh;border-radius:16px 16px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+ textarea{height:120px}
+ #toast{left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:none;text-align:center}
+ .hero{padding:14px 14px}
+ .hero-wk{font-size:30px}
+ .ring{width:82px;height:82px}.ring b{font-size:19px}
+ .pfbar{padding:10px}
+ .pfbar label{flex:1 1 calc(50% - 8px)}.pfbar select,.pfbar input{width:100%;min-width:0}
+ .pfbar .grow{flex:1 1 100%}
+ .pr-grid{gap:12px}
+ .heat td.hc{min-width:42px;height:38px}
+}
+/* Cartões de estação (Pré-forma) empilhados no celular */
+@media(max-width:740px){
+ .mcard thead,.ccard thead{display:none}
+ .mcard table,.mcard tbody,.ccard table,.ccard tbody{display:block}
+ .mcard tr{display:grid;grid-template-columns:30px minmax(0,1fr);gap:7px 10px;padding:10px 10px;border-bottom:1px solid var(--bd)}
+ .mcard tr:last-child{border-bottom:0}
+ .mcard td,.ccard td{display:block;padding:0;border:0;min-width:0}
+ .mcard td:first-child{grid-row:1/span 3}
+ .pos-grp{display:flex;gap:6px;align-items:center}
+ .pl{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;background:var(--bg);border:1px solid var(--bd);color:var(--mu);font-size:10px;font-weight:800;flex:none}
+ .mi{flex:1;min-width:0;width:auto;min-height:42px}
+ .ti{width:92px;flex:none;min-height:42px}
+ .dem-col{min-width:0;padding-left:28px}
+ .ccard tr{display:grid;grid-template-columns:30px repeat(2,minmax(0,1fr));gap:6px;padding:8px 10px;border-bottom:1px solid var(--bd)}
+ .ccard tr:last-child{border-bottom:0}
+ .ccard td:first-child{grid-row:1/span 2}
+ .mchip{min-width:0;padding:6px 6px 6px 8px}
+ .mchip-mod{max-width:none;flex:1;min-width:0}
+ .mchip-tm{font-size:14px;padding:3px 6px;min-width:34px}
+ .mcard-hd{gap:6px}
+ .mcard-hd>div[style]{margin-left:0!important;width:100%;justify-content:flex-end}
+ .ccard-hd .cnt{margin-left:0!important}
+}
+@media(max-width:380px){
+ .kpi-strip{grid-template-columns:1fr 1fr}
+ .tabs button{font-size:9.5px}
+ .ti{width:80px}
+}
+
+/* ===================== IMPRESSÃO ===================== */
+#pmod{position:fixed;inset:0;background:rgba(4,8,15,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:110;padding:12px}
+.popt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;color:var(--tx);cursor:pointer;font-family:inherit;margin-bottom:9px;transition:.15s}
+.popt:hover{border-color:var(--bd2)}
+.popt.on{border-color:var(--ac);background:var(--cd2);box-shadow:0 0 0 1px var(--ac)}
+.popt svg{flex:none;width:64px;height:46px;border-radius:6px;background:#fff}
+.popt b{display:block;font-size:14px;margin-bottom:2px}
+.popt .d{font-size:12px;color:var(--mu);line-height:1.35}
+.popt .rd{margin-left:auto;width:18px;height:18px;border-radius:50%;border:2px solid var(--bd2);flex:none}
+.popt.on .rd{border-color:var(--ac);background:radial-gradient(circle,var(--ac) 45%,transparent 50%)}
+.prow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:4px 0 12px;font-size:12.5px;color:var(--mu)}
+.prow label{display:flex;align-items:center;gap:6px}
+#printArea{display:none}
+@media print{
+ html,body{background:#fff!important;color:#111!important;padding:0!important;margin:0!important}
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block!important}
+}
+#printArea,#printArea *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea{font:10px/1.3 "Inter","Segoe UI",Arial,sans-serif;color:#111;background:#fff}
+.pz-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2.5px solid #0b2b4c;padding-bottom:6px;margin-bottom:7px}
+.pz-tt{font-size:17px;font-weight:900;letter-spacing:.3px;color:#0b2b4c;line-height:1.1}
+.pz-sb{font-size:10px;color:#555;margin-top:2px}
+.pz-meta{text-align:right;font-size:9.5px;color:#444;line-height:1.35}
+.pz-sum{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.pz-k{border:1px solid #bbb;border-radius:4px;padding:3px 8px;font-size:9.5px;color:#444;background:#f6f8fb}
+.pz-k b{font-size:12px;color:#111;margin-right:3px}
+.pz-leg{display:flex;gap:12px;font-size:9.5px;color:#333;margin-bottom:7px;flex-wrap:wrap}
+.pz-leg i{display:inline-block;width:11px;height:11px;border:1px solid #777;border-radius:2px;margin-right:4px;vertical-align:-2px;text-align:center;font-size:8px;line-height:10px;font-style:normal;font-weight:900}
+.pz-grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:7px;align-items:start}
+.pz-card{border:1px solid #8a94a3;border-radius:4px;overflow:hidden;break-inside:avoid;page-break-inside:avoid;background:#fff}
+.pz-ch{background:#0b2b4c;color:#fff;padding:3px 7px;display:flex;justify-content:space-between;gap:6px;font-weight:800;font-size:10.5px}
+.pz-ch span:last-child{font-weight:600;font-size:9px;opacity:.9}
+.pz-t{width:100%;border-collapse:collapse}
+.pz-t th{background:#e8edf3;color:#333;font-size:8.5px;text-transform:uppercase;padding:2px 4px;text-align:left;border-bottom:1px solid #aab}
+.pz-t td{border-bottom:1px solid #d5dbe3;padding:2px;vertical-align:top}
+.pz-t td.pz-n,.pz-en{width:20px;text-align:center;font-weight:900;color:#0b2b4c;font-size:11px}
+.pz-p{border-radius:3px;padding:2px 4px;border:1px solid #cfd6df;background:#fff;min-height:24px}
+.pz-p.ok{background:#d8f5e6;border-color:#4cae7e}
+.pz-p.wn{background:#fdefc3;border-color:#d9a21b}
+.pz-p.er{background:#fbdcdc;border-color:#d05555}
+.pz-p.nu{background:#fff}
+.pz-l{display:flex;align-items:center;gap:4px}
+.pz-sym{font-weight:900;font-size:9.5px;width:10px;flex:none;text-align:center}
+.pz-m{flex:1;min-width:0;font-weight:700;font-size:9.5px;line-height:1.15;word-break:break-word}
+.pz-tm{flex:none;font-size:12.5px;font-weight:900;border:1.5px solid #222;border-radius:3px;padding:0 4px;min-width:26px;text-align:center;background:#fff;line-height:1.3}
+.pz-x{font-size:8px;color:#444;margin-top:1px;line-height:1.2;padding-left:14px}
+.pz-e{color:#aaa;text-align:center;padding:5px 0}
+.pz-er{display:flex;gap:4px;align-items:flex-start;padding:3px 4px;border-bottom:1px solid #d5dbe3}
+.pz-er:last-child{border-bottom:0}
+.pz-ms{display:flex;flex-wrap:wrap;gap:3px;flex:1;min-width:0}
+.pz-ms .pz-p{flex:1 1 var(--cb,22%);min-width:0}
+.pz-two{display:flex;gap:10px;align-items:flex-start}
+.pz-col{flex:1;min-width:0}
+.pz-pg.brk{break-after:page;page-break-after:always}
+.pz-pg{break-inside:avoid}
+.pz-pend{break-before:page}
+.pz-band{background:#12324f;color:#fff;font-weight:900;letter-spacing:.8px;padding:4px 8px;border-radius:4px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:11px}
+.pz-band.c{background:#7a3b0c}
+.pz-col .pz-grid{--cols:1!important}
+.pz-h2{font-size:12px;font-weight:900;color:#0b2b4c;margin:10px 0 4px;border-bottom:1px solid #aab;padding-bottom:2px;break-after:avoid}
+.pz-pt{width:100%;border-collapse:collapse;font-size:9.5px;margin-bottom:6px}
+.pz-pt th{background:#e8edf3;text-align:left;padding:3px 5px;font-size:8.5px;text-transform:uppercase;border:1px solid #bbb}
+.pz-pt td{padding:3px 5px;border:1px solid #ccc}
+.pz-pt tr{break-inside:avoid}
+.pz-ft{margin-top:8px;font-size:8.5px;color:#666;border-top:1px solid #ccc;padding-top:3px;display:flex;justify-content:space-between}
+.pz-empty{padding:30px;text-align:center;color:#777;border:1px dashed #aaa;border-radius:6px}
 </style>
 </head>
 <body>
@@ -192,12 +439,14 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
  </div>
 
  <div class="tabs">
-  <button id="t0" class="on" onclick="tab(0)">🏭 Alocação Pré-forma</button>
-  <button id="t1" onclick="tab(1)">⚡ Prioridades da Pré-forma <span id="priBadge" class="bdg-cnt hid">0</span></button>
-  <button id="t2" onclick="tab(2)">📊 Análise & Cobertura</button>
+  <button id="t0" class="on" onclick="tab(0)"><span class="ic">🏭</span><span class="lb"><span class="l-long">Alocação Pré-forma</span><span class="l-short">Alocação</span></span></button>
+  <button id="t1" onclick="tab(1)"><span class="ic">⚡</span><span class="lb"><span class="l-long">Prioridades da Pré-forma</span><span class="l-short">Prioridades</span></span> <span id="priBadge" class="bdg-cnt hid">0</span></button>
+  <button id="t2" onclick="tab(2)"><span class="ic">📊</span><span class="lb"><span class="l-long">Análise & Cobertura</span><span class="l-short">Análise</span></span></button>
+  <button id="t3" onclick="tab(3)"><span class="ic">📈</span><span class="lb"><span class="l-long">Produção & Carteira</span><span class="l-short">Produção</span></span></button>
  </div>
 
  <div class="rt">
+  <label class="wk-pill" title="Faixa de semanas da carteira ERP (padrão: da menor à maior semana da base)">📅 Semanas de <select id="fromW" onchange="setFrom(+this.value)"></select> até <select id="cutW" onchange="setCut(+this.value)"></select></label>
   <button id="btnCmp" class="btn-cmp" onclick="toggleCmp()">⇄ Comparar com Conformado</button>
   <button class="btn" onclick="openM('erp')">📦 Base ERP: <b id="ei">nunca</b></button>
   <div class="sync-pill"><span class="dot" id="dot"></span><span id="sync">conectando…</span></div>
@@ -220,6 +469,7 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
     <input id="qAloc" placeholder="🔍 Destacar modelo ou TM..." oninput="applyHighlight()">
     <button class="search-clr" title="Limpar busca" onclick="$('qAloc').value='';applyHighlight()">×</button>
    </div>
+   <button class="btn btn-pri" onclick="openPrint()">🖨 Imprimir alocação</button>
    <button id="btnLayout" class="btn" onclick="toggleGrid()">⊞ Grade de Máquinas</button>
   </div>
  </div>
@@ -271,7 +521,7 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
    </div>
    <div class="scard-sc">
     <table>
-     <thead><tr><th>Modelo</th><th>TM</th><th>Células Conf.</th><th>Saldo ERP</th><th>Sem. / Rep.</th></tr></thead>
+     <thead><tr><th>Modelo</th><th>TM</th><th>Células Conf.</th><th>Saldo em aberto Pré-forma</th><th>Sem. / Rep.</th></tr></thead>
      <tbody id="priUrg"></tbody>
     </table>
    </div>
@@ -287,7 +537,7 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
    </div>
    <div class="scard-sc">
     <table>
-     <thead><tr><th>Modelo</th><th>TM</th><th>Reposição</th><th>Saldo Total</th><th>Sem. Crítica</th><th>Roda no Conf.</th></tr></thead>
+     <thead><tr><th>Modelo</th><th>TM</th><th>Reposição</th><th>Saldo em aberto total Pré-forma</th><th>Sem. Crítica</th><th>Roda no Conf.</th></tr></thead>
      <tbody id="priRep"></tbody>
     </table>
    </div>
@@ -301,7 +551,7 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
   </div>
   <div class="scard-sc">
    <table>
-    <thead><tr><th>Diagnóstico</th><th>Modelo</th><th>TM</th><th>Onde na Pré-forma</th><th>Pos. Pré × Mtz. Conf</th><th>Saldo ERP</th><th>Sem. Crítica</th></tr></thead>
+    <thead><tr><th>Diagnóstico</th><th>Modelo</th><th>TM</th><th>Onde na Pré-forma</th><th>Pos. Pré × Mtz. Conf</th><th>Saldo em aberto Pré-forma</th><th>Sem. Crítica</th></tr></thead>
     <tbody id="priPre"></tbody>
    </table>
   </div>
@@ -334,9 +584,9 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
     </select>
     <select id="sf" onchange="drawAn()">
      <option value="">Todos os itens</option>
-     <option value="pend">Com pares a produzir</option>
+     <option value="pend">Com saldo em aberto na Pré-forma</option>
      <option value="rep">Com reposição (REPCONF)</option>
-     <option value="sem_saldo">Alocado sem saldo ERP</option>
+     <option value="sem_saldo">Alocado sem saldo em aberto na Pré-forma</option>
     </select>
     <button class="btn" style="margin-left:auto" onclick="exportCsv()">📥 Exportar Excel (.csv)</button>
    </div>
@@ -359,6 +609,96 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
   </div>
  </details>
 </div>
+
+<!-- ABA 3: PRODUÇÃO & CARTEIRA -->
+<div id="p3" class="hid page-pad">
+ <div class="fabbar"><b class="sm" style="text-transform:uppercase;letter-spacing:.5px">Fábrica:</b><div class="seg"><button id="fb-P" class="on" onclick="setFB('P')">🏭 Pré-forma (inclui injetada)</button><button id="fb-C" onclick="setFB('C')">🧩 EVA Conformado</button></div><span class="sm">Todos os números desta aba são só da fábrica selecionada.</span></div>
+ <div id="prHero"></div>
+
+ <div class="pfbar">
+  <label>Semana <select id="pfSem" onchange="setPF('sem',+this.value)"></select></label>
+  <label>Tamanho (TM) <select id="pfTm" onchange="setPF('tm',this.value)"></select></label>
+  <label>Modelo <span class="fbl"></span> <select id="pfMod" onchange="setPF('mod',this.value)"></select></label>
+  <label>Tipo <select id="pfTipo" onchange="setPF('tipo',this.value)"><option value="">Todos</option><option value="n">Carteira normal</option><option value="rep">Reposição (Tipo de pedido)</option></select></label>
+  <label>Tipo de pré-forma <select id="pfSub" onchange="setPF('sub',this.value)"><option value="">Todas (injetada + não injetada)</option><option value="inj">Pré-forma injetada</option><option value="nor">Pré-forma não injetada</option></select></label>
+  <label class="grow">Buscar <input id="pfQ" type="search" placeholder="Documento ou modelo…" oninput="PF.q=this.value;drawProd()"></label>
+  <label>Sem. atual <input id="pfCur" type="number" min="1" max="53" inputmode="numeric" style="min-width:0;width:78px" onchange="setCurW(this.value)"></label>
+  <button class="btn" onclick="clearPF()">✕ Limpar</button>
+ </div>
+
+ <div class="kpi-strip" style="padding:0" id="prKpi"></div>
+ <div class="kpi-strip" style="padding:0" id="prSub"></div>
+
+ <div class="pr-grid">
+  <div class="scard span-all">
+   <div class="scard-hd">
+    <div class="scard-tt">📅 Produzido × Saldo em aberto por semana <span class="fbl"></span> <span class="sm" style="font-weight:500">· clique numa semana para filtrar</span></div>
+    <div class="seg"><button id="wv-chart" class="on" onclick="setWV('chart')">Gráfico</button><button id="wv-table" onclick="setWV('table')">Tabela</button></div>
+   </div>
+   <div id="prWeek"></div>
+  </div>
+
+  <div class="scard">
+   <div class="scard-hd"><div class="scard-tt">📐 Controle por tamanho (TM) e modelo <span class="fbl"></span></div><span class="sm">clique para filtrar</span></div>
+   <div class="scard-sc" style="max-height:460px"><table class="nums tmx"><thead><tr><th>TM</th><th>Modelo</th><th title="Total produzido + total em aberto">Prod. + aberto</th><th>Produzido</th><th>Em aberto</th><th>%</th></tr></thead><tbody id="prTm"></tbody></table></div>
+  </div>
+
+  <div class="scard">
+   <div class="scard-hd"><div class="scard-tt">👟 Modelos com maior saldo em aberto <span class="fbl"></span></div><span class="sm">top 12 · clique para filtrar</span></div>
+   <div id="prMod" style="max-height:460px;overflow:auto"></div>
+  </div>
+
+  <div class="scard span-all">
+   <div class="scard-hd"><div class="scard-tt">🔥 Mapa de saldo em aberto · Modelo × Semana <span class="fbl"></span></div><span class="sm">pares em aberto por semana · mais claro = maior saldo · clique numa célula</span></div>
+   <div class="chart-wrap tscroll" id="prHeat"></div>
+  </div>
+
+  <div class="scard span-all">
+   <div class="scard-hd">
+    <div class="scard-tt">🧾 Controle por documento (pedido) e linha <span class="fbl"></span></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+     <div class="seg"><button id="pv-ped" class="on" onclick="setPV('ped')">Por documento (pedido)</button><button id="pv-det" onclick="setPV('det')">Linhas</button></div>
+     <button class="btn" onclick="exportProd()">📥 Exportar (.csv)</button>
+    </div>
+   </div>
+   <div id="prDet" style="max-height:560px;overflow:auto"></div>
+  </div>
+ </div>
+</div>
+<div id="tip" class="hid"></div>
+
+<!-- MODAL DE IMPRESSÃO -->
+<div id="pmod" class="hid">
+ <div class="mb">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+   <b style="font-size:16px">🖨 Imprimir alocação</b>
+   <button class="btn" onclick="closePrint()">✕ Fechar</button>
+  </div>
+  <p class="sm" style="margin:6px 0 12px">Escolha o que sai no papel. O layout de impressão é claro, com símbolos ✔ ⚠ ✖ (funciona até em preto e branco).</p>
+  <button class="popt on" data-m="pre" onclick="setPM('pre')">
+   <svg viewBox="0 0 64 46"><rect x="4" y="4" width="26" height="17" rx="2" fill="#12324f"/><rect x="34" y="4" width="26" height="17" rx="2" fill="#12324f"/><rect x="4" y="25" width="26" height="17" rx="2" fill="#12324f"/><rect x="34" y="25" width="26" height="17" rx="2" fill="#12324f"/><g fill="#d8f5e6"><rect x="7" y="10" width="9" height="3"/><rect x="18" y="10" width="9" height="3"/><rect x="37" y="10" width="9" height="3"/><rect x="48" y="10" width="9" height="3"/><rect x="7" y="31" width="9" height="3"/><rect x="18" y="31" width="9" height="3"/><rect x="37" y="31" width="9" height="3"/><rect x="48" y="31" width="9" height="3"/></g></svg>
+   <div><b>🏭 Só a Pré-forma</b><span class="d">Todas as máquinas, canhões, estações e as 2 posições (modelo · TM).</span></div><i class="rd"></i>
+  </button>
+  <button class="popt" data-m="conf" onclick="setPM('conf')">
+   <svg viewBox="0 0 64 46"><rect x="4" y="4" width="56" height="17" rx="2" fill="#7a3b0c"/><rect x="4" y="25" width="56" height="17" rx="2" fill="#7a3b0c"/><g fill="#fdefc3"><rect x="7" y="10" width="11" height="3"/><rect x="20" y="10" width="11" height="3"/><rect x="33" y="10" width="11" height="3"/><rect x="46" y="10" width="11" height="3"/><rect x="7" y="31" width="11" height="3"/><rect x="20" y="31" width="11" height="3"/><rect x="33" y="31" width="11" height="3"/><rect x="46" y="31" width="11" height="3"/></g></svg>
+   <div><b>🧩 Só o Conformado</b><span class="d">Todas as células, estações e até 4 matrizes por estação (modelo · TM).</span></div><i class="rd"></i>
+  </button>
+  <button class="popt" data-m="cmp" onclick="setPM('cmp')">
+   <svg viewBox="0 0 64 46"><rect x="3" y="4" width="28" height="9" rx="2" fill="#12324f"/><rect x="33" y="4" width="28" height="9" rx="2" fill="#7a3b0c"/><rect x="3" y="16" width="28" height="12" rx="2" fill="#d8f5e6" stroke="#4cae7e"/><rect x="33" y="16" width="28" height="12" rx="2" fill="#d8f5e6" stroke="#4cae7e"/><rect x="3" y="31" width="28" height="12" rx="2" fill="#fdefc3" stroke="#d9a21b"/><rect x="33" y="31" width="28" height="12" rx="2" fill="#fbdcdc" stroke="#d05555"/></svg>
+   <div><b>⇄ Comparativo Pré-forma × Conformado</b><span class="d">Lado a lado, cada posição mostra onde está o par no outro setor + lista de furos e pulmões.</span></div><i class="rd"></i>
+  </button>
+  <div class="prow">
+   <label>Folha <select id="pOri"><option value="landscape">A4 paisagem</option><option value="portrait">A4 retrato</option></select></label>
+   <label><input type="checkbox" id="pSd" checked> Mostrar saldo em aberto da Pré-forma (pares · semana)</label>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+   <button class="btn btn-pri" style="flex:1;justify-content:center;padding:10px" onclick="doPrint()">🖨 Imprimir / Salvar PDF</button>
+   <button class="btn" onclick="closePrint()">Cancelar</button>
+  </div>
+ </div>
+</div>
+<div id="printArea"></div>
+<style id="pgStyle">@page{size:A4 landscape;margin:8mm}</style>
 
 <!-- MODAL DE IMPORTAÇÃO E SCRIPT DO APPSHEET -->
 <div id="md" class="hid">
@@ -391,20 +731,42 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
  </div>
 </div>
 
+<!-- ANEL DE PROGRESSO DO ENVIO AO BANCO -->
+<div id="upl" class="hid" role="dialog" aria-live="polite" aria-label="Enviando dados ao banco">
+ <div class="upl-card">
+  <div class="ring">
+   <svg viewBox="0 0 120 120"><defs><linearGradient id="uplG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0284c7"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/><circle class="rf" id="uplRing" cx="60" cy="60" r="52"/></svg>
+   <div class="ring-c"><b id="uplPct">0%</b></div>
+  </div>
+  <div class="upl-tt" id="uplTt">Enviando…</div>
+  <div class="upl-dt" id="uplDt"></div>
+  <div class="upl-act hid" id="uplAct"><button class="btn btn-pri" onclick="saveM()">↻ Tentar de novo</button><button class="btn" onclick="uplBack()">Voltar</button></div>
+ </div>
+</div>
+
 <div id="toast" class="hid"></div>
 
 <script>
 const DB="https://gen-lang-client-0514567939-default-rtdb.firebaseio.com";
 /* COLE AQUI o link do arquivo de sincronismo no Google Drive (compartilhado como "Qualquer pessoa com o link") */
-const LINK_SINCRONISMO="https://drive.google.com/file/d/1RJMONQPbzALyK2_fSxINRnMBRRrvDTP_/view?usp=sharing";
+const LINK_SINCRONISMO="";
 const N={p:"/sinc2",c:"/sinc_conformado",e:"/sinc_erp",cmd:"/sinc_cmd"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fm=v=>v?Math.round(v).toLocaleString("pt-BR"):"-";
+function parseWeek(v){
+ const t=String(v||"").trim();let m=t.match(/^(\d{4})\s*[\/\-.]\s*(\d{1,2})$/);if(m)return+m[1]*100+ +m[2];
+ m=t.match(/^(\d{1,2})\s*[\/\-.]\s*(\d{4})$/);if(m)return+m[2]*100+ +m[1];
+ return parseInt(t.replace(/\D/g,""))||0;
+}
+const wkLabel=w=>!w?"s/ sem.":(w>=190000?"Sem "+String(w%100).padStart(2,"0")+"/"+String(Math.floor(w/100)).slice(2):"Sem "+w);
 const STOP=new Set("FILA NIKE ASICS VEJA ADIDAS AIR CONF CONFORMADO CONFORMADA CONFORMADOS ENTRE ENTRESOLA EVA ENFRANQUE PRE FORMA PREFORMA PREFORMAS PF TARUGO TARUGOS".split(" "));
 
 let D={p:{maq:{},est:{}},c:{},e:{}},PS=new Set(),PM=new Set(),CS=new Set(),CM=new Set();
 let PC={},CC={},E={},R={},ML={},MT={},PRE_LOC={},CONF_CEL={};
+let TPINFO={vals:{},unk:{}},ER=[],WEEKS=[],MAXW=0,CUT=0,CUTW=0,FROM=0,FROMW=0,ERPCOLS={ped:false,ord:false,tpd:false},TPDV={};
+try{CUTW=+localStorage.getItem("cutW")||0;FROMW=+localStorage.getItem("fromW")||0}catch(e){}
+const rng=()=>MAXW?(FROM===CUT?wkLabel(CUT):wkLabel(FROM)+" a "+wkLabel(CUT).replace(/^Sem /,"")):"";
 let seeded=false,PA=[],MODE="",sortK="sd",sortD=-1,compareMode=false,gridMode=true,toastTm=null;
 
 function showToast(msg,ms=4200){
@@ -414,12 +776,41 @@ function showToast(msg,ms=4200){
 
 /* Firebase REST + Tempo Real */
 const api=(m,p,b)=>fetch(DB+p+".json",{method:m,body:b===undefined?undefined:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+/* O Chrome só permite 6 conexões simultâneas por site. Cada stream aberto ocupa 1 — com várias abas, o ENVIO fica preso na fila.
+   Por isso: streams só ficam abertos na aba visível e são fechados durante o envio. */
+const STREAMS=[];
 function stream(path,cb){
- const es=new EventSource(DB+path+".json"),rl=()=>api("GET",path).then(cb).catch(()=>{});
- es.addEventListener("put",rl);es.addEventListener("patch",rl);
- es.onopen=()=>{$("dot").className="dot on";$("sync").textContent="ao vivo"};
- es.onerror=()=>{$("dot").className="dot";$("sync").textContent="reconectando…"};
- rl();
+ const rl=()=>api("GET",path).then(cb).catch(()=>{});
+ const S={es:null,on(){
+  if(S.es||document.hidden)return;
+  const es=new EventSource(DB+path+".json");S.es=es;
+  es.addEventListener("put",rl);es.addEventListener("patch",rl);
+  es.onopen=()=>{$("dot").className="dot on";$("sync").textContent="ao vivo"};
+  es.onerror=()=>{$("dot").className="dot";$("sync").textContent="reconectando…"};
+ },off(){if(S.es){S.es.close();S.es=null}}};
+ STREAMS.push(S);S.on();rl();
+}
+document.addEventListener("visibilitychange",()=>STREAMS.forEach(S=>document.hidden?S.off():S.on()));
+/* Sem conexão aberta: a cada 4 s consulta só o /ts (poucos bytes). O nó pesado só é baixado quando o ts muda e NÃO foi esta tela que gravou. */
+const TS={},OWN={};
+function streamTs(path,cb){
+ let busy=false,again=false,loaded=false,pbusy=false;
+ const load=()=>{
+  if(busy){again=true;return}
+  busy=true;
+  api("GET",path).then(v=>{loaded=true;TS[path]=(v&&v.ts)||0;cb(v)}).catch(()=>{}).finally(()=>{busy=false;if(again){again=false;load()}});
+ };
+ const poll=()=>{
+  if(pbusy||(document.hidden&&loaded))return;
+  pbusy=true;
+  fetch(DB+path+"/ts.json").then(r=>r.ok?r.json():Promise.reject()).then(t=>{
+   t=t||0;
+   if(!loaded)load();
+   else if(t!==(TS[path]||0)&&t!==(OWN[path]||0))load();
+  }).catch(()=>{}).finally(()=>{pbusy=false});
+ };
+ poll();setInterval(poll,4000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 }
 function seed(){
  const m={},e={};
@@ -430,13 +821,17 @@ function seed(){
  return{maq:m,est:e};
 }
 stream(N.p,v=>{if(v===null){if(!seeded){seeded=true;api("PUT",N.p,seed())}return}D.p={maq:v.maq||{},est:v.est||{}};recalc()});
-stream(N.c,v=>{D.c=v||{};recalc()});
-stream(N.e,v=>{D.e=v||{};recalc()});
+streamTs(N.c,v=>{D.c=v||{};recalc()});
+streamTs(N.e,v=>{D.e=v||{};recalc()});
 
 /* Normalização Industrial (preserva meio-ponto X e iguala ,5 = X) */
 let NM_CACHE={},RES={},EQ=[];
+const TOK_C=new Map();
 function toks(s){
- return String(s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/([A-Z])(\d)/g,"$1 $2").replace(/(\d)([A-Z])/g,"$1 $2").split(/[^A-Z0-9]+/).filter(w=>w&&!STOP.has(w)).sort();
+ const k=String(s||"");let r=TOK_C.get(k);if(r)return r;
+ r=k.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/([A-Z])(\d)/g,"$1 $2").replace(/(\d)([A-Z])/g,"$1 $2").split(/[^A-Z0-9]+/).filter(w=>w&&!STOP.has(w)).sort();
+ if(TOK_C.size>30000)TOK_C.clear();
+ TOK_C.set(k,r);return r;
 }
 function nm(s){
  const k=String(s||"");if(NM_CACHE[k]!==undefined)return NM_CACHE[k];
@@ -508,6 +903,8 @@ function tpOf(s){
  return"";
 }
 const keyOf=(m,t)=>nm(m)+"|"+sz(t);
+const isInj=r=>r.inj===1||/INJET/.test(String(r.mod||"").toUpperCase());
+const isCR=r=>(r.tp||tpOf(r.mod))==="C";
 const num=v=>{v=String(v||"").trim().replace(/\./g,"").replace(",",".");return parseFloat(v)||0};
 function clsPre(m,t){if(!m||!t||!CS.size)return"";return CS.has(keyOf(m,t))?"ok":CM.has(nm(m))?"wn":"er"}
 function clsConf(m,t){if(!m||!t)return"";return PS.has(keyOf(m,t))?"ok":PM.has(nm(m))?"wn":"er"}
@@ -527,10 +924,11 @@ function parseConf(txt){
  }
  return out;
 }
-function parseErp(txt){
- const L=txt.split(/\r\n|\r|\n/).filter(l=>l.trim());
+function parseErp(txt,Lin){
+ const L=Lin||txt.split(/\r\n|\r|\n/).filter(l=>l.trim());
+ const memo=(m,f,x)=>{let v=m.get(x);if(v===undefined){v=f(x);m.set(x,v)}return v},szC=new Map(),tpC=new Map(),tkC=new Map(),tkF=m=>toks(m).join(" ");
  const cells=l=>(l.indexOf("\t")>=0?l.split("\t"):l.indexOf(";")>=0?l.split(";"):l.split(/\s{2,}/)).map(x=>x.trim());
- let ix={m:8,t:6,d:5,s:12,sd:16,p:15,tp:-1},st=0;
+ let ix={m:8,t:6,d:5,s:12,sd:16,p:15,tp:-1,ped:-1,ord:-1,tpd:-1},st=0;
  const h=L.findIndex(l=>/tamanho/i.test(l)&&/modelo/i.test(l));
  if(h>=0){
   const H=cells(L[h]).map(x=>x.toLowerCase()),f=fn=>H.findIndex(fn),g=(k,v)=>{if(v>=0)ix[k]=v};
@@ -540,21 +938,43 @@ function parseErp(txt){
   g("s",f(x=>x.startsWith("sem. prod")||x.startsWith("sem prod")));
   g("sd",f(x=>x.startsWith("saldo")));
   g("p",f(x=>x.startsWith("qtd. produzida")||x.startsWith("qtd produzida")));
-  g("tp",f(x=>(x.includes("tipo")||x.startsWith("tp"))&&x.includes("prod")));
+  g("tp",f(x=>/tipo/.test(x)&&/(produto|item|material)/.test(x)));
+  if(ix.tp<0)g("tp",f(x=>(x.includes("tipo")||x.startsWith("tp"))&&x.includes("prod")));
   if(ix.tp<0)g("tp",f(x=>x.includes("tipo")));
+  g("ped",f(x=>(/pedido/.test(x)&&!/tipo/.test(x))||x==="ped"||x==="ped."));
+  g("tpd",f(x=>/tipo/.test(x)&&/pedido/.test(x)));
+  g("ord",f(x=>/ordem/.test(x)||x==="op"||x==="o.p."||x==="o.p"));
   st=h+1;
  }
  const map={};
- for(let i=st;i<L.length;i++){
-  const c=cells(L[i]);if(c.length<10)continue;
+ ERPCOLS={ped:ix.ped>=0,ord:ix.ord>=0,tpd:ix.tpd>=0};TPDV={};
+ const rows=[];for(let i=st;i<L.length;i++){const c=cells(L[i]);if(c.length>=10)rows.push(c)}
+ /* Tipo de produto: acha a coluna pelos DADOS (célula = "EVA CONFORMADO" / "PRÉ-FORMA"), com ou sem cabeçalho */
+ const TPX=/^(EVA\s+)?(PRE\s*-?\s*FORMA|PREFORMA|CONFORMAD[OA])(\s+EVA)?S?$/,nrm=s=>String(s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+ const tpCell=s=>{if(!s||s.length>40)return"";const u=nrm(s);return TPX.test(u)?(/CONFORM/.test(u)?"C":"P"):""};
+ const SM=Math.min(rows.length,800),hits=[];
+ for(let r=0;r<SM;r++){const c=rows[r];for(let j=0;j<c.length;j++)if(tpCell(c[j]))hits[j]=(hits[j]||0)+1}
+ let bj=-1,bh=0;hits.forEach((v,j)=>{if(v>bh){bh=v;bj=j}});
+ TPINFO={col:ix.tp,auto:false,hdr:h>=0,vals:{},unk:{}};
+ if(bj>=0&&bh>=SM*0.2&&(ix.tp<0||bh>(hits[ix.tp]||0))){ix.tp=bj;TPINFO.auto=true}
+ TPINFO.col=ix.tp;
+ const tpRow=(c,mod)=>{
+  let t=memo(tpC,tpOf,ix.tp>=0?c[ix.tp]:"")||memo(tpC,tpOf,mod);
+  if(!t){for(let j=0;j<c.length;j++){const q=tpCell(c[j]);if(q){t=q;break}}}
+  return t;
+ };
+ for(const c of rows){
   const mod=c[ix.m],tm=c[ix.t];
   if(!mod||!tm||!/[A-Za-z]/.test(mod)||!/\d/.test(tm))continue;
-  const tmClean=sz(tm);
-  const doc=c[ix.d]||"",sem=parseInt(String(c[ix.s]||"").replace(/\D/g,""))||0,pro=num(c[ix.p]),sd=num(c[ix.sd]);
-  const rep=/^REPCONF/i.test(doc)?1:0,tp=tpOf(ix.tp>=0?c[ix.tp]:"")||tpOf(mod),k=toks(mod).join(" ")+"|"+tmClean+"|"+rep+"|"+tp;
-  if(!map[k])map[k]={mod,tm:tmClean,doc:rep?"REPCONF":"",tp,sem:0,pro:0,sd:0};
+  const tmClean=memo(szC,sz,tm);
+  const doc=c[ix.d]||"",sem=parseWeek(c[ix.s]),pro=num(c[ix.p]),sd=num(c[ix.sd]);
+  const ped=ix.ped>=0?String(c[ix.ped]||"").trim():"",ordV=(ix.ord>=0?String(c[ix.ord]||"").trim():"")||(/^REPCONF/i.test(doc)?"":doc.trim());
+  const inj=/INJET/.test(nrm((ix.tp>=0?c[ix.tp]:"")+" "+mod))?1:0,tpdT=ix.tpd>=0?nrm(c[ix.tpd]).slice(0,40):"",rep=(/^REPCONF/i.test(doc)||/REPOS|REPCONF|^REP\b/.test(tpdT))?1:0,tp=tpRow(c,mod),k=memo(tkC,tkF,mod)+"|"+tmClean+"|"+rep+"|"+tp+"|"+sem+"|"+ped+"|"+ordV+"|"+doc.trim()+"|"+inj;
+  if(tpdT){const o=TPDV[tpdT]=TPDV[tpdT]||{n:0,r:rep};o.n++}
+  if(ix.tp>=0){const v=nrm(c[ix.tp]).slice(0,28)||"(vazio)";TPINFO.vals[v]=(TPINFO.vals[v]||0)+1}
+  if(!tp){const v=String(mod).slice(0,28);TPINFO.unk[v]=(TPINFO.unk[v]||0)+1}
+  if(!map[k]){map[k]={mod,tm:tmClean,doc:rep?"REPCONF":"",tp,sem,pro:0,sd:0};if(ped)map[k].ped=ped;if(ordV)map[k].ord=ordV;if(doc.trim())map[k].dc=doc.trim();if(inj)map[k].inj=1}
   map[k].pro+=pro;map[k].sd+=sd;
-  if(sd>0&&sem&&(!map[k].sem||sem<map[k].sem))map[k].sem=sem;
  }
  return Object.values(map);
 }
@@ -587,14 +1007,24 @@ function recalc(){
   (CONF_CEL[k]=CONF_CEL[k]||new Set()).add(r.cel);
  });
 
- (D.e.itens||[]).forEach(r=>{
-  if((r.tp||tpOf(r.mod))==="C")return;
+ const rowsAll=(D.e.itens||[]);
+ const wset=new Set();rowsAll.forEach(r=>{if(r.sem)wset.add(r.sem)});
+ WEEKS=[...wset].sort((a,b)=>a-b);MAXW=WEEKS.length?WEEKS[WEEKS.length-1]:0;
+ CUT=(CUTW&&WEEKS.includes(CUTW))?CUTW:MAXW;
+ FROM=(FROMW&&WEEKS.includes(FROMW))?FROMW:(WEEKS[0]||0);
+ if(FROM>CUT)FROM=WEEKS[0]||0;
+ ER=[];
+ rowsAll.forEach(r=>{
   const k=keyOf(r.mod,r.tm),mk=nm(r.mod),tClean=sz(r.tm);
-  const o=E[k]=E[k]||{sd:0,pr:0,rp:0,w:0};
-  o.sd+=r.sd;o.pr+=r.pro;
-  if(/^REPCONF/i.test(r.doc))o.rp+=r.sd;
-  if(r.sd>0&&r.sem&&(!o.w||r.sem<o.w))o.w=r.sem;
-  if(r.sd>0&&!R[k])R[k]={m:r.mod,t:tClean};
+  if(isCR(r)){if(!r.sem||((!FROM||r.sem>=FROM)&&(!CUT||r.sem<=CUT)))ER.push(r);return}
+  if(!r.sem||((!FROM||r.sem>=FROM)&&(!CUT||r.sem<=CUT))){
+   ER.push(r);
+   const o=E[k]=E[k]||{sd:0,pr:0,rp:0,w:0};
+   o.sd+=r.sd;o.pr+=r.pro;
+   if(/^REPCONF/i.test(r.doc))o.rp+=r.sd;
+   if(r.sd>0&&r.sem&&(!o.w||r.sem<o.w))o.w=r.sem;
+   if(r.sd>0&&!R[k])R[k]={m:r.mod,t:tClean};
+  }
   if(!ML[mk])ML[mk]=r.mod;
   addMT(r.mod,tClean,"e");
  });
@@ -610,6 +1040,7 @@ function recalc(){
  drawConf();
  drawPri();
  drawAn();
+ drawProd();
  applyHighlight();
 }
 
@@ -646,6 +1077,7 @@ function renderKpis(){
  const furosConf=[...CS].filter(k=>!PS.has(k)).length;
  let totSd=0,totRp=0;
  Object.values(E).forEach(x=>{totSd+=Math.max(0,x.sd);totRp+=Math.max(0,x.rp)});
+ const totSdC=ER.filter(isCR).reduce((a,r)=>a+Math.max(0,r.sd||0),0);
 
  $("kpiBar").innerHTML=`
   <div class="kcard">
@@ -664,9 +1096,9 @@ function renderKpis(){
    <div class="ks"><span style="color:var(--er-tx);font-weight:700">🔴 ${furosConf} modelos/TM sem Pré-forma</span></div>
   </div>
   <div class="kcard">
-   <div class="kl"><span>Carteira ERP Pendente</span><span>geral</span></div>
-   <div class="kv">${fm(totSd)}<span class="sm">pares a produzir</span></div>
-   <div class="ks"><span style="color:var(--rp-tx);font-weight:700">Reposição (REPCONF): ${fm(totRp)}</span></div>
+   <div class="kl"><span>Saldo em aberto · PRÉ-FORMA</span><span style="color:var(--ac)">${MAXW?rng():"geral"}</span></div>
+   <div class="kv">${fm(totSd)}<span class="sm">pares da Pré-forma</span></div>
+   <div class="ks"><span style="color:var(--rp-tx);font-weight:700">Reposição Pré-forma (REPCONF): ${fm(totRp)}</span><span>EVA Conformado: ${fm(totSdC)} pares</span></div>
   </div>`;
 }
 
@@ -702,7 +1134,7 @@ function tmOpts(mod,cur){
 /* Renderização da Pré-forma em Cartões de Máquina */
 function slotHtml(id,e,s){
  const m=e["m"+s]||"",t=sz(e["t"+s]||""),c=clsPre(m,t);
- return `<td><div class="pos-grp">
+ return `<td><div class="pos-grp"><span class="pl">P${s}</span>
   <select class="mi ${c}" data-id="${id}" data-s="${s}" data-f="m${s}" onchange="onModChange('${id}',${s},this)">${modOpts(m)}</select>
   <select class="ti ${c}" data-id="${id}" data-s="${s}" data-f="t${s}" onchange="onTmChange('${id}',${s},this)">${tmOpts(m,t)}</select>
  </div></td>`;
@@ -716,7 +1148,7 @@ function infoHtml(e){
   if(x&&x.sd>0)tags.push(`<span class="dem-tag">${fm(x.sd)} par</span>`);
   if(x&&x.w)tags.push(`<span class="dem-tag">Sem ${x.w}</span>`);
   if(x&&x.rp>0)tags.push(`<span class="dem-tag rep">REP ${fm(x.rp)}</span>`);
-  if(!tags.length)tags.push(`<span class="sm">s/ saldo ERP</span>`);
+  if(!tags.length)tags.push(`<span class="sm">s/ saldo em aberto Pré-forma</span>`);
   return `<div class="dem-line"><b style="color:var(--mu);font-size:10px">P${s}:</b>${tags.join("")}</div>`;
  }).filter(Boolean);
  return lines.join("")||`<span class="sm" style="opacity:.4">—</span>`;
@@ -943,7 +1375,7 @@ function drawPri(){
   <div class="kcard"><div class="kl">🔴 Furos no Conformado</div><div class="kv" style="color:var(--er-tx)">${urg.length}<span class="sm">itens rodando sem Pré-forma</span></div></div>
   <div class="kcard"><div class="kl">🟣 Reposições s/ Pré-forma</div><div class="kv" style="color:var(--rp-tx)">${items.filter(r=>r.pre===0&&r.rp>0).length}<span class="sm">itens (${fm(items.filter(r=>r.pre===0&&r.rp>0).reduce((a,r)=>a+r.rp,0))} pares)</span></div></div>
   <div class="kcard"><div class="kl">⚖️ Gargalo (≥3 Mtz p/ 1 Pré)</div><div class="kv" style="color:var(--wn-tx)">${items.filter(r=>r.pre>0&&r.conf>=r.pre*3).length}<span class="sm">itens com alta pressão</span></div></div>
-  <div class="kcard"><div class="kl">🚨 Pré-forma s/ Saldo e s/ Conf</div><div class="kv">${items.filter(r=>r.pre>0&&r.conf===0&&r.sd<=0).length}<span class="sm">itens p/ revisar parada</span></div></div>`;
+  <div class="kcard"><div class="kl">🚨 Pré-forma s/ saldo em aberto e s/ Conf</div><div class="kv">${items.filter(r=>r.pre>0&&r.conf===0&&r.sd<=0).length}<span class="sm">itens p/ revisar parada</span></div></div>`;
 
  $("priUrg").innerHTML=urg.map(r=>`<tr>
   <td><b>${esc(r.m)}</b></td>
@@ -964,7 +1396,7 @@ function drawPri(){
 
  $("priPre").innerHTML=preRev.map(r=>{
   let tag=`<span class="pill nu">📦 Pulmão / Antecipação</span>`;
-  if(r.conf===0&&r.sd<=0)tag=`<span class="pill er">🚨 Sem Saldo ERP e Sem Conf.</span>`;
+  if(r.conf===0&&r.sd<=0)tag=`<span class="pill er">🚨 Sem Saldo em aberto Pré-forma e Sem Conf.</span>`;
   else if(r.conf>=r.pre*3)tag=`<span class="pill wn">⚖️ Alta Demanda no Conf.</span>`;
   return `<tr>
    <td>${tag}</td>
@@ -979,7 +1411,7 @@ function drawPri(){
 }
 
 /* ABA 2: Análise & Cobertura Completa */
-const COLS=[["mod","Modelo"],["t","TM"],["maqs","Máquinas Pré"],["cels","Células Conf"],["pre","Pos. Pré"],["conf","Mtz. Conf"],["st","Status"],["w","Sem. Crítica"],["sd","A Produzir"],["rp","Reposição"],["pr","Produzido"],["pct","% ERP"]];
+const COLS=[["mod","Modelo"],["t","TM"],["maqs","Máquinas Pré"],["cels","Células Conf"],["pre","Pos. Pré"],["conf","Mtz. Conf"],["st","Status"],["w","Sem. Crítica"],["sd","Saldo em aberto Pré-forma"],["rp","Reposição Pré-forma"],["pr","Produzido Pré-forma"],["pct","% Concluído Pré-forma"]];
 const CL={"Sincronizado":"ok","Só na pré-forma":"wn","Só no conformado":"er","Sem alocação":"nu"};
 let AR=[];
 
@@ -1054,7 +1486,7 @@ function drawAn(){
 }
 function srt(k){sortD=sortK==k?-sortD:(k==="sd"||k==="conf"||k==="rp"?-1:1);sortK=k;drawAn()}
 function tab(i){
- [0,1,2].forEach(idx=>{$("p"+idx).classList.toggle("hid",idx!==i);$("t"+idx).classList.toggle("on",idx===i)});
+ [0,1,2,3].forEach(idx=>{$("p"+idx).classList.toggle("hid",idx!==i);$("t"+idx).classList.toggle("on",idx===i)});window.scrollTo(0,0);
  $("btnCmp").classList.toggle("hid",i!==0);
 }
 function exportCsv(){
@@ -1140,28 +1572,28 @@ function htmlToTsv(html){
  return doc.body?doc.body.innerText||doc.body.textContent||"":"";
 }
 function processTxt(t){
- PA=MODE=="erp"?parseErp(t):parseConf(t);
- const L=t.split(/\r\n|\r|\n/).filter(l=>l.trim());
- if(!t){$("ms").textContent="";$("mok").disabled=true;return}
+ if(!t){PA=[];$("ms").textContent="";$("mok").disabled=true;return}
+ const t0=performance.now(),L=t.split(/\r\n|\r|\n/).filter(l=>l.trim());
+ PA=MODE=="erp"?parseErp(t,L):parseConf(t);
  if(PA.length){
   let extra="";
-  if(MODE=="erp"){const nP=PA.filter(x=>x.tp==="P").length,nC=PA.filter(x=>x.tp==="C").length,nU=PA.length-nP-nC;extra=` · Pré-forma: ${nP} · EVA conformada (ignorada): ${nC}`+(nU?` · sem tipo: ${nU}`:"")}
-  $("ms").textContent=`✔ Reconhecido: ${PA.length.toLocaleString("pt-BR")} ${MODE=="erp"?"itens agrupados (de "+L.length.toLocaleString("pt-BR")+" linhas)":"matrizes alocadas"}${extra}.`;
+  if(MODE=="erp"){const nP=PA.filter(x=>x.tp==="P").length,nC=PA.filter(x=>x.tp==="C").length,nU=PA.length-nP-nC;extra=` · Pré-forma: ${nP} · EVA conformada: ${nC}`+(nU?` · <span style="color:var(--er-tx)">⚠ sem tipo: ${nU} (ex.: ${esc(Object.keys(TPINFO.unk).slice(0,2).join(" | "))})</span>`:"")+(()=>{const v=Object.entries(TPINFO.vals).sort((a,b)=>b[1]-a[1]).slice(0,3);return TPINFO.col>=0&&v.length?` · Coluna Tipo: nº ${TPINFO.col+1}${TPINFO.auto?" (achei pelos dados)":""} → `+v.map(x=>esc(x[0])+" ×"+x[1].toLocaleString("pt-BR")).join(", "):""})()+` · Semanas: ${(()=>{const w=PA.map(x=>x.sem).filter(Boolean);return w.length?wkLabel(Math.min(...w))+" a "+wkLabel(Math.max(...w)):"não identificadas"})()} · Tipo de pedido: ${ERPCOLS.tpd?"✔":"✖ não achei"}${(()=>{const v=Object.entries(TPDV).sort((a,b)=>b[1].n-a[1].n).slice(0,8);return v.length?" → "+v.map(x=>esc(x[0])+" ×"+x[1].n.toLocaleString("pt-BR")+(x[1].r?" (reposição)":"")).join(", "):""})()}`}
+  $("ms").innerHTML=`✔ Reconhecido: ${PA.length.toLocaleString("pt-BR")} ${MODE=="erp"?"itens agrupados (de "+L.length.toLocaleString("pt-BR")+" linhas)":"matrizes alocadas"}${extra}. <span style="color:var(--mu);font-weight:400">(${Math.max(1,Math.round(performance.now()-t0))} ms)</span>`;
  }else{
   $("ms").textContent=`⚠ Recebi ${L.length} linhas, mas não reconheci o formato esperado.`;
  }
  $("mok").disabled=!PA.length;
 }
 function ingestPasted(t){
- $("ms").textContent=`Processando ${t.length.toLocaleString("pt-BR")} caracteres...`;
+ $("ms").innerHTML=`<span class="spin"></span>Lendo ${t.length.toLocaleString("pt-BR")} caracteres…`;
  $("mok").disabled=true;
- setTimeout(()=>{
+ requestAnimationFrame(()=>setTimeout(()=>{
   try{
    processTxt(t);
    const L=t.split(/\r\n|\r|\n/);
    $("mx").value=L.slice(0,5).join("\n")+(L.length>5?`\n... (+ ${(L.length-5).toLocaleString("pt-BR")} linhas processadas na memória)`:"");
   }catch(err){$("ms").textContent="Erro ao processar: "+err.message}
- },20);
+ },0));
 }
 window.addEventListener("paste",e=>{
  if($("md").classList.contains("hid"))return;
@@ -1180,14 +1612,88 @@ async function pasteBtn(){
  }catch(e){$("ms").textContent="Aperte Ctrl+V diretamente no teclado.";$("mx").focus()}
 }
 function prev(){processTxt($("mx").value)}
-function saveM(){
- $("mok").disabled=true;$("mok").textContent="Salvando...";
- const payload={ts:Date.now(),itens:PA};
- api("PUT",MODE=="erp"?N.e:N.c,payload).then(()=>{
-  if(MODE=="erp")D.e=payload;else D.c=payload;
-  closeM();recalc();
-  showToast(`✔ ${MODE=="erp"?"Base ERP":"Alocação do Conformado"} importada com sucesso!`);
- }).catch(err=>{$("ms").textContent="Erro ao gravar no Firebase ("+err.message+").";$("mok").disabled=false;$("mok").textContent="Importar Dados"});
+/* ---- Envio ao banco: anel de progresso real (bytes enviados), sem eco do JSON e com nova tentativa automática ---- */
+const CIRC=2*Math.PI*52,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmtB=b=>b>=1048576?(b/1048576).toFixed(2).replace(".",",")+" MB":Math.max(1,Math.round(b/1024))+" KB";
+let SAVING=false,uplP=0;
+function uplSet(p,tt,dt,cls){
+ uplP=Math.max(0,Math.min(100,p));
+ const o=$("upl");o.classList.remove("hid","ok","er");if(cls)o.classList.add(cls);
+ $("uplRing").style.strokeDashoffset=(CIRC*(1-uplP/100)).toFixed(2);
+ $("uplPct").textContent=cls==="ok"?"✔":cls==="er"?"!":Math.round(uplP)+"%";
+ if(tt!=null)$("uplTt").textContent=tt;
+ if(dt!=null)$("uplDt").textContent=dt;
+}
+function uplBack(){
+ $("upl").classList.add("hid");$("uplAct").classList.add("hid");
+ $("mok").disabled=!PA.length;$("mok").textContent="Importar Dados";
+}
+/* PUT via XHR: dá progresso de upload e, com print=silent, o Firebase não devolve o JSON inteiro de volta */
+function putRaw(path,body,onProg){
+ return new Promise((res,rej)=>{
+  const x=new XMLHttpRequest();let last=Date.now(),started=false,upDone=false,done=false;
+  const fin=(f,v)=>{if(done)return;done=true;clearInterval(wd);f(v)};
+  const wd=setInterval(()=>{
+   const idle=(Date.now()-last)/1000;
+   if(!started&&idle>5)onProg("wait",idle);
+   if(idle>(upDone?120:!started?35:25)){try{x.abort()}catch(e){}fin(rej,new Error(upDone?"o banco não confirmou":"conexão travada (nada saiu em "+Math.round(idle)+"s)"))}
+  },1000);
+  x.open("PUT",DB+path+".json?print=silent");
+  x.timeout=300000;
+  x.upload.onprogress=e=>{last=Date.now();started=true;if(e.lengthComputable)onProg("up",e.loaded,e.total)};
+  x.upload.onload=()=>{last=Date.now();upDone=true;onProg("srv")};
+  x.onload=()=>x.status>=200&&x.status<300?fin(res):fin(rej,new Error("HTTP "+x.status));
+  x.onerror=()=>fin(rej,new Error("falha de rede"));
+  x.ontimeout=()=>fin(rej,new Error("tempo esgotado"));
+  x.send(body);
+ });
+}
+async function saveM(){
+ if(SAVING||!PA.length)return;
+ SAVING=true;
+ const erp=MODE=="erp",path=erp?N.e:N.c,key=erp?"e":"c",label=erp?"Base ERP":"Alocação do Conformado";
+ const payload={ts:Date.now(),itens:PA};if(erp){payload.v=2;payload.cols=ERPCOLS}
+ const n=PA.length.toLocaleString("pt-BR")+" itens",prevOwn=OWN[path];
+ $("mok").disabled=true;$("mok").textContent="Salvando...";$("uplAct").classList.add("hid");
+ uplSet(1,"Preparando "+label+"…",n);
+ await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+ let body,t0=Date.now(),creep=null,ok=false,err=null;
+ const stopCreep=()=>{if(creep){clearInterval(creep);creep=null}};
+ const onProg=(ph,l,t)=>{
+  if(ph==="wait"){
+   uplSet(Math.min(uplP,3),"Aguardando conexão com o banco…","Faz "+Math.round(l)+"s que nada sai. Costuma ser excesso de abas abertas do sistema — feche as repetidas.");
+  }else if(ph==="up"){
+   stopCreep();
+   const f=t?l/t:0,el=(Date.now()-t0)/1000,sp=el>0.5?l/el:0;
+   uplSet(3+f*87,"Enviando "+label+"…",fmtB(l)+" de "+fmtB(t)+(sp?" · "+fmtB(sp)+"/s":"")+(sp&&f<1?" · ~"+Math.max(1,Math.ceil((t-l)/sp))+"s":""));
+  }else if(!creep){
+   uplSet(Math.max(uplP,90),"Gravando no banco…",n+" · aguardando confirmação");
+   creep=setInterval(()=>uplSet(uplP+(99-uplP)*0.07,null,null),250);
+  }
+ };
+ try{
+  body=JSON.stringify(payload);
+  STREAMS.forEach(S=>S.off()); /* libera conexões desta aba para o envio */
+  OWN[path]=payload.ts; /* marca como "já sei": evita baixar de volta o que acabei de gravar */
+  for(let a=1;a<=3&&!ok;a++){
+   try{t0=Date.now();uplSet(2,"Enviando "+label+"…",fmtB(body.length)+(a>1?" · tentativa "+a+"/3":""));await putRaw(path,body,onProg);ok=true}
+   catch(e){err=e;stopCreep();if(a<3){uplSet(2,"Conexão falhou — tentando de novo ("+(a+1)+"/3)…",e.message);await sleep(900*a)}}
+  }
+ }catch(e){err=e}
+ stopCreep();
+ STREAMS.forEach(S=>S.on());
+ if(ok){
+  D[key]=payload;
+  uplSet(100,label+" importada!",n+" gravados no banco","ok");
+  await sleep(650);
+  $("upl").classList.add("hid");closeM();SAVING=false;
+  requestAnimationFrame(()=>setTimeout(()=>{recalc();showToast(`✔ ${label} importada com sucesso!`)},0));
+ }else{
+  OWN[path]=prevOwn;SAVING=false;
+  $("ms").textContent="Erro ao gravar no Firebase ("+(err&&err.message)+").";
+  uplSet(100,"Não consegui gravar no banco","Erro: "+(err&&err.message)+". Os dados colados continuam aqui — é só tentar de novo.","er");
+  $("uplAct").classList.remove("hid");
+ }
 }
 
 /* Novo Script Injetável no AppSheet (com botão "Enviar Agora" no AppSheet + Escuta Remota) */
@@ -1359,6 +1865,284 @@ function bmCode(asBookmark){
 function copyScript(asBookmark){
  navigator.clipboard.writeText(bmCode(asBookmark));
  showToast(asBookmark?"✔ Código copiado! Cole no campo URL de um Favorito do Chrome.":"✔ Script copiado! Na aba do AppSheet aperte F12 → Console, cole e dê Enter.");
+}
+
+/* ===================== SEMANA / PRODUÇÃO (v2) ===================== */
+const fk=v=>v>=1e6?(v/1e6).toFixed(1).replace(".",",")+" mi":v>=1e4?Math.round(v/1e3)+" mil":v>=1e3?(v/1e3).toFixed(1).replace(".",",")+" mil":String(Math.round(v));
+const PF={sem:0,tm:"",mod:"",tipo:"",sub:"",q:""};let PV="ped",WV="chart",FB="P",MLB={};
+const FBN=()=>FB==="C"?"Conformado":"Pré-forma";
+const fbTag=()=>`<span class="fbt ${FB}">${FB==="C"?"EVA CONFORMADO":"PRÉ-FORMA"}</span>`;
+const lbl=m=>MLB[FB+"|"+m]||m;
+function setFB(v){FB=v;PF.sub="";PF.sem=0;PF.tm="";PF.mod="";PF.q="";syncPF();drawProd()}
+function selTM(t,m){const x=PF.tm===t&&PF.mod===m;PF.tm=x?"":t;PF.mod=x?"":m;syncPF();drawProd()}
+const tip=$("tip");
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();return{y,w:Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)}}
+function curWk(){let o=0;try{o=+localStorage.getItem("curW")||0}catch(e){}const iw=isoWeek(new Date()),w=o||iw.w;return MAXW>=190000?iw.y*100+w:w}
+function setCurW(v){try{localStorage.setItem("curW",+v||"")}catch(e){}drawProd()}
+function setFrom(v){FROMW=v;try{localStorage.setItem("fromW",v)}catch(e){}recalc()}
+function setCut(v){CUTW=v;try{localStorage.setItem("cutW",v)}catch(e){}recalc()}
+function fillCut(){
+ const sel=$("cutW"),fs=$("fromW"),sig=WEEKS.join(",")+"|"+CUTW+"|"+FROMW;
+ if(sel.dataset.sig===sig)return;sel.dataset.sig=sig;
+ const wl=WEEKS.slice();
+ fs.innerHTML=wl.length?wl.map((w,i)=>`<option value="${i?w:0}">${wkLabel(w)}${i?"":" · mín."}</option>`).join(""):`<option value="0">-</option>`;
+ sel.innerHTML=wl.length?wl.slice().reverse().map((w,i)=>`<option value="${i?w:0}">${wkLabel(w)}${i?"":" · máx."}</option>`).join(""):`<option value="0">-</option>`;
+ fs.value=(FROMW&&WEEKS.includes(FROMW)&&FROMW!==WEEKS[0])?String(FROMW):"0";
+ sel.value=(CUTW&&WEEKS.includes(CUTW)&&CUTW!==MAXW)?String(CUTW):"0";
+}
+
+function prodRows(){
+ MLB={};
+ return ER.map(r=>{
+  const k=keyOf(r.mod,r.tm),falta=Math.max(0,r.sd||0),pro=Math.max(0,r.pro||0),fb=isCR(r)?"C":"P",mn=nm(r.mod);
+  if(!MLB[fb+"|"+mn])MLB[fb+"|"+mn]=r.mod;
+  return{k,fb,inj:isInj(r)?1:0,mod:r.mod,mn,tm:sz(r.tm),sem:r.sem||0,pro,falta,prog:pro+falta,rp:/^REPCONF/i.test(r.doc||"")?1:0,ped:r.dc||r.ord||"",ord:r.ord||"",cov:(PC[k]||0)>0};
+ }).filter(r=>r.prog>0);
+}
+function prodFilter(rows,skip=""){
+ const q=PF.q.trim().toUpperCase();
+ return rows.filter(r=>(skip.includes("sub")||!PF.sub||FB!=="P"||(PF.sub==="inj"?r.inj:!r.inj))&&(skip.includes("sem")||!PF.sem||r.sem===PF.sem)&&(skip.includes("tm")||!PF.tm||r.tm===PF.tm)&&(skip.includes("mod")||!PF.mod||r.mn===PF.mod)&&(!PF.tipo||(PF.tipo==="rep"?r.rp:!r.rp))&&(!q||(r.mod+" "+r.tm+" "+r.ped+" "+r.ord).toUpperCase().includes(q)));
+}
+function agg(rows,kf){
+ const m=new Map();
+ rows.forEach(r=>{
+  const k=kf(r);if(k===""||k==null)return;
+  let o=m.get(k);if(!o){o={k,prog:0,pro:0,falta:0,n:new Set(),sem:new Set(),mods:new Set()};m.set(k,o)}
+  o.prog+=r.prog;o.pro+=r.pro;o.falta+=r.falta;o.n.add(r.k);if(r.sem)o.sem.add(r.sem);o.mods.add(r.mn);
+ });
+ return[...m.values()];
+}
+const pctOf=o=>o.prog>0?Math.round(o.pro/o.prog*100):0;
+const pcls=p=>p>=90?"ok":p>=60?"wn":"er";
+function niceStep(v){const p=Math.pow(10,Math.floor(Math.log10(v||1))),n=v/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
+function dual(o,mx){const a=mx?o.pro/mx*100:0,b=mx?o.falta/mx*100:0;return`<div class="dual" style="width:100%"><i style="width:${a}%;background:var(--s1)"></i><i style="width:${b}%;background:var(--s2)"></i></div>`}
+
+function setPF(k,v){PF[k]=(PF[k]===v&&k!=="tipo")?(typeof v==="number"?0:""):v;syncPF();drawProd()}
+function clearPF(){PF.sem=0;PF.tm="";PF.mod="";PF.tipo="";PF.sub="";PF.q="";syncPF();drawProd()}
+function syncPF(){
+ $("pfSem").value=String(PF.sem);$("pfTm").value=PF.tm;$("pfMod").value=PF.mod;$("pfTipo").value=PF.tipo;$("pfSub").value=PF.sub;$("pfQ").value=PF.q;
+}
+function setQ(q){PF.q=PF.q===q?"":q;syncPF();drawProd()}
+function setPV(v){PV=v;["ped","det"].forEach(x=>$("pv-"+x).classList.toggle("on",x===v));drawProd()}
+function setWV(v){WV=v;["chart","table"].forEach(x=>$("wv-"+x).classList.toggle("on",x===v));drawProd()}
+function fillProdFilters(all){
+ const sig=FB+"|"+all.length+"|"+MAXW+"|"+CUT+"|"+FROM+"|"+all.reduce((a,r)=>a+r.prog,0);
+ const bx=$("pfSem");
+ if(bx.dataset.sig!==sig){
+  bx.dataset.sig=sig;
+  const ws=[...new Set(all.map(r=>r.sem).filter(Boolean))].sort((a,b)=>a-b);
+  const tms=[...new Set(all.map(r=>r.tm))].sort(sortTm);
+  const mods=[...new Map(all.map(r=>[r.mn,r.mod])).entries()].sort((a,b)=>a[1].localeCompare(b[1],"pt-BR"));
+  bx.innerHTML=`<option value="0">Todas</option>`+ws.map(w=>`<option value="${w}">${wkLabel(w)}</option>`).join("");
+  $("pfTm").innerHTML=`<option value="">Todos</option>`+tms.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  $("pfMod").innerHTML=`<option value="">Todos</option>`+mods.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("");
+  syncPF();
+ }
+ const cw=curWk();$("pfCur").value=MAXW>=190000?cw%100:cw;
+}
+
+function weekSvg(A){
+ const n=A.length,cwid=Math.max(300,(($("prWeek").clientWidth)||window.innerWidth)-20),W=Math.max(cwid,n*56+64),H=270,pl=48,pr=12,pt=16,pb=34,ih=H-pt-pb;
+ const mx=Math.max(...A.map(o=>o.prog),1),st=niceStep(mx/4),top=Math.ceil(mx/st)*st;
+ const y=v=>pt+ih*(1-v/top),cw=(W-pl-pr)/n,bw=Math.min(36,cw*.62);
+ const rt=(x,yy,w,h,r)=>{r=Math.min(r,h,w/2);return`M${x},${yy+h}V${yy+r}Q${x},${yy} ${x+r},${yy}H${x+w-r}Q${x+w},${yy} ${x+w},${yy+r}V${yy+h}Z`};
+ let g="";
+ for(let v=0;v<=top+1e-9;v+=st){g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#283548" stroke-width="1" ${v?'stroke-dasharray="2 4"':""}/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${fk(v)}</text>`}
+ let b="";
+ A.forEach((o,i)=>{
+  const cx=pl+cw*i+cw/2,x=cx-bw/2,sel=PF.sem&&PF.sem===o.k,dim=PF.sem&&!sel?.35:1;
+  const hp=ih*o.pro/top,hf=ih*o.falta/top;
+  const yp=pt+ih-hp,yf=yp-hf-(hp>0&&hf>0?2:0);
+  const tipx=`${wkLabel(o.k)} · ${FBN()}\nTotal produzido + total em aberto: ${fm(o.prog)}\nProduzido: ${fm(o.pro)} (${pctOf(o)}%)\nSaldo em aberto: ${fm(o.falta)}`;
+  b+=`<g opacity="${dim}">`;
+  if(hp>0)b+=`<path class="bar" d="${hf>0?`M${x},${yp+hp}V${yp}H${x+bw}V${yp+hp}Z`:rt(x,yp,bw,hp,4)}" fill="var(--s1)"/>`;
+  if(hf>0)b+=`<path class="bar" d="${rt(x,yf,bw,hf,4)}" fill="var(--s2)"/>`;
+  if(n<=22)b+=`<text x="${cx}" y="${Math.min(yf,yp)-5}" text-anchor="middle" style="font-weight:700;fill:var(--tx);font-size:10.5px">${pctOf(o)}%</text>`;
+  b+=`<text x="${cx}" y="${H-12}" text-anchor="middle" style="${sel?"fill:var(--ac);font-weight:800":""}">${o.k>=190000?String(o.k%100).padStart(2,"0")+"/"+String(Math.floor(o.k/100)).slice(2):o.k}</text></g>`;
+  b+=`<rect x="${pl+cw*i}" y="${pt}" width="${cw}" height="${ih+pb}" fill="transparent" style="cursor:pointer" data-tip="${esc(tipx)}" onclick="setPF('sem',${o.k})"/>`;
+ });
+ return`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="Produzido e saldo em aberto por semana">${g}${b}</svg>`;
+}
+function drawProd(){
+ tip.classList.add("hid");
+ const all=prodRows().filter(r=>r.fb===FB);
+ document.querySelectorAll("#p3 .fbl").forEach(e=>e.innerHTML=fbTag());["P","C"].forEach(x=>$("fb-"+x).classList.toggle("on",x===FB));
+ fillCut();fillProdFilters(all);
+ const CW=curWk(),rows=prodFilter(all);
+ const T=rows.reduce((o,r)=>{o.prog+=r.prog;o.pro+=r.pro;o.falta+=r.falta;if(r.rp)o.rp+=r.falta;if(r.sem&&r.sem<CW)o.atr+=r.falta;if(r.cov)o.cov+=r.falta;if(r.falta>0){if(r.ped)o.ped.add(r.ped);if(r.ord)o.ord.add(r.ord);o.it.add(r.k)}return o},{prog:0,pro:0,falta:0,rp:0,atr:0,cov:0,ped:new Set(),ord:new Set(),it:new Set()});
+ const P=pctOf(T),ts=D.e&&D.e.ts?new Date(D.e.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"nunca";
+ const nf=Object.values(PF).filter(Boolean).length;
+ if(!all.length){
+  $("prHero").innerHTML=`<div class="hero"><div class="hero-l"><div class="hero-k">Produção & Carteira</div><div class="hero-wk">Sem dados de ${FBN()} na Base ERP</div><div class="hero-sub">Clique em <b>📦 Base ERP</b> no topo e cole a grade do ERP (com o cabeçalho) para liberar a análise.</div></div></div>`;
+  ["prKpi","prSub","prWeek","prTm","prMod","prHeat","prDet"].forEach(id=>$(id).innerHTML="");return;
+ }
+ const col=P>=90?"var(--ok)":P>=60?"var(--wn)":"var(--er)",R_=40,C=2*Math.PI*R_;
+ $("prHero").innerHTML=`<div class="hero">
+  <div class="hero-l">
+   <div class="hero-k">Carteira ERP · ${FBN()} · da menor à maior semana</div>
+   <div class="hero-wk">${rng()}</div>
+   <div class="hero-sub">
+    <span>Base ERP: <b style="color:var(--tx)">${ts}</b></span>
+    <span>${WEEKS.length?wkLabel(WEEKS[0])+" → "+wkLabel(MAXW):""}</span>
+    ${(CUT<MAXW||FROM>WEEKS[0])?`<span class="chip wn">Recorte manual · base: ${wkLabel(WEEKS[0])} a ${wkLabel(MAXW).replace("Sem ","")}</span>`:`<span class="chip">Todas as semanas da base</span>`}
+    ${nf?`<span class="chip wn">${nf} filtro${nf>1?"s":""} ativo${nf>1?"s":""}</span>`:""}
+   </div>
+  </div>
+  <div class="ring" title="Produzido sobre a total produzido + total em aberto (${FBN()})"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R_}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle cx="50" cy="50" r="${R_}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*Math.min(P,100)/100} ${C}"/></svg><b>${P}%<small>REALIZADO</small></b></div>
+ </div>`;
+ const hasPed=all.some(r=>r.ped),hasOrd=all.some(r=>r.ord),covP=T.falta?Math.round(T.cov/T.falta*100):0;
+ const kc=(l,v,s,c,x)=>`<div class="kcard"><div class="kl"><span>${l}</span></div><div class="kv" ${c?`style="color:${c}"`:""}>${v}${s?`<span class="sm">${s}</span>`:""}</div>${x||""}</div>`;
+ $("prKpi").innerHTML=
+  kc("Total produzido + total em aberto · "+FBN(),fm(T.prog),"pares")+
+  kc("Produzido · "+FBN(),fm(T.pro),"pares","var(--ac)",`<div class="pbar"><i style="width:${Math.min(P,100)}%"></i></div>`)+
+  kc("Saldo em aberto · "+FBN(),fm(T.falta),"pares","var(--rp-tx)",`<div class="ks"><span>${rng()}</span></div>`)+
+  kc("Saldo em atraso · "+FBN(),fm(T.atr),"pares",T.atr>0?"var(--er-tx)":"var(--ok-tx)",`<div class="ks"><span>semanas antes da ${wkLabel(CW)}</span></div>`)+
+  kc("Reposição · "+FBN(),fm(T.rp),"pares","var(--rp-tx)",`<div class="ks"><span>${T.falta?Math.round(T.rp/T.falta*100):0}% do saldo em aberto</span></div>`)+
+  kc(FB==="P"?"Saldo Pré-forma c/ máquina alocada":"Saldo Conformado c/ Pré-forma alocada",covP+"%","do saldo em aberto",covP>=80?"var(--ok-tx)":covP>=50?"var(--wn-tx)":"var(--er-tx)",`<div class="pbar"><i style="width:${covP}%;background:${covP>=80?"var(--ok)":covP>=50?"var(--wn)":"var(--er)"}"></i></div>`)+
+  kc("Documentos em aberto (pedidos) · "+FBN(),hasPed?T.ped.size.toLocaleString("pt-BR"):"—",hasPed?"":"não na base",null,`<div class="ks"><span>cada documento = 1 pedido · ${T.it.size} itens modelo×TM</span></div>`);
+ $("pfSub").parentElement.style.display=FB==="P"?"":"none";
+ if(FB==="P"){
+  const sr=prodFilter(all,"sub"),AS=[["inj","injetada",sr.filter(r=>r.inj)],["nor","não injetada",sr.filter(r=>!r.inj)]];
+  $("prSub").innerHTML=AS.map(([k,n,L])=>{const t=L.reduce((o,r)=>{o.pro+=r.pro;o.f+=r.falta;o.p+=r.prog;if(r.falta>0&&r.ped)o.d.add(r.ped);return o},{pro:0,f:0,p:0,d:new Set()}),pc=t.p?Math.round(t.pro/t.p*100):0;
+   return`<div class="kcard" style="cursor:pointer;${PF.sub===k?"border-color:var(--ac)":""}" onclick="setPF('sub','${k}')"><div class="kl"><span><span class="fbt P">PRÉ-FORMA</span>${n}</span><span>${pc}% produzido</span></div><div class="kv" style="color:var(--rp-tx)">${fm(t.f)}<span class="sm">pares em aberto · Pré-forma ${n}</span></div><div class="ks"><span>Produzido: ${fm(t.pro)}</span><span>Total produzido + total em aberto: ${fm(t.p)}</span><span>${t.d.size} documentos em aberto</span></div></div>`}).join("")+(AS[0][2].length?"":`<div class="note" style="grid-column:1/-1">Nenhuma linha identificada como injetada: o sistema procura "INJET" no tipo de produto ou no nome do modelo. Se o tipo ainda não vinha na importação, reimporte a Base ERP.</div>`);
+ }else $("prSub").innerHTML="";
+
+ /* Semana */
+ const wk=agg(prodFilter(all,"sem"),r=>r.sem||"").map(o=>(o.k=+o.k,o)).sort((a,b)=>a.k-b.k);
+ if(!wk.length)$("prWeek").innerHTML=`<div class="note">Sem semanas identificadas na base ERP.</div>`;
+ else if(WV==="chart")$("prWeek").innerHTML=`<div class="lgd"><span><i style="background:var(--s1)"></i>Produzido (${FBN()})</span><span><i style="background:var(--s2)"></i>Saldo em aberto (${FBN()})</span><span>% = realizado da semana</span></div><div class="chart-wrap tscroll">${weekSvg(wk)}</div>`;
+ else $("prWeek").innerHTML=`<div class="scard-sc" style="max-height:380px"><table class="nums"><thead><tr><th>Semana</th><th>Total produzido + total em aberto</th><th>Produzido</th><th>Saldo em aberto</th><th>Avanço</th><th>Situação</th></tr></thead><tbody>`+wk.map(o=>{const p=pctOf(o),mx=Math.max(...wk.map(x=>x.prog));const st=o.falta<=0?`<span class="stt ok">Concluída</span>`:o.k<CW?`<span class="stt er">Atrasada</span>`:o.pro>0?`<span class="stt wn">Em andamento</span>`:`<span class="stt nu">Não iniciada</span>`;return`<tr class="clk ${PF.sem===o.k?"sel-row":""}" onclick="setPF('sem',${o.k})"><td><b>${wkLabel(o.k)}</b></td><td>${fm(o.prog)}</td><td>${fm(o.pro)}</td><td><b>${fm(o.falta)}</b></td><td style="min-width:130px"><div style="display:flex;align-items:center;gap:8px">${dual(o,mx)}<span class="sm" style="min-width:34px">${p}%</span></div></td><td>${st}</td></tr>`}).join("")+`</tbody></table></div>`;
+
+
+ /* TM × Modelo */
+ const tm=agg(prodFilter(all,"tm mod"),r=>r.tm+"\u0001"+r.mn).sort((a,b)=>sortTm(a.k.split("\u0001")[0],b.k.split("\u0001")[0])||b.falta-a.falta),tmx=Math.max(...tm.map(o=>o.prog),1);
+ $("prTm").innerHTML=tm.slice(0,400).map(o=>{const[t,m]=o.k.split("\u0001"),p=pctOf(o),sel=PF.tm===t&&PF.mod===m;return`<tr class="clk ${sel?"sel-row":""}" data-t="${esc(t)}" data-m="${esc(m)}" onclick="selTM(this.dataset.t,this.dataset.m)"><td><span class="tm-big">${esc(t)}</span></td><td style="text-align:left">${fbTag()}<b>${esc(lbl(m))}</b></td><td>${fm(o.prog)}</td><td>${fm(o.pro)}</td><td><b>${fm(o.falta)}</b></td><td><span class="stt ${pcls(p)}">${p}%</span></td></tr>`}).join("")||`<tr><td colspan="6" class="note">Sem dados de ${FBN()}.</td></tr>`;
+
+ /* Modelos */
+ const md=agg(prodFilter(all,"mod"),r=>r.mn).filter(o=>o.falta>0).sort((a,b)=>b.falta-a.falta).slice(0,12),mmx=Math.max(...md.map(o=>o.prog),1);
+ $("prMod").innerHTML=md.map(o=>`<div class="rk ${PF.mod===o.k?"sel-row":""}" data-v="${esc(o.k)}" onclick="setPF('mod',this.dataset.v)" data-tip="${esc(FBN()+" · "+lbl(o.k)+"\nTotal produzido + total em aberto: "+fm(o.prog)+"\nProduzido: "+fm(o.pro)+" ("+pctOf(o)+"%)\nSaldo em aberto: "+fm(o.falta))}"><div class="rk-n">${fbTag()}${esc(lbl(o.k))}</div>${dual(o,mmx)}<div class="rk-v"><b>${fm(o.falta)}</b> <span class="sm">saldo em aberto · ${pctOf(o)}%</span></div></div>`).join("")||`<div class="note">Nenhum modelo com saldo em aberto de ${FBN()} neste filtro.</div>`;
+
+ /* Mapa Modelo × Semana (saldo em aberto) */
+ const hr=prodFilter(all,"sem mod").filter(r=>r.sem&&r.falta>0),hw=[...new Set(hr.map(r=>r.sem))].sort((a,b)=>a-b),hm={},rt={},ct={};
+ let hmx=0;hr.forEach(r=>{const k=r.mn+"|"+r.sem;hm[k]=(hm[k]||0)+r.falta;rt[r.mn]=(rt[r.mn]||0)+r.falta;ct[r.sem]=(ct[r.sem]||0)+r.falta;hmx=Math.max(hmx,hm[k])});
+ const hmods=Object.keys(rt).sort((a,b)=>rt[b]-rt[a]),gt=hmods.reduce((a,m)=>a+rt[m],0);
+ $("prHeat").innerHTML=hw.length?`<table class="heat"><thead><tr><th class="rw">Modelo ${FBN()} ↓ · Semana →</th>${hw.map(w=>`<th class="${PF.sem===w?"colsel":""}">${wkLabel(w).replace("Sem ","S")}</th>`).join("")}<th>Total</th></tr></thead><tbody>`+hmods.map(m=>`<tr><th class="rw ${PF.mod===m?"colsel":""}" style="cursor:pointer" data-m="${esc(m)}" onclick="setPF('mod',this.dataset.m)">${fbTag()}${esc(lbl(m))}</th>${hw.map(w=>{const v=hm[m+"|"+w]||0;if(!v)return`<td class="hc z">·</td>`;const a=(.12+.78*v/hmx).toFixed(2);return`<td class="hc ${a>.55?"hot":""}" style="background:rgba(56,189,248,${a})" data-tip="${esc(FBN()+" · "+lbl(m)+"\n"+wkLabel(w)+"\nSaldo em aberto: "+fm(v)+" pares")}" data-m="${esc(m)}" onclick="PF.sem=${w};PF.mod=this.dataset.m;syncPF();drawProd()">${fk(v)}</td>`}).join("")}<td class="hc" style="cursor:default"><b>${fm(rt[m])}</b></td></tr>`).join("")+`<tr><th class="rw">Total saldo em aberto ${FBN()}</th>${hw.map(w=>`<td class="hc" style="cursor:default"><b>${fk(ct[w])}</b></td>`).join("")}<td class="hc" style="cursor:default"><b>${fm(gt)}</b></td></tr></tbody></table>`:`<div class="note">Sem saldo em aberto de ${FBN()} neste filtro.</div>`;
+ drawDet(rows,hasPed,hasOrd);
+}
+function drawDet(rows,hasPed,hasOrd){
+ const box=$("prDet"),LIM=150;
+ const head=(c)=>`<table class="nums"><thead><tr>${c.map((x,i)=>`<th>${x}</th>`).join("")}</tr></thead><tbody>`;
+ if(PV==="det"){
+  const L=rows.slice().sort((a,b)=>(a.sem||9e9)-(b.sem||9e9)||b.falta-a.falta);
+  box.innerHTML=head(["Semana","Modelo "+FBN(),"TM","Documento (pedido)","Total produzido + total em aberto","Produzido","Saldo em aberto","Avanço","Na Pré-forma"])+L.slice(0,LIM).map(r=>{const p=pctOf(r);return`<tr><td>${r.sem?wkLabel(r.sem):"—"}</td><td style="text-align:left">${fbTag()}<b>${esc(r.mod)}</b>${r.inj?` <span class="pill nu">INJETADA</span>`:""}${r.rp?` <span class="pill rp">REP</span>`:""}</td><td><span class="tm-big">${esc(r.tm)}</span></td><td>${esc(r.ped)||"—"}</td><td>${fm(r.prog)}</td><td>${fm(r.pro)}</td><td><b>${fm(r.falta)}</b></td><td><span class="stt ${pcls(p)}">${p}%</span></td><td>${r.cov?`<span class="stt ok">✔ aloc.</span>`:`<span class="stt er">✖ sem</span>`}</td></tr>`}).join("")+`</tbody></table>`+(L.length>LIM?`<div class="note">Exibindo ${LIM} de ${L.length.toLocaleString("pt-BR")} linhas — refine os filtros ou exporte o .csv.</div>`:L.length?"":`<div class="note">Nenhuma linha neste filtro.</div>`);
+  box.firstChild.style.minWidth="780px";return;
+ }
+ const has=PV==="ped"?hasPed:hasOrd,lab=PV==="ped"?"Documento (pedido)":"Ordem";
+ if(!has){box.innerHTML=`<div class="note">A base ERP importada não traz a coluna de <b>${lab.toLowerCase()}</b>. Reimporte a Base ERP (copiando a grade com o cabeçalho que contém a coluna "${PV==="ped"?"Documento":"Ordem"}") para liberar este controle. Enquanto isso, use a visão <b>Linhas</b>.</div>`;return}
+ const A=agg(rows,r=>PV==="ped"?r.ped:r.ord).sort((a,b)=>b.falta-a.falta||b.prog-a.prog);
+ box.innerHTML=head([lab+" · "+FBN(),"Itens","Semanas","Total produzido + total em aberto","Produzido","Saldo em aberto","Avanço"])+A.slice(0,LIM).map(o=>{const p=pctOf(o),ws=[...o.sem].sort((a,b)=>a-b),wl=!ws.length?"—":ws.length===1?wkLabel(ws[0]):wkLabel(ws[0]).replace("Sem ","")+" → "+wkLabel(ws[ws.length-1]).replace("Sem ","");return`<tr class="clk ${PF.q===o.k?"sel-row":""}" data-q="${esc(o.k)}" onclick="setQ(this.dataset.q)"><td style="text-align:left"><b>${esc(o.k)}</b></td><td>${o.n.size}</td><td class="sm">${wl}</td><td>${fm(o.prog)}</td><td>${fm(o.pro)}</td><td><b>${fm(o.falta)}</b></td><td style="min-width:120px"><div style="display:flex;align-items:center;gap:8px">${dual(o,o.prog)}<span class="stt ${pcls(p)}">${p}%</span></div></td></tr>`}).join("")+`</tbody></table>`+(A.length>LIM?`<div class="note">Exibindo ${LIM} de ${A.length.toLocaleString("pt-BR")} — use a busca para localizar.</div>`:A.length?`<div class="note">${A.length.toLocaleString("pt-BR")} ${PV==="ped"?"documentos (pedidos)":"ordens"} · clique numa linha para ver as linhas dele.</div>`:`<div class="note">Nada neste filtro.</div>`);
+ box.firstChild.style.minWidth="640px";
+}
+function exportProd(){
+ const rows=prodFilter(prodRows());
+ if(!rows.length){showToast("Sem dados para exportar.");return}
+ const hdr=["Fabrica","Semana","Modelo","TM","Documento (pedido)","Tipo","Total produzido + total em aberto","Produzido","Saldo em aberto","% Realizado","Pre-forma alocada"];
+ const L=[hdr.join(";")].concat(rows.sort((a,b)=>(a.sem||9e9)-(b.sem||9e9)).map(r=>[FBN(),r.sem||"",r.mod,r.tm,r.ped,r.rp?"Reposicao":"Normal",Math.round(r.prog),Math.round(r.pro),Math.round(r.falta),pctOf(r)+"%",r.cov?"Sim":"Nao"].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+L.join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="producao-carteira-"+(FB==="C"?"conformado":"preforma")+"-ate-"+rng().replace(/\W+/g,"")+".csv";a.click();
+}
+/* Tooltip global (passar o mouse em barras/células) */
+function placeTip(x,y){const w=tip.offsetWidth,h=tip.offsetHeight;let l=x+14,t=y+14;if(l+w>innerWidth-8)l=x-w-14;if(l<8)l=8;if(t+h>innerHeight-8)t=y-h-14;if(t<8)t=8;tip.style.left=l+"px";tip.style.top=t+"px"}
+document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(!el)return;tip.textContent=el.dataset.tip;tip.classList.remove("hid");placeTip(e.clientX,e.clientY)});
+document.addEventListener("mousemove",e=>{if(!tip.classList.contains("hid"))placeTip(e.clientX,e.clientY)});
+document.addEventListener("mouseout",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el)tip.classList.add("hid")});
+
+/* ===================== IMPRESSÃO DA ALOCAÇÃO ===================== */
+let PMODE="pre";
+function openPrint(){$("pmod").classList.remove("hid");setPM(PMODE)}
+function closePrint(){$("pmod").classList.add("hid")}
+function setPM(m){PMODE=m;document.querySelectorAll(".popt").forEach(b=>b.classList.toggle("on",b.dataset.m===m))}
+function doPrint(){
+ const o=$("pOri").value,sd=$("pSd").checked;
+ $("pgStyle").textContent=`@page{size:A4 ${o};margin:8mm}`;
+ $("printArea").innerHTML=buildPrint(PMODE,o,sd);
+ closePrint();
+ setTimeout(()=>window.print(),200);
+}
+window.addEventListener("afterprint",()=>{$("printArea").innerHTML=""});
+const SYM={ok:"✔",wn:"⚠",er:"✖",nu:""};
+function pzSd(k){const x=E[k];if(!x||!(x.sd>0))return"s/ saldo em aberto Pré-forma";return"Saldo Pré-forma: "+fm(x.sd)+" par"+(x.w?" · "+wkLabel(x.w):"")+(x.rp>0?" · REP "+fm(x.rp):"")}
+function pzPos(m,t,cmp,sd,side){
+ if(!m||!t)return`<div class="pz-p nu"><div class="pz-e">—</div></div>`;
+ t=sz(t);const kk=nm(m)+"|"+t;
+ const c=(side==="pre"?clsPre(m,t):clsConf(m,t))||"nu";
+ const ex=[];
+ if(cmp){
+  if(side==="pre"){const cs=CONF_CEL[kk];ex.push(cs?"→ Conf.: Cél. "+[...cs].sort().join(", "):(CS.size?"✖ sem matriz no Conformado":""))}
+  else{const pl=PRE_LOC[kk];ex.push(pl?"← Pré: "+pl.slice(0,2).join(", ")+(pl.length>2?" +"+(pl.length-2):""):"✖ sem Pré-forma")}
+ }
+ if(sd)ex.push(pzSd(kk));
+ return`<div class="pz-p ${c}"><div class="pz-l"><span class="pz-sym">${SYM[c]}</span><span class="pz-m">${esc(m)}</span><b class="pz-tm">${esc(t)}</b></div>${ex.filter(Boolean).map(e=>`<div class="pz-x">${esc(e)}</div>`).join("")}</div>`;
+}
+function pzPreList(cmp,sd){
+ const M=Object.entries(D.p.maq).sort((a,b)=>(a[1].o||0)-(b[1].o||0));
+ return M.map(([id,m])=>{
+  const ests=Object.values(D.p.est).filter(e=>e.mq==id).sort((a,b)=>a.n-b.n);
+  let used=0;ests.forEach(e=>{if(e.m1&&e.t1)used++;if(e.m2&&e.t2)used++});
+  return{u:ests.length+1.6,h:`<div class="pz-card"><div class="pz-ch"><span>${esc(m.n)}</span><span>Canhão ${esc(m.can)} · ${used}/${ests.length*2} pos.</span></div><table class="pz-t"><thead><tr><th>Est.</th><th>Posição 1</th><th>Posição 2</th></tr></thead><tbody>`+
+   ests.map(e=>`<tr><td class="pz-n">${e.n}</td><td>${pzPos(e.m1,e.t1,cmp,sd,"pre")}</td><td>${pzPos(e.m2,e.t2,cmp,sd,"pre")}</td></tr>`).join("")+`</tbody></table></div>`};
+ });
+}
+function pzConfList(cmp,sd,ru){
+ return getCellsGrouped().map(g=>{
+  const rows=Object.values(g.sts).sort((a,b)=>a.est-b.est),pct=g.tot?Math.round(g.ok/g.tot*100):0;
+  return{u:rows.length*(ru||1.3)+1.6,h:`<div class="pz-card"><div class="pz-ch"><span>CÉLULA ${esc(g.cel)}</span><span>${rows.length} est. · ${g.tot} matrizes · ${pct}% atendida</span></div>`+
+   rows.map(st=>`<div class="pz-er"><span class="pz-en">${st.est}</span><div class="pz-ms">${[0,1,2,3].map(i=>{const r=st.m[i];return r?pzPos(r.mod,r.tm,cmp,sd,"conf"):`<div class="pz-p nu"><div class="pz-e">—</div></div>`}).join("")}</div></div>`).join("")+`</div>`};
+ });
+}
+const pzPreCards=(c,s)=>pzPreList(c,s).map(x=>x.h).join("");
+const pzConfCards=(c,s)=>pzConfList(c,s).map(x=>x.h).join("");
+function pzPaginate(items,bf,br){const pg=[[]];let used=0,cap=bf;items.forEach(it=>{if(used+it.u>cap&&pg[pg.length-1].length){pg.push([]);used=0;cap=br}pg[pg.length-1].push(it.h);used+=it.u});return pg}
+function pzCounts(){
+ const P={ok:0,wn:0,er:0,used:0,tot:0};
+ Object.values(D.p.est).forEach(e=>{P.tot+=2;[[e.m1,e.t1],[e.m2,e.t2]].forEach(([m,t])=>{if(m&&t){P.used++;const c=clsPre(m,t);if(c)P[c]++}})});
+ const C={ok:0,wn:0,er:0,tot:0};(D.c.itens||[]).forEach(r=>{C.tot++;C[clsConf(r.mod,r.tm)||"er"]++});
+ return{P,C};
+}
+function pzSum(mode){
+ const{P,C}=pzCounts(),k=(l,v)=>`<div class="pz-k"><b>${v}</b>${l}</div>`,cov=C.tot?Math.round(C.ok/C.tot*100):0;
+ const furos=[...CS].filter(x=>!PS.has(x)).length;
+ let h="";
+ if(mode!=="conf")h+=k("posições ocupadas na Pré-forma",`${P.used}/${P.tot}`)+(CS.size?k("✔ sincronizadas",P.ok)+k("⚠ TM diferente",P.wn)+k("✖ sem Conformado",P.er):"");
+ if(mode!=="pre"&&C.tot)h+=k("matrizes no Conformado",C.tot)+k("✔ com Pré-forma",C.ok)+k("⚠ TM diferente",C.wn)+k("✖ sem Pré-forma",C.er);
+ if(mode==="cmp"&&C.tot)h+=k("de cobertura do Conformado",cov+"%")+k("modelos/TM em furo",furos);
+ return`<div class="pz-sum">${h}</div>`;
+}
+function pzHead(title,sub){
+ const now=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+ const fts=x=>x&&x.ts?new Date(x.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
+ return`<div class="pz-hd"><div><div class="pz-tt">${title}</div><div class="pz-sb">${sub}</div></div><div class="pz-meta">Impresso em <b>${now}</b><br>${MAXW?"Carteira ERP: <b>"+rng()+"</b> · base "+fts(D.e):"Base ERP não importada"}<br>Conformado atualizado: ${fts(D.c)}</div></div>`;
+}
+const PZ_LEG=`<div class="pz-leg"><span><i style="background:#d8f5e6;border-color:#4cae7e">✔</i>Sincronizado (modelo + TM iguais)</span><span><i style="background:#fdefc3;border-color:#d9a21b">⚠</i>Modelo igual, TM diferente</span><span><i style="background:#fbdcdc;border-color:#d05555">✖</i>Sem correspondência no outro setor</span></div>`;
+function pzPend(){
+ if(!CS.size)return"";
+ const items=Object.entries(R).map(([k,r])=>({k,m:r.m,t:r.t,p:PC[k]||0,c:CC[k]||0,x:E[k]||{sd:0,w:0,rp:0}}));
+ const fu=items.filter(r=>r.c>0&&r.p===0).sort((a,b)=>(b.x.rp-a.x.rp)||(b.c-a.c)||(b.x.sd-a.x.sd)).slice(0,40);
+ const pu=items.filter(r=>r.p>0&&r.c===0).sort((a,b)=>b.p-a.p).slice(0,40);
+ const row=(r,w)=>`<tr><td><b>${esc(r.m)}</b></td><td><b>${esc(r.t)}</b></td><td>${w}</td><td>${r.x.sd>0?fm(r.x.sd):"—"}</td><td>${r.x.w?wkLabel(r.x.w):"—"}</td></tr>`;
+ return`<div class="pz-pend"><div class="pz-h2">✖ Furos: rodando no Conformado SEM Pré-forma (${fu.length})</div><table class="pz-pt"><thead><tr><th>Modelo</th><th>TM</th><th>Células do Conformado</th><th>Saldo em aberto Pré-forma (pares)</th><th>Sem. crítica</th></tr></thead><tbody>${fu.map(r=>row(r,"Cél. "+[...(CONF_CEL[r.k]||[])].sort().join(", "))).join("")||`<tr><td colspan="5">Nenhum furo — todo o Conformado tem Pré-forma. ✔</td></tr>`}</tbody></table>
+ <div class="pz-h2">📦 Pulmão: na Pré-forma SEM matriz no Conformado (${pu.length})</div><table class="pz-pt"><thead><tr><th>Modelo</th><th>TM</th><th>Onde na Pré-forma</th><th>Saldo em aberto Pré-forma (pares)</th><th>Sem. crítica</th></tr></thead><tbody>${pu.map(r=>row(r,esc((PRE_LOC[r.k]||[]).join(", ")))).join("")||`<tr><td colspan="5">Nada fora do Conformado. ✔</td></tr>`}</tbody></table></div>`;
+}
+function buildPrint(mode,ori,sd){
+ const land=ori==="landscape",foot=`<div class="pz-ft"><span>Gestão de Alocação · Pré-forma × Conformado</span><span>Documento gerado pelo sistema</span></div>`;
+ const noConf=!(D.c.itens||[]).length;
+ if(mode==="pre")return pzHead("ALOCAÇÃO · PRÉ-FORMA","Máquinas, estações e posições (modelo · TM)")+pzSum("pre")+(CS.size?PZ_LEG:"")+`<div class="pz-grid" style="--cols:${land?3:2}">${pzPreCards(false,sd)}</div>`+foot;
+ if(mode==="conf")return pzHead("ALOCAÇÃO · CONFORMADO","Células, estações e matrizes (modelo · TM)")+(noConf?`<div class="pz-empty">Sem dados do Conformado. Atualize o Conformado antes de imprimir.</div>`:pzSum("conf")+PZ_LEG+`<div class="pz-grid" style="--cols:${land?2:1};--cb:22%">${pzConfCards(false,sd)}</div>`)+foot;
+ const bf=land?13:19,br=land?16.5:23,ru=land?1.3:2.2;
+ const L=pzPaginate(pzPreList(true,sd),bf,br),Rr=noConf?[[`<div class="pz-empty">Sem dados do Conformado.</div>`]]:pzPaginate(pzConfList(true,sd,ru),bf,br);
+ const np=Math.max(L.length,Rr.length),nm_=Object.keys(D.p.maq).length,nc=getCellsGrouped().length;
+ let pages="";
+ for(let i=0;i<np;i++)pages+=`<div class="pz-pg${i<np-1?" brk":""}"><div class="pz-two" style="--cb:${land?"22%":"46%"}"><div class="pz-col"><div class="pz-band"><span>🏭 PRÉ-FORMA</span><span>${nm_} máquinas · pág. ${Math.min(i+1,L.length)}/${L.length}</span></div><div class="pz-grid">${(L[i]||[]).join("")||`<div class="pz-empty">fim da Pré-forma</div>`}</div></div><div class="pz-col"><div class="pz-band c"><span>🧩 CONFORMADO</span><span>${nc} células · pág. ${Math.min(i+1,Rr.length)}/${Rr.length}</span></div><div class="pz-grid">${(Rr[i]||[]).join("")||`<div class="pz-empty">fim do Conformado</div>`}</div></div></div></div>`;
+ return pzHead("COMPARATIVO · PRÉ-FORMA × CONFORMADO","Cada posição indica onde o mesmo modelo · TM está no outro setor")+pzSum("cmp")+PZ_LEG+pages+pzPend()+foot;
 }
 
 recalc();
