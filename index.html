@@ -1,727 +1,1357 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark transition-colors duration-500">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Estação de Inspeção Automatizada</title>
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = { darkMode: 'class', }
-    </script>
-    
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <style>
-        .camera-container { position: relative; width: 100%; max-width: 500px; margin: 0 auto; border-radius: 0.75rem; overflow: hidden; box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.2); border: 2px solid var(--tw-border-opacity); background: #000; }
-        .dark .camera-container { box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5); }
-        #videoElement { width: 100%; display: block; }
-        
-        .target-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100px; height: 100px; border: 2px solid rgba(99, 102, 241, 0.4); box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.4); pointer-events: none; transition: all 0.3s ease; }
-        .dark .target-overlay { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.6); }
-        .target-overlay::before, .target-overlay::after { content: ''; position: absolute; width: 15px; height: 15px; border-color: #6366f1; border-style: solid; }
-        .target-overlay::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
-        .target-overlay::after { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
-        .target-label { position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); color: #6366f1; font-size: 10px; font-weight: bold; font-family: monospace; letter-spacing: 1px; white-space: nowrap; }
-        
-        .scanner-fx { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(99, 102, 241, 0) 0%, rgba(99, 102, 241, 0.1) 49%, rgba(99, 102, 241, 0.8) 50%, rgba(99, 102, 241, 0.1) 51%, rgba(99, 102, 241, 0) 100%); background-size: 100% 200%; animation: scan-sweep 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; z-index: 20; pointer-events: none; mix-blend-mode: screen; }
-        @keyframes scan-sweep { 0% { background-position: 0 -100%; } 100% { background-position: 0 100%; } }
-        .scanning .scanner-fx { display: block; }
-        .scanning .target-overlay { border-color: #4f46e5; box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.7); }
-        .dark .scanning .target-overlay { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.8); }
-        .scanning .target-overlay::before, .scanning .target-overlay::after { border-color: #4f46e5; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestão de Alocação · Pré-forma × Conformado</title>
+<style>
+:root{
+ --bg:#0b0f17;--bg2:#111827;--cd:#151e2e;--cd2:#1c283d;--bd:#283548;--bd2:#384b66;
+ --tx:#f1f5f9;--mu:#94a3b8;--ac:#38bdf8;--ac2:#0284c7;
+ --ok:#10b981;--ok-bg:#0d3326;--ok-tx:#34d399;
+ --wn:#f59e0b;--wn-bg:#3b2a0a;--wn-tx:#fbbf24;
+ --er:#ef4444;--er-bg:#3b1419;--er-tx:#f87171;
+ --rp:#f97316;--rp-bg:#3d1e08;--rp-tx:#fb923c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:13.5px/1.4 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#2c3b52;border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:#3f5473}
+
+/* Cabeçalho Corporativo */
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:var(--bg2);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:6px}
+.brand-ic{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#0284c7,#38bdf8);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#04121f;letter-spacing:-.5px}
+.brand-tt{font-weight:800;font-size:15px;letter-spacing:.3px;line-height:1.15}
+.brand-sb{font-size:11px;color:var(--mu);font-weight:500}
+
+.tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:8px;border:1px solid var(--bd)}
+.tabs button{background:none;border:0;color:var(--mu);padding:7px 14px;cursor:pointer;font-weight:700;font-size:13px;border-radius:6px;display:flex;align-items:center;gap:7px;transition:.15s}
+.tabs button:hover{color:var(--tx);background:rgba(255,255,255,.04)}
+.tabs button.on{background:var(--cd2);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid var(--bd2)}
+.bdg-cnt{background:var(--er);color:#fff;font-size:11px;font-weight:800;padding:1px 6px;border-radius:10px;line-height:1.3}
+
+.rt{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn-cmp{background:var(--cd2);color:var(--ac);border:1px solid var(--ac2);border-radius:8px;padding:7px 14px;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.15s}
+.btn-cmp:hover{background:#1e324d}
+.btn-cmp.on{background:var(--ac);color:#041321;border-color:var(--ac);box-shadow:0 0 14px rgba(56,189,248,.35)}
+.btn{background:var(--cd);border:1px solid var(--bd);color:var(--tx);border-radius:7px;padding:6px 11px;cursor:pointer;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{border-color:var(--bd2);background:var(--cd2)}
+.btn-pri{background:var(--ac);color:#041321;border:1px solid var(--ac);font-weight:800}
+.btn-pri:hover{background:#7dd3fc;border-color:#7dd3fc}
+.btn-pri:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-ok{background:var(--ok-bg);color:var(--ok-tx);border:1px solid var(--ok);font-weight:700}
+.btn-ok:hover{background:#134735}
+.sync-pill{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:var(--bg);border:1px solid var(--bd);font-size:11.5px;color:var(--mu)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--er);display:inline-block}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+/* KPIs Gestão à Vista */
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:12px 16px 6px}
+.kcard{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.kcard .kl{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mu);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.kcard .kv{font-size:21px;font-weight:800;color:var(--tx);display:flex;align-items:baseline;gap:8px}
+.kcard .ks{font-size:11.5px;color:var(--mu);display:flex;gap:8px;flex-wrap:wrap}
+.pbar{height:5px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:2px}
+.pbar > i{display:block;height:100%;background:var(--ac);border-radius:4px}
+
+/* Barra de Ferramentas e Legenda */
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 16px 10px;border-bottom:1px solid var(--bd)}
+.leg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mu)}
+.leg-it{display:inline-flex;align-items:center;gap:5px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sw.ok{background:var(--ok)}.sw.wn{background:var(--wn)}.sw.er{background:var(--er)}
+.search-box{position:relative;display:flex;align-items:center}
+.search-box input{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:6px 26px 6px 10px;font-size:12.5px;width:230px}
+.search-box input:focus{outline:none;border-color:var(--ac)}
+.search-clr{position:absolute;right:6px;background:none;border:0;color:var(--mu);cursor:pointer;font-size:14px;padding:2px}
+
+/* Área Principal: Tela Cheia Pré-forma vs Tela Dividida */
+.work{display:grid;grid-template-columns:1fr;gap:14px;padding:12px 16px;align-items:start}
+.work.split{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+@media(max-width:1180px){.work.split{grid-template-columns:1fr}}
+
+.pane{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.pane-hd{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--cd);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.pane-tt{font-size:14px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.pane-body{padding:12px;overflow-y:auto;max-height:calc(100vh - 210px)}
+.work:not(.split) .pane-body{max-height:none}
+
+/* Contadores de Status */
+.cnt{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:800}
+.pill{padding:2px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800}
+.pill.ok{background:var(--ok-bg);color:var(--ok-tx);border:1px solid rgba(16,185,129,.4)}
+.pill.wn{background:var(--wn-bg);color:var(--wn-tx);border:1px solid rgba(245,158,11,.4)}
+.pill.er{background:var(--er-bg);color:var(--er-tx);border:1px solid rgba(239,68,68,.4)}
+.pill.rp{background:var(--rp-bg);color:var(--rp-tx);border:1px solid rgba(249,115,22,.45)}
+.pill.nu{background:var(--bg);color:var(--mu);border:1px solid var(--bd)}
+
+/* Cartões de Máquinas da Pré-forma */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(650px,1fr));gap:14px}
+.mgrid.list,.work.split .mgrid{grid-template-columns:1fr}
+@media(max-width:740px){.mgrid{grid-template-columns:1fr}}
+
+.mcard{background:var(--cd);border:1px solid var(--bd);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.mcard-hd{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--cd2);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.mn-inp{background:var(--bg);color:var(--tx);border:1px solid var(--bd2);border-radius:6px;padding:4px 8px;font-weight:800;font-size:14px;width:105px;letter-spacing:.3px}
+.can-box{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:2px 7px;font-size:11.5px;color:var(--mu);font-weight:700}
+.mc-inp{background:transparent;color:var(--ac);border:0;width:34px;font-weight:800;font-size:13.5px;text-align:center;padding:2px}
+.mc-inp:focus,.mn-inp:focus{outline:1px solid var(--ac)}
+
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid rgba(40,53,72,.65);text-align:left;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th{background:rgba(11,15,23,.55);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mu);font-weight:700;white-space:nowrap}
+
+.est-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:var(--bg);border:1px solid var(--bd);font-weight:800;font-size:12.5px;color:var(--mu)}
+.pos-grp{display:flex;gap:5px;align-items:center}
+select,input{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px 7px;font:inherit}
+select{cursor:pointer}
+select:focus,input:focus{outline:none;border-color:var(--ac)}
+select option,select optgroup{background:#131b29;color:var(--tx);font-weight:600}
+.mi{width:168px;font-weight:700;font-size:12.5px}
+.ti{width:76px;font-weight:900;font-size:14.5px;text-align:center;letter-spacing:.3px}
+select.ok{background:var(--ok-bg);border-color:var(--ok);color:#ecfdf5}
+select.wn{background:var(--wn-bg);border-color:var(--wn);color:#fffbeb}
+select.er{background:var(--er-bg);border-color:var(--er);color:#fef2f2}
+
+.dem-col{display:flex;flex-direction:column;gap:3px;min-width:135px}
+.dem-line{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px}
+.dem-tag{padding:1px 5px;border-radius:4px;background:var(--bg);border:1px solid var(--bd);color:var(--tx);font-weight:700;white-space:nowrap}
+.dem-tag.conf{border-color:rgba(56,189,248,.4);color:var(--ac)}
+.dem-tag.rep{background:var(--rp-bg);border-color:var(--rp);color:var(--rp-tx)}
+
+/* Cartões Agrupados por Célula no Conformado */
+.cgrid{display:flex;flex-direction:column;gap:14px}
+.ccard{background:var(--cd);border:1px solid var(--bd);border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.ccard-hd{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--cd2);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.cel-badge{background:var(--ac);color:#041321;font-weight:900;font-size:13px;padding:3px 10px;border-radius:6px;letter-spacing:.4px}
+.cel-meta{font-size:12px;color:var(--mu);font-weight:600}
+
+/* Bloco de Matriz do Conformado com TM GRANDE */
+.mchip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 6px 5px 10px;border-radius:7px;background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--bd2);min-width:138px;transition:.12s}
+.mchip.ok{background:var(--ok-bg);border-color:rgba(16,185,129,.45);border-left-color:var(--ok)}
+.mchip.wn{background:var(--wn-bg);border-color:rgba(245,158,11,.45);border-left-color:var(--wn)}
+.mchip.er{background:var(--er-bg);border-color:rgba(239,68,68,.45);border-left-color:var(--er)}
+.mchip-mod{font-weight:700;font-size:12px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:115px}
+.mchip-tm{font-size:15px;font-weight:900;padding:3px 8px;border-radius:5px;background:rgba(255,255,255,.13);color:#fff;min-width:38px;text-align:center;line-height:1.15;letter-spacing:.3px;flex-shrink:0;border:1px solid rgba(255,255,255,.15)}
+.mchip.ok .mchip-tm{background:rgba(16,185,129,.3);border-color:rgba(52,211,153,.45)}
+.mchip.wn .mchip-tm{background:rgba(245,158,11,.32);border-color:rgba(251,191,36,.5)}
+.mchip.er .mchip-tm{background:rgba(239,68,68,.32);border-color:rgba(248,113,113,.5)}
+.mtz-empty{color:#3b4961;font-size:11px;text-align:center;display:block}
+
+/* Barra de progresso da atualização */
+.sprog{padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--bd)}
+.sprog-top{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mu);font-weight:700;margin-bottom:5px}
+.sprog-bar{height:8px;background:var(--bg2);border:1px solid var(--bd);border-radius:5px;overflow:hidden}
+.sprog-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac2),var(--ac));border-radius:5px;transition:width .35s ease}
+.sprog.ok .sprog-bar i{background:var(--ok)}
+.sprog.er .sprog-bar i{background:var(--er)}
+
+/* Destaque de Busca */
+.dimmed{opacity:.22;transition:.15s}
+.hl-match{box-shadow:0 0 0 2px var(--ac)!important}
+
+/* Abas de Prioridades & Análise */
+.page-pad{padding:14px 16px;display:flex;flex-direction:column;gap:16px}
+.pri-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px;align-items:start}
+@media(max-width:600px){.pri-grid{grid-template-columns:1fr}}
+.scard{background:var(--cd);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.scard-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--cd2);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.scard-tt{font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.scard-sc{max-height:430px;overflow:auto}
+.tm-big{display:inline-block;font-size:14px;font-weight:900;padding:2px 8px;border-radius:5px;background:var(--bg);border:1px solid var(--bd2);color:var(--tx);min-width:38px;text-align:center}
+
+.cov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+.cov-card{background:var(--cd);border:1px solid var(--bd);border-radius:9px;padding:10px 12px;cursor:pointer;transition:.15s}
+.cov-card:hover{border-color:var(--ac);transform:translateY(-1px)}
+.cov-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Modal & Toast */
+.hid{display:none!important}
+#md{position:fixed;inset:0;background:rgba(4,8,15,.78);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:100;padding:12px}
+.mb{background:var(--cd);border:1px solid var(--bd2);border-radius:12px;padding:18px;width:min(640px,96vw);max-height:92vh;overflow-y:auto;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+textarea{width:100%;height:105px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;font:11.5px monospace;padding:8px;margin:8px 0}
+code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;border-radius:6px;font-size:10.5px;word-break:break-all;max-height:76px;overflow:auto;margin:6px 0;color:#cbd5e1}
+.sm{font-size:12px;color:var(--mu)}
+#toast{position:fixed;bottom:16px;right:16px;background:var(--cd2);color:var(--tx);border:1px solid var(--ac);border-radius:9px;padding:10px 16px;font-weight:700;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:200;max-width:420px}
+</style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-100 font-sans selection:bg-indigo-500 selection:text-white transition-colors duration-500">
-    
-    <nav class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-md dark:shadow-2xl relative z-10 transition-colors duration-500">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center space-x-3">
-                <i class="fas fa-satellite-dish text-2xl text-indigo-600 dark:text-indigo-500"></i>
-                <span class="text-xl font-black tracking-widest text-slate-800 dark:text-slate-200">Spectra   <span class="text-indigo-600 dark:text-indigo-500 font-light">VISION</span></span>
-            </div>
-            <div class="flex items-center space-x-4">
-                <button id="themeToggle" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i id="themeIcon" class="fas fa-sun text-amber-500 text-lg"></i>
-                </button>
-                
-                <button onclick="toggleModal('modalImport')" class="bg-indigo-100 dark:bg-indigo-600/20 hover:bg-indigo-200 dark:hover:bg-indigo-600/40 text-xs px-4 py-2 rounded-lg text-indigo-700 dark:text-indigo-300 transition border border-indigo-200 dark:border-indigo-500/30">
-                    <i class="fas fa-database mr-1"></i> Sincronizar ERP
-                </button>
-                <div id="statusFirebase" class="text-indigo-600 dark:text-indigo-400 text-xs font-mono font-bold tracking-wider">
-                    <i class="fas fa-spinner fa-spin mr-1"></i> INITIALIZING...
-                </div>
-            </div>
-        </div>
-    </nav>
+<body>
 
-    <!-- MODAL ERP -->
-    <div id="modalImport" class="fixed inset-0 bg-slate-900/50 dark:bg-slate-950/90 z-50 hidden flex justify-center items-center backdrop-blur-md transition-all">
-        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-2xl dark:shadow-[0_0_50px_-12px_rgba(79,70,229,0.5)] w-full max-w-4xl border border-slate-200 dark:border-indigo-500/30">
-            <div class="flex justify-between items-center mb-4 border-b border-slate-100 dark:border-slate-800 pb-3">
-                <h2 class="text-xl font-bold text-indigo-700 dark:text-indigo-300"><i class="fas fa-project-diagram mr-2"></i>Mapeamento de Estrutura ERP</h2>
-                <button onclick="toggleModal('modalImport')" class="text-slate-400 hover:text-rose-500 transition"><i class="fas fa-times text-xl"></i></button>
-            </div>
-            <textarea id="txtERPData" class="w-full h-48 p-4 font-mono border-2 border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-300 whitespace-pre focus:border-indigo-500 outline-none transition" placeholder="Cole as 14 colunas padronizadas do ERP aqui..."></textarea>
-            <div class="mt-4 flex items-center justify-between">
-                <div id="importLog" class="text-xs text-emerald-600 dark:text-emerald-400 font-mono h-12 overflow-y-auto w-2/3">Aguardando dados...</div>
-                <button id="btnProcessImport" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold text-sm tracking-wide transition shadow-lg">PROCESSAR DADOS</button>
-            </div>
-        </div>
+<header>
+ <div class="brand">
+  <div class="brand-ic">P×C</div>
+  <div>
+   <div class="brand-tt">PRÉ-FORMA × CONFORMADO</div>
+   <div class="brand-sb">Gestão Industrial de Alocação e Sincronismo</div>
+  </div>
+ </div>
+
+ <div class="tabs">
+  <button id="t0" class="on" onclick="tab(0)">🏭 Alocação Pré-forma</button>
+  <button id="t1" onclick="tab(1)">⚡ Prioridades da Pré-forma <span id="priBadge" class="bdg-cnt hid">0</span></button>
+  <button id="t2" onclick="tab(2)">📊 Análise & Cobertura</button>
+ </div>
+
+ <div class="rt">
+  <button id="btnCmp" class="btn-cmp" onclick="toggleCmp()">⇄ Comparar com Conformado</button>
+  <button class="btn" onclick="openM('erp')">📦 Base ERP: <b id="ei">nunca</b></button>
+  <div class="sync-pill"><span class="dot" id="dot"></span><span id="sync">conectando…</span></div>
+ </div>
+</header>
+
+<!-- ABA 0: ALOCAÇÃO OPERACIONAL -->
+<div id="p0">
+ <div class="kpi-strip" id="kpiBar"></div>
+
+ <div class="toolbar">
+  <div class="leg">
+   <b>Legenda:</b>
+   <span class="leg-it"><i class="sw ok"></i> Sincronizado (Modelo + TM iguais)</span>
+   <span class="leg-it"><i class="sw wn"></i> Modelo igual, TM diferente</span>
+   <span class="leg-it"><i class="sw er"></i> Sem correspondência no outro setor</span>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+   <div class="search-box">
+    <input id="qAloc" placeholder="🔍 Destacar modelo ou TM..." oninput="applyHighlight()">
+    <button class="search-clr" title="Limpar busca" onclick="$('qAloc').value='';applyHighlight()">×</button>
+   </div>
+   <button id="btnLayout" class="btn" onclick="toggleGrid()">⊞ Grade de Máquinas</button>
+  </div>
+ </div>
+
+ <div id="workArea" class="work">
+  <!-- PAINEL PRÉ-FORMA (TELA CHEIA POR PADRÃO) -->
+  <div class="pane">
+   <div class="pane-hd">
+    <div class="pane-tt">PRÉ-FORMA <span class="sm" style="font-weight:500">· editável ao vivo</span></div>
+    <span class="cnt" id="cp"></span>
+    <div style="margin-left:auto;display:flex;gap:6px">
+     <button class="btn" onclick="addM()">+ Nova Máquina</button>
     </div>
+   </div>
+   <div class="pane-body">
+    <div id="pb" class="mgrid"></div>
+   </div>
+  </div>
 
-    <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-0">
-        
-        <!-- Coluna Esquerda (Câmera e Controles) -->
-        <div class="lg:col-span-5 flex flex-col space-y-6">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-5 border border-slate-200 dark:border-slate-800 transition-colors duration-500">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-sm font-bold text-slate-500 dark:text-slate-400 tracking-widest uppercase"><i class="fas fa-crosshairs mr-2 text-indigo-500"></i>Sensor Óptico</h2>
-                    <span class="flex h-3 w-3"><span class="animate-ping absolute inline-flex h-3 w-3 rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span></span>
-                </div>
-                
-                <div id="cameraWrapper" class="camera-container border-slate-300 dark:border-slate-700 mb-6">
-                    <video id="videoElement" autoplay playsinline></video>
-                    <div class="scanner-fx"></div>
-                    <div class="target-overlay">
-                        <div class="target-label">ÁREA DE AMOSTRA</div>
-                    </div>
-                    <canvas id="canvas" class="hidden"></canvas>
-                </div>
+  <!-- PAINEL CONFORMADO (ABRE AO COMPARAR) -->
+  <div id="confPane" class="pane hid">
+   <div class="pane-hd">
+    <div class="pane-tt">CONFORMADO</div>
+    <span class="cnt" id="cc"></span>
+    <span class="sm" id="ci"></span>
+    <div style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+     <select id="celFilter" onchange="drawConf()" style="padding:5px 8px;font-size:12px"><option value="">Todas as células</option></select>
+     <label class="btn" style="padding:5px 8px;cursor:pointer"><input type="checkbox" id="confOnlyGap" onchange="drawConf()" style="margin:0"> Só furos</label>
+     <button id="btnSyncConf" class="btn btn-ok" onclick="requestConfSync()">🔄 Atualizar Agora</button>
+     <button class="btn" onclick="openM('conf')">⚙ Script / Colar</button>
+    </div>
+   </div>
+   <div id="syncProg" class="sprog hid"><div class="sprog-top"><span id="syncProgTx">Iniciando…</span><b id="syncProgPct">0%</b></div><div class="sprog-bar"><i id="syncProgFill"></i></div></div>
+   <div class="pane-body">
+    <div id="cb" class="cgrid"></div>
+   </div>
+  </div>
+ </div>
+</div>
 
-                <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 mb-4 transition-colors">
-                    <label class="block text-xs font-mono text-slate-500 mb-2 uppercase tracking-wider">Insira a Ordem de Produção</label>
-                    <div class="flex space-x-2">
-                        <input type="text" id="barcodeInput" placeholder="16XXXXXX" autofocus autocomplete="off" class="w-full p-3 text-lg font-mono border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-emerald-600 dark:text-emerald-400 outline-none transition uppercase">
-                        <button id="btnBuscar" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 rounded-lg transition shadow-lg"><i class="fas fa-search"></i></button>
-                    </div>
-                </div>
+<!-- ABA 1: PRIORIDADES DA PRÉ-FORMA -->
+<div id="p1" class="hid page-pad">
+ <div class="kpi-strip" style="padding:0" id="priKpi"></div>
+ <div class="pri-grid">
+  <div class="scard">
+   <div class="scard-hd">
+    <div class="scard-tt">🔴 Urgente: Rodando no Conformado SEM Pré-forma</div>
+    <span class="sm">Risco de falta de pré-forma nas células</span>
+   </div>
+   <div class="scard-sc">
+    <table>
+     <thead><tr><th>Modelo</th><th>TM</th><th>Células Conf.</th><th>Saldo ERP</th><th>Sem. / Rep.</th></tr></thead>
+     <tbody id="priUrg"></tbody>
+    </table>
+   </div>
+  </div>
 
-                <!-- FICHA CARREGADA -->
-                <div id="fichaCarregada" class="hidden bg-indigo-50 dark:bg-indigo-950/30 p-4 rounded-xl border border-indigo-200 dark:border-indigo-500/30 transition-all relative overflow-hidden">
-                    <div id="badgeMestre" class="hidden absolute top-0 right-0 bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-l border-b border-emerald-200 dark:border-emerald-500/30 text-[9px] font-mono tracking-widest px-2 py-1 rounded-bl-lg shadow-sm">RECEITA MAPEADA</div>
-                    <div class="text-[10px] text-indigo-500 dark:text-indigo-400/70 font-mono mb-1">DADOS DA ORDEM</div>
-                    <h3 class="font-mono text-xl text-slate-800 dark:text-slate-100 mb-3 border-b border-indigo-200 dark:border-indigo-500/20 pb-2">OP: <span id="lblOrdem" class="text-indigo-600 dark:text-indigo-400 font-bold"></span></h3>
-                    <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-xs font-mono text-slate-600 dark:text-slate-400">
-                        <div><span class="text-slate-400 dark:text-slate-500">Form:</span> <span id="lblFormula" class="text-indigo-700 dark:text-indigo-300 font-bold"></span></div>
-                        <div><span class="text-slate-400 dark:text-slate-500">Cor:</span> <span id="lblCor" class="text-slate-800 dark:text-slate-200 font-bold"></span></div>
-                        <div><span class="text-slate-400 dark:text-slate-500">Tipo:</span> <span id="lblTipo" class="text-amber-600 dark:text-amber-400 font-bold"></span></div>
-                        <div><span class="text-slate-400 dark:text-slate-500">Peso:</span> <span id="lblPeso" class="text-slate-800 dark:text-slate-200"></span><span class="text-slate-400 dark:text-slate-600">kg</span></div>
-                    </div>
-                </div>
-            </div>
+  <div class="scard">
+   <div class="scard-hd">
+    <div class="scard-tt">🟣 Reposições (REPCONF) & Atrasos sem Pré-forma</div>
+    <select id="repFilter" onchange="drawPri()" style="padding:4px 8px;font-size:12px">
+     <option value="all">Reposições + Semanas antigas</option>
+     <option value="rep">Somente REPCONF</option>
+    </select>
+   </div>
+   <div class="scard-sc">
+    <table>
+     <thead><tr><th>Modelo</th><th>TM</th><th>Reposição</th><th>Saldo Total</th><th>Sem. Crítica</th><th>Roda no Conf.</th></tr></thead>
+     <tbody id="priRep"></tbody>
+    </table>
+   </div>
+  </div>
+ </div>
 
-            <!-- CONTROLES -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-5 border border-slate-200 dark:border-slate-800 transition-colors">
-                <div class="grid grid-cols-2 gap-3">
-                    <button id="btnCapturarPadrao" disabled class="bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700 cursor-not-allowed">
-                        <i class="fas fa-fingerprint text-xl block mb-1"></i> PADRÃO
-                    </button>
-                    <button id="btnInspecionarLote" disabled class="bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700 cursor-not-allowed">
-                        <i class="fas fa-layer-group text-xl block mb-1"></i> LOTE
-                    </button>
-                </div>
-            </div>
-        </div>
+ <div class="scard">
+  <div class="scard-hd">
+   <div class="scard-tt">🟡 Revisão de Máquina na Pré-forma: Sobra, Sem Saldo ou Gargalo de Matrizes</div>
+   <span class="sm">Verifique se há máquina produzindo item sem saldo ou subdimensionada frente ao Conformado</span>
+  </div>
+  <div class="scard-sc">
+   <table>
+    <thead><tr><th>Diagnóstico</th><th>Modelo</th><th>TM</th><th>Onde na Pré-forma</th><th>Pos. Pré × Mtz. Conf</th><th>Saldo ERP</th><th>Sem. Crítica</th></tr></thead>
+    <tbody id="priPre"></tbody>
+   </table>
+  </div>
+ </div>
+</div>
 
-        <!-- Coluna Direita (Análise IA) -->
-        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden relative transition-colors duration-500">
-            <div class="absolute inset-0 opacity-50 dark:opacity-100 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMTQ4LDE2MywxODQsMC4wNSkiLz48L3N2Zz4=')] dark:bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wMykiLz48L3N2Zz4=')] z-0 pointer-events-none"></div>
-            
-            <div class="p-6 relative z-10 flex-grow flex flex-col">
-                <h2 class="text-sm font-bold text-slate-500 dark:text-slate-400 tracking-widest uppercase mb-6 flex items-center"><i class="fas fa-brain mr-2 text-indigo-500"></i>Motor Analítico CIE94 + Hue Lock</h2>
-                
-                <div id="statusBanner" class="w-full py-5 rounded-xl text-center font-mono font-bold text-xl mb-6 bg-slate-50 dark:bg-slate-950 text-slate-400 dark:text-slate-600 border border-slate-200 dark:border-slate-800 uppercase tracking-widest shadow-inner transition-colors">
-                    Aguardando Referência
-                </div>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    <!-- PAINEL COR -->
-                    <div class="p-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 relative shadow-inner transition-colors">
-                        <span id="colorBadge" class="absolute top-4 right-4 px-3 py-1.5 text-xs font-mono font-black tracking-widest rounded bg-slate-200 dark:bg-slate-800 text-slate-500">STANDBY</span>
-                        <h3 class="font-mono text-xs text-slate-500 dark:text-slate-400 mb-4 uppercase tracking-wider">Espectrometria</h3>
-                        
-                        <div class="flex items-center justify-between mb-4 px-2 mt-4">
-                            <div class="flex flex-col items-center">
-                                <div id="colorSwatchPadrao" class="w-14 h-14 rounded-lg border border-slate-300 dark:border-slate-600 shadow-md bg-white dark:bg-slate-900 bg-cover bg-center mb-2"></div>
-                                <span class="text-[9px] font-mono text-slate-500">REF (L*)</span>
-                            </div>
-                            <div class="text-slate-400 dark:text-slate-700"><i class="fas fa-random text-xl"></i></div>
-                            <div class="flex flex-col items-center">
-                                <div id="colorSwatchLido" class="w-14 h-14 rounded-lg border border-slate-300 dark:border-slate-600 shadow-md bg-white dark:bg-slate-900 bg-cover bg-center mb-2"></div>
-                                <span class="text-[9px] font-mono text-slate-500">AMOSTRA</span>
-                            </div>
-                        </div>
-                        
-                        <div class="text-center pt-3 border-t border-slate-200 dark:border-slate-800 mt-2">
-                            <div class="text-[10px] font-mono text-slate-500 mb-1">TOLERÂNCIA <span class="text-slate-700 dark:text-slate-300">ΔE ≤ 1,20 | Δa,Δb ≤ 0,8</span></div>
-                            <div class="font-mono text-4xl text-slate-700 dark:text-slate-200">ΔE <span id="deltaEResult" class="font-bold text-indigo-600 dark:text-indigo-400">-</span></div>
-                        </div>
-                    </div>
-                    
-                    <!-- PAINEL ESPESSURA AUTOMÁTICA -->
-                    <div class="p-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 relative shadow-inner flex flex-col justify-between transition-colors">
-                        <div>
-                            <span id="thicknessBadge" class="absolute top-4 right-4 px-3 py-1.5 text-xs font-mono font-black tracking-widest rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/30">BASE ERP</span>
-                            <h3 class="font-mono text-xs text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Dimensional (Info)</h3>
-                            <div class="grid grid-cols-2 gap-2 text-xs font-mono mb-4 mt-4">
-                                <div class="bg-white dark:bg-slate-900 p-2 rounded border border-slate-200 dark:border-slate-800">
-                                    <span class="block text-[10px] text-slate-400 dark:text-slate-500">TARGET ERP</span>
-                                    <span id="lblEspessuraAlvo" class="text-slate-600 dark:text-slate-300 font-bold text-lg">-</span>
-                                </div>
-                                <div class="bg-white dark:bg-slate-900 p-2 rounded border border-slate-200 dark:border-slate-800">
-                                    <span class="block text-[10px] text-slate-400 dark:text-slate-500">TOLERÂNCIA (±10%)</span>
-                                    <span class="text-slate-600 dark:text-slate-300 font-bold text-lg">±<span id="lblTolEsp">-</span></span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="text-center">
-                            <div class="font-mono text-5xl font-black text-slate-700 dark:text-slate-200">
-                                <span id="thicknessResult">-</span><span class="text-lg font-normal text-slate-400 dark:text-slate-600 ml-1">mm</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<!-- ABA 2: ANÁLISE GERAL & COBERTURA -->
+<div id="p2" class="hid page-pad">
+ <div>
+  <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px">Cobertura por Célula do Conformado (clique para filtrar)</div>
+  <div id="celCov" class="cov-grid"></div>
+ </div>
 
-                <!-- PAINEL DE SUGESTÃO -->
-                <div id="cardCorrecaoCor" class="hidden mb-6 flex-col">
-                    <div class="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 rounded-t-xl p-4">
-                        <h3 class="font-mono text-sm font-bold text-rose-600 dark:text-rose-400 tracking-wider flex items-center">
-                            <i class="fas fa-exclamation-triangle mr-2 text-rose-500"></i> PRESCRIÇÃO TÉCNICA DE CORREÇÃO
-                        </h3>
-                    </div>
-                    
-                    <div class="bg-white dark:bg-slate-950 border-x border-b border-rose-200 dark:border-rose-900/50 rounded-b-xl p-4 transition-colors">
-                        <div id="vetorLab" class="mb-4 p-3 bg-slate-50 dark:bg-slate-900/80 rounded border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300">
-                            <!-- Injetado via JS -->
-                        </div>
-                        <div class="bg-slate-50 dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800">
-                            <div class="text-[10px] text-slate-500 font-mono mb-2 tracking-widest uppercase">Diretrizes Estequiométricas Baseadas em <span id="pesoCorrecao" class="text-indigo-600 dark:text-indigo-400 font-bold"></span>kg</div>
-                            <ul id="listaCorrecao" class="text-sm font-mono text-slate-700 dark:text-slate-300 space-y-3"></ul>
-                        </div>
-                    </div>
-                </div>
+ <div>
+  <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px">Ocupação por Máquina da Pré-forma</div>
+  <div id="maqCov" class="cov-grid"></div>
+ </div>
 
-                <!-- LOG DA IA -->
-                <div class="mt-auto h-24 bg-slate-100 dark:bg-black/50 rounded-lg p-3 overflow-y-auto font-mono text-[10px] text-emerald-700 dark:text-emerald-500/70 border border-slate-200 dark:border-slate-800 transition-colors" id="logArea">
-                    [SYS] Módulo de interface adaptável carregado.<br>
-                    [SYS] Algoritmo Óptico recalibrado (Trava de Tonalidade Δa,Δb ≤ 0,8 + ΔE ≤ 1,20).<br>
-                    [SYS] Validação do lote focada exclusivamente em Espectrometria.<br>
-                </div>
-            </div>
-        </div>
-    </main>
+ <div class="scard">
+  <div class="scard-hd">
+   <div class="fbar" style="width:100%">
+    <b style="font-size:14px;margin-right:6px">Base Analítica Modelo × TM</b>
+    <input id="q" placeholder="🔍 Buscar modelo, TM, máquina ou célula..." oninput="drawAn()" style="width:260px">
+    <select id="st" onchange="drawAn()">
+     <option value="">Todos os status</option>
+     <option value="Sincronizado">Sincronizado</option>
+     <option value="Só no conformado">Furo: Só no conformado</option>
+     <option value="Só na pré-forma">Pulmão: Só na pré-forma</option>
+     <option value="Sem alocação">Sem alocação (c/ saldo)</option>
+    </select>
+    <select id="sf" onchange="drawAn()">
+     <option value="">Todos os itens</option>
+     <option value="pend">Com pares a produzir</option>
+     <option value="rep">Com reposição (REPCONF)</option>
+     <option value="sem_saldo">Alocado sem saldo ERP</option>
+    </select>
+    <button class="btn" style="margin-left:auto" onclick="exportCsv()">📥 Exportar Excel (.csv)</button>
+   </div>
+  </div>
+  <div style="overflow:auto;max-height:540px">
+   <table>
+    <thead><tr id="th"></tr></thead>
+    <tbody id="tb"></tbody>
+   </table>
+  </div>
+ </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getDatabase, ref, update, get, child } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+ <details class="scard">
+  <summary class="scard-hd" style="cursor:pointer"><div class="scard-tt">🔗 Nomes equivalentes detectados <span class="sm" id="eqCnt"></span></div><span class="sm">clique para conferir</span></summary>
+  <div class="scard-sc">
+   <table>
+    <thead><tr><th>Nome no Conformado / Alocação</th><th>Origem</th><th>Reconhecido como (Pré-forma · Base ERP)</th></tr></thead>
+    <tbody id="eqTb"></tbody>
+   </table>
+  </div>
+ </details>
+</div>
 
-        const firebaseConfig = {
-            databaseURL: "https://projeto-hackton-618ca-default-rtdb.firebaseio.com",
-            projectId: "projeto-hackton-618ca"
-        };
-        
-        try {
-            const app = initializeApp(firebaseConfig);
-            window.db = getDatabase(app);
-            document.getElementById('statusFirebase').innerHTML = '<i class="fas fa-wifi text-emerald-500 dark:text-emerald-400 mr-1"></i> ERP Online';
-        } catch(e) {
-            console.error("Erro ao conectar:", e);
-            document.getElementById('statusFirebase').innerHTML = '<i class="fas fa-exclamation-triangle text-rose-500 dark:text-rose-400 mr-1"></i> Erro DB';
-        }
+<!-- MODAL DE IMPORTAÇÃO E SCRIPT DO APPSHEET -->
+<div id="md" class="hid">
+ <div class="mb">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <b id="mt" style="font-size:16px"></b>
+   <button class="btn" onclick="closeM()">✕ Fechar</button>
+  </div>
+  <p class="sm" id="mh" style="margin:8px 0 4px"></p>
+  <textarea id="mx" oninput="prev()" placeholder="Aperte Ctrl+V aqui"></textarea>
+  <div class="sm" id="ms" style="min-height:18px;color:var(--tx);font-weight:600"></div>
+  <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+   <button class="btn btn-pri" id="mok" onclick="saveM()" disabled>Importar Dados</button>
+   <button class="btn" onclick="pasteBtn()">📋 Colar da Área de Transferência</button>
+  </div>
 
-        const themeToggle = document.getElementById('themeToggle');
-        const themeIcon = document.getElementById('themeIcon');
-        
-        if (document.documentElement.classList.contains('dark')) {
-            themeIcon.className = 'fas fa-sun text-amber-500 text-lg';
-        } else {
-            themeIcon.className = 'fas fa-moon text-indigo-600 text-lg';
-        }
+  <div id="adv" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--bd)">
+   <b style="font-size:13.5px;color:var(--ac)">⚡ Sincronismo Ao Vivo com AppSheet (Novo Script c/ Botão Atualizar Agora)</b>
+   <p class="sm" style="margin:6px 0">
+    Este código cria uma barra com botão <b>"Enviar Agora"</b> lá na tela do AppSheet e também permite que o botão <b>"🔄 Atualizar Agora"</b> daqui puxe os dados na mesma hora:
+   </p>
+   <div class="sm" style="margin-bottom:4px"><b>Opção 1 — Colar no Console (F12 → Console na aba do AppSheet):</b></div>
+   <code id="bmConsole"></code>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <button class="btn btn-ok" onclick="copyScript(false)">📋 Copiar Script p/ Console (F12)</button>
+    <button class="btn" onclick="copyScript(true)">🔖 Copiar p/ Favorito do Chrome (URL)</button>
+   </div>
+  </div>
+ </div>
+</div>
 
-        themeToggle.addEventListener('click', () => {
-            document.documentElement.classList.toggle('dark');
-            if (document.documentElement.classList.contains('dark')) {
-                themeIcon.className = 'fas fa-sun text-amber-500 text-lg';
-            } else {
-                themeIcon.className = 'fas fa-moon text-indigo-600 text-lg';
-            }
-        });
+<div id="toast" class="hid"></div>
 
-        const video = document.getElementById('videoElement');
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
-        const logArea = document.getElementById('logArea');
-        const barcodeInput = document.getElementById('barcodeInput');
-        const btnCapturarPadrao = document.getElementById('btnCapturarPadrao');
-        const btnInspecionarLote = document.getElementById('btnInspecionarLote');
-        const cameraWrapper = document.getElementById('cameraWrapper');
-        
-        let fichaAtual = null, padraoFisico = null, base64Padrao = null, receitaAtual = null, isPadraoNovo = false;
+<script>
+const DB="https://gen-lang-client-0514567939-default-rtdb.firebaseio.com";
+const N={p:"/sinc2",c:"/sinc_conformado",e:"/sinc_erp",cmd:"/sinc_cmd"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fm=v=>v?Math.round(v).toLocaleString("pt-BR"):"-";
+const STOP=new Set("FILA NIKE ASICS VEJA ADIDAS AIR CONF CONFORMADO CONFORMADA CONFORMADOS ENTRE ENTRESOLA EVA ENFRANQUE PRE FORMA PREFORMA PREFORMAS PF TARUGO TARUGOS".split(" "));
 
-        window.toggleModal = function(id) { document.getElementById(id).classList.toggle('hidden'); }
-        function addLog(msg) { logArea.innerHTML += `[${new Date().toLocaleTimeString('pt-BR', {hour12: false})}] ${msg}<br>`; logArea.scrollTop = logArea.scrollHeight; }
+let D={p:{maq:{},est:{}},c:{},e:{}},PS=new Set(),PM=new Set(),CS=new Set(),CM=new Set();
+let PC={},CC={},E={},R={},ML={},MT={},PRE_LOC={},CONF_CEL={};
+let seeded=false,PA=[],MODE="",sortK="sd",sortD=-1,compareMode=false,gridMode=true,toastTm=null;
 
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-            navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(stream => video.srcObject = stream);
-        }
+function showToast(msg,ms=4200){
+ const t=$("toast");t.textContent=msg;t.classList.remove("hid");
+ clearTimeout(toastTm);toastTm=setTimeout(()=>t.classList.add("hid"),ms);
+}
 
-        document.getElementById('btnProcessImport').addEventListener('click', async () => {
-            if(!window.db) {
-                document.getElementById('importLog').innerHTML = "<span class='text-rose-500'>[ERRO FATAL] Sem conexão com a rede de dados.</span>";
-                return;
-            }
-            
-            let rawData = document.getElementById('txtERPData').value.trim();
-            if(!rawData) return;
-            
-            const btn = document.getElementById('btnProcessImport');
-            btn.innerHTML = "PROCESSANDO..."; btn.disabled = true;
-            
-            const linhas = rawData.split('\n');
-            const ordensDetectadas = {};
-            
-            for (let i = 0; i < linhas.length; i++) {
-                const colunas = linhas[i].split('\t'); 
-                const ordemStr = colunas[0] ? colunas[0].trim() : "";
-                if(!/16\d{6}/.test(ordemStr)) continue;
-                
-                const materialNome = colunas[3] ? colunas[3].trim().toUpperCase() : "";
-                const produtoCod = colunas[8] ? colunas[8].trim().toUpperCase() : "";
-                const nomeProduto = colunas[9] ? colunas[9].trim().toUpperCase() : "";
-                const corResumida = colunas[11] ? colunas[11].trim().toUpperCase() : "";
-                
-                let pesoStr = colunas[13] || colunas[7] || "0";
-                let peso = parseFloat(pesoStr.replace(',', '.'));
-                if (isNaN(peso)) peso = 0; 
-                
-                const formulaMatch = produtoCod.match(/BN\d{4,5}/) || nomeProduto.match(/BN\d{4,5}/) || ["N/A"];
-                let bn = formulaMatch[0];
+/* Firebase REST + Tempo Real */
+const api=(m,p,b)=>fetch(DB+p+".json",{method:m,body:b===undefined?undefined:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+function stream(path,cb){
+ const es=new EventSource(DB+path+".json"),rl=()=>api("GET",path).then(cb).catch(()=>{});
+ es.addEventListener("put",rl);es.addEventListener("patch",rl);
+ es.onopen=()=>{$("dot").className="dot on";$("sync").textContent="ao vivo"};
+ es.onerror=()=>{$("dot").className="dot";$("sync").textContent="reconectando…"};
+ rl();
+}
+function seed(){
+ const m={},e={};
+ [["b2","B2-INJ","12",6],["c1","C1-INJ","6",6],["d2","D2-INJ","10",5],["c2","C2-INJ","14",7],["e1","INJ 5","16",5]].forEach((x,i)=>{
+  m[x[0]]={n:x[1],can:x[2],o:i+1};
+  for(let k=1;k<=x[3];k++)e[x[0]+"_"+k]={mq:x[0],n:k,m1:"",t1:"",m2:"",t2:""};
+ });
+ return{maq:m,est:e};
+}
+stream(N.p,v=>{if(v===null){if(!seeded){seeded=true;api("PUT",N.p,seed())}return}D.p={maq:v.maq||{},est:v.est||{}};recalc()});
+stream(N.c,v=>{D.c=v||{};recalc()});
+stream(N.e,v=>{D.e=v||{};recalc()});
 
-                if (!ordensDetectadas[ordemStr]) {
-                    let tipo = "MANTA", cor = "INDEFINIDA";
-                    let esp_alvo = "N/A";
-                    let tol_esp = "-";
-                    let tol_cor = 1.20; // Tolerância ultra-rígida para bloqueio de tonalidade
-                    
-                    if (nomeProduto.includes("PCTD") || nomeProduto.includes("PCT") || nomeProduto.includes("PICOTADO")) {
-                        tipo = "PCTD";
-                    } else { 
-                        const mm = nomeProduto.match(/(\d+,\d+)\s*MM/); 
-                        if(mm) {
-                            esp_alvo = parseFloat(mm[1].replace(',','.')); 
-                            tol_esp = esp_alvo * 0.10;
-                        }
-                    }
+/* Normalização Industrial (preserva meio-ponto X e iguala ,5 = X) */
+let NM_CACHE={},RES={},EQ=[];
+function toks(s){
+ return String(s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/([A-Z])(\d)/g,"$1 $2").replace(/(\d)([A-Z])/g,"$1 $2").split(/[^A-Z0-9]+/).filter(w=>w&&!STOP.has(w)).sort();
+}
+function nm(s){
+ const k=String(s||"");if(NM_CACHE[k]!==undefined)return NM_CACHE[k];
+ const b=toks(k).join(" ");
+ return NM_CACHE[k]=RES[b]||b;
+}
+/* Equivalência automática de nomes: abreviação (INF = INFERIOR), palavras a mais (DRIVE RC) e ordem diferente */
+function tokEq(x,y){
+ if(x===y)return true;
+ if(/^\d+$/.test(x)||/^\d+$/.test(y))return false;
+ const a=x.length<=y.length?x:y,b=a===x?y:x;
+ return a.length>=3&&b.startsWith(a);
+}
+function matchTok(A,B){
+ const S=A.length<=B.length?A:B,L=S===A?B:A;
+ let m=0;
+ for(const t of S){if(L.some(u=>tokEq(t,u)))m++;else return -1}
+ return m;
+}
+function bestRef(T,refs){
+ let best=null,bs=0,tie=false;
+ for(const r of refs){
+  const m=matchTok(T,r.T);
+  if(m<2)continue;
+  const sc=m/(T.length+r.T.length-m);
+  if(sc>bs+1e-9){bs=sc;best=r;tie=false}
+  else if(Math.abs(sc-bs)<=1e-9&&best&&r.b!==best.b)tie=true;
+ }
+ return tie?null:best;
+}
+function buildRes(){
+ RES={};NM_CACHE={};EQ=[];
+ const info=new Map();
+ const add=(name,src)=>{
+  if(!name)return;
+  const T=toks(name),b=T.join(" ");if(!b)return;
+  let o=info.get(b);if(!o){o={b,T,names:new Set(),src:new Set()};info.set(b,o)}
+  o.names.add(String(name).trim());o.src.add(src);
+ };
+ (D.e.itens||[]).forEach(r=>{if((r.tp||tpOf(r.mod))!=="C")add(r.mod,"ERP")});
+ Object.values(D.p.est).forEach(e=>{add(e.m1,"Alocação");add(e.m2,"Alocação")});
+ (D.c.itens||[]).forEach(r=>add(r.mod,"Conformado"));
+ const all=[...info.values()],refs=all.filter(o=>o.src.has("ERP")),left=[];
+ all.filter(o=>!o.src.has("ERP")).forEach(o=>{
+  const r=bestRef(o.T,refs);
+  if(r){RES[o.b]=r.b;EQ.push({n:[...o.names][0],src:[...o.src].join("/"),ref:[...r.names][0]})}
+  else left.push(o);
+ });
+ const aloc=left.filter(o=>o.src.has("Alocação")),conf=left.filter(o=>!o.src.has("Alocação"));
+ conf.forEach(o=>{
+  const r=bestRef(o.T,aloc);
+  if(r){RES[o.b]=r.b;EQ.push({n:[...o.names][0],src:[...o.src].join("/"),ref:[...r.names][0]})}
+  else EQ.push({n:[...o.names][0],src:[...o.src].join("/"),ref:null});
+ });
+ aloc.forEach(o=>{if(!o.src.has("Conformado"))EQ.push({n:[...o.names][0],src:[...o.src].join("/"),ref:null})});
+}
+function sz(s){
+ return [...new Set(String(s||"").toUpperCase().trim().split("/").map(p=>{
+  p=p.replace(/\s+/g,"").replace(",",".");
+  p=p.replace(/^(\d+)\.5X?$/,"$1X");
+  return p;
+ }).filter(Boolean))].join("/");
+}
+/* Tipo de produto: P = pré-forma, C = EVA conformada */
+function tpOf(s){
+ const u=String(s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ if(/CONFORM/.test(u))return"C";
+ if(/PRE\s*-?\s*FORMA|PREFORMA|\bPRE\b/.test(u))return"P";
+ return"";
+}
+const keyOf=(m,t)=>nm(m)+"|"+sz(t);
+const num=v=>{v=String(v||"").trim().replace(/\./g,"").replace(",",".");return parseFloat(v)||0};
+function clsPre(m,t){if(!m||!t||!CS.size)return"";return CS.has(keyOf(m,t))?"ok":CM.has(nm(m))?"wn":"er"}
+function clsConf(m,t){if(!m||!t)return"";return PS.has(keyOf(m,t))?"ok":PM.has(nm(m))?"wn":"er"}
+function tmNum(t){const s=sz(t),m=s.match(/\d+(\.\d+)?/);if(!m)return 9999;return parseFloat(m[0])+(s.includes("X")?0.5:0)}
+const sortTm=(a,b)=>tmNum(a)-tmNum(b)||String(a).localeCompare(String(b),"pt-BR");
 
-                    const baseBuscaCor = (corResumida + " " + nomeProduto).toUpperCase();
-                    if(baseBuscaCor.includes("PRETO")||baseBuscaCor.includes("PTO")){ cor="PRETO"; }
-                    else if(baseBuscaCor.includes("VERMELHO")||baseBuscaCor.includes("VRM")){ cor="VERMELHO"; }
-                    else if(baseBuscaCor.includes("BRANCO")||baseBuscaCor.includes("BCO")){ cor="BRANCO"; }
-                    else if(baseBuscaCor.includes("CINZA")||baseBuscaCor.includes("CZA")){ cor="CINZA"; }
-                    else if(baseBuscaCor.includes("AZUL")||baseBuscaCor.includes("AZL")){ cor="AZUL"; }
-                    else if(baseBuscaCor.includes("AMARELO")||baseBuscaCor.includes("AMR")){ cor="AMARELO"; }
-                    else if(baseBuscaCor.includes("ROSA")||baseBuscaCor.includes("RSA")){ cor="ROSA"; }
-                    else if(corResumida) { cor = corResumida; } 
+/* Parsers */
+function parseConf(txt){
+ var T=txt.split(/[\t\r\n]+|\s{3,}/).map(function(x){return x.replace(/^[^A-Za-z0-9]+/,"").trim()}).filter(Boolean);
+ var RX=/^\d{1,2}([.,]5)?\s*[xX]?(\/\d{1,2}([.,]5)?\s*[xX]?)?$/,out=[];
+ for(var i=0;i<T.length-1;i++){
+  if(/^\d{4}$/.test(T[i])&&/^\d{1,2}$/.test(T[i+1])){
+   var j=i+2,k=0;
+   while(k<4&&j+1<T.length&&!RX.test(T[j])&&RX.test(T[j+1])){k++;out.push({cel:T[i],est:T[i+1],mod:T[j],tm:T[j+1],mtz:k});j+=2}
+   i=j-1;
+  }
+ }
+ return out;
+}
+function parseErp(txt){
+ const L=txt.split(/\r\n|\r|\n/).filter(l=>l.trim());
+ const cells=l=>(l.indexOf("\t")>=0?l.split("\t"):l.indexOf(";")>=0?l.split(";"):l.split(/\s{2,}/)).map(x=>x.trim());
+ let ix={m:8,t:6,d:5,s:12,sd:16,p:15,tp:-1},st=0;
+ const h=L.findIndex(l=>/tamanho/i.test(l)&&/modelo/i.test(l));
+ if(h>=0){
+  const H=cells(L[h]).map(x=>x.toLowerCase()),f=fn=>H.findIndex(fn),g=(k,v)=>{if(v>=0)ix[k]=v};
+  g("m",f(x=>x=="modelo"));if(H[ix.m]&&!/modelo/.test(H[ix.m]))g("m",f(x=>x.includes("modelo")));
+  g("t",f(x=>x=="tamanho"));if(H[ix.t]&&!/tamanho/.test(H[ix.t]))g("t",f(x=>x.includes("tamanho")));
+  g("d",f(x=>x=="documento"));
+  g("s",f(x=>x.startsWith("sem. prod")||x.startsWith("sem prod")));
+  g("sd",f(x=>x.startsWith("saldo")));
+  g("p",f(x=>x.startsWith("qtd. produzida")||x.startsWith("qtd produzida")));
+  g("tp",f(x=>(x.includes("tipo")||x.startsWith("tp"))&&x.includes("prod")));
+  if(ix.tp<0)g("tp",f(x=>x.includes("tipo")));
+  st=h+1;
+ }
+ const map={};
+ for(let i=st;i<L.length;i++){
+  const c=cells(L[i]);if(c.length<10)continue;
+  const mod=c[ix.m],tm=c[ix.t];
+  if(!mod||!tm||!/[A-Za-z]/.test(mod)||!/\d/.test(tm))continue;
+  const tmClean=sz(tm);
+  const doc=c[ix.d]||"",sem=parseInt(String(c[ix.s]||"").replace(/\D/g,""))||0,pro=num(c[ix.p]),sd=num(c[ix.sd]);
+  const rep=/^REPCONF/i.test(doc)?1:0,tp=tpOf(ix.tp>=0?c[ix.tp]:"")||tpOf(mod),k=toks(mod).join(" ")+"|"+tmClean+"|"+rep+"|"+tp;
+  if(!map[k])map[k]={mod,tm:tmClean,doc:rep?"REPCONF":"",tp,sem:0,pro:0,sd:0};
+  map[k].pro+=pro;map[k].sd+=sd;
+  if(sd>0&&sem&&(!map[k].sem||sem<map[k].sem))map[k].sem=sem;
+ }
+ return Object.values(map);
+}
 
-                    ordensDetectadas[ordemStr] = {
-                        ordem: ordemStr, formula: bn, corNome: cor, tipo: tipo, peso: peso, 
-                        tol_cor: tol_cor, lista_tamanhos: esp_alvo, tol_esp: tol_esp,
-                        pigmentos: { branco: "", preto: "", vermelho: "", verde: "", amarelo: "", azul: "" },
-                        todos_componentes: []
-                    };
-                }
+/* Consolidação Global */
+function recalc(){
+ buildRes();
+ PS=new Set();PM=new Set();CS=new Set();CM=new Set();
+ PC={};CC={};E={};R={};ML={};MT={};PRE_LOC={};CONF_CEL={};
+ const addMT=(mod,tm,src)=>{
+  const mk=nm(mod),t=sz(tm);if(!mk||!t)return;
+  (MT[mk]=MT[mk]||{c:new Set(),e:new Set()})[src].add(t);
+ };
 
-                if (materialNome !== "") {
-                    ordensDetectadas[ordemStr].todos_componentes.push(materialNome);
-                }
+ Object.values(D.p.est).forEach(e=>{
+  const mName=(D.p.maq[e.mq]&&D.p.maq[e.mq].n)||e.mq;
+  [[e.m1,e.t1],[e.m2,e.t2]].forEach(([m,t])=>{
+   if(m&&t){
+    const k=keyOf(m,t),tClean=sz(t);
+    PS.add(k);PM.add(nm(m));PC[k]=(PC[k]||0)+1;R[k]={m,t:tClean};
+    (PRE_LOC[k]=PRE_LOC[k]||[]).push(`${mName} (Est.${e.n})`);
+   }
+  });
+ });
 
-                if (materialNome.includes("PIG MASTER") || 
-                    materialNome.includes("PIGMENTO") || 
-                    materialNome.includes("MASTER") || 
-                    materialNome.includes("CORANTE") || 
-                    materialNome.includes("BASE") || 
-                    materialNome.includes("MB")) {
-                    
-                    if (materialNome.includes("BCO") || materialNome.includes("BR ") || materialNome.includes("BRANCO")) ordensDetectadas[ordemStr].pigmentos.branco = materialNome;
-                    else if (materialNome.includes("PTO") || materialNome.includes("PRETO")) ordensDetectadas[ordemStr].pigmentos.preto = materialNome;
-                    else if (materialNome.includes("VR") || materialNome.includes("RS ") || materialNome.includes("VERMELHO") || materialNome.includes("ROSA")) ordensDetectadas[ordemStr].pigmentos.vermelho = materialNome;
-                    else if (materialNome.includes("VD") || materialNome.includes("VERDE")) ordensDetectadas[ordemStr].pigmentos.verde = materialNome;
-                    else if (materialNome.includes("AM") || materialNome.includes("AMARELO")) ordensDetectadas[ordemStr].pigmentos.amarelo = materialNome;
-                    else if (materialNome.includes("AZ") || materialNome.includes("AZUL")) ordensDetectadas[ordemStr].pigmentos.azul = materialNome;
-                }
-            }
+ (D.c.itens||[]).forEach(r=>{
+  const k=keyOf(r.mod,r.tm),mk=nm(r.mod),tClean=sz(r.tm);
+  CS.add(k);CM.add(mk);CC[k]=(CC[k]||0)+1;R[k]={m:r.mod,t:tClean};
+  addMT(r.mod,tClean,"c");
+  (CONF_CEL[k]=CONF_CEL[k]||new Set()).add(r.cel);
+ });
 
-            const pacotao = {}; let contador = 0;
-            for (const key in ordensDetectadas) { pacotao['ordens/' + key] = ordensDetectadas[key]; contador++; }
+ (D.e.itens||[]).forEach(r=>{
+  if((r.tp||tpOf(r.mod))==="C")return;
+  const k=keyOf(r.mod,r.tm),mk=nm(r.mod),tClean=sz(r.tm);
+  const o=E[k]=E[k]||{sd:0,pr:0,rp:0,w:0};
+  o.sd+=r.sd;o.pr+=r.pro;
+  if(/^REPCONF/i.test(r.doc))o.rp+=r.sd;
+  if(r.sd>0&&r.sem&&(!o.w||r.sem<o.w))o.w=r.sem;
+  if(r.sd>0&&!R[k])R[k]={m:r.mod,t:tClean};
+  if(!ML[mk])ML[mk]=r.mod;
+  addMT(r.mod,tClean,"e");
+ });
 
-            if(contador === 0) {
-                 document.getElementById('importLog').innerHTML = "<span class='text-rose-500'>Abortado: Assinatura de OP não encontrada.</span>";
-                 btn.innerHTML = "PROCESSAR DADOS"; btn.disabled = false; return;
-            }
+ const ts=x=>x&&x.ts?new Date(x.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"nunca";
+ $("ei").textContent=ts(D.e);
+ $("ci").textContent="Atualizado: "+ts(D.c);
 
-            try {
-                await update(ref(window.db), pacotao);
-                addLog(`[DB] Matriz de dados sincronizada (${contador} OPs).`);
-                document.getElementById('txtERPData').value = '';
-                toggleModal('modalImport');
-            } catch(e) { document.getElementById('importLog').innerText = "Erro DB: " + e.message; }
-            btn.innerHTML = "PROCESSAR DADOS"; btn.disabled = false;
-        });
+ updateCelFilter();
+ renderKpis();
+ if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#pb")))drawPre();
+ else colorize();
+ drawConf();
+ drawPri();
+ drawAn();
+ applyHighlight();
+}
 
-        btnBuscar.addEventListener('click', async () => {
-            if(!window.db) return;
-            
-            let rawVal = barcodeInput.value.trim();
-            let ordem = rawVal.substring(0, 8); 
-            
-            if(ordem.length < 8) {
-                addLog(`<span class='text-amber-500'>Código inválido. Bipe um código de barras de OP válido.</span>`);
-                barcodeInput.value = '';
-                return;
-            }
-            
-            try {
-                const snap = await get(child(ref(window.db), `ordens/${ordem}`));
-                if (snap.exists()) {
-                    addLog(`OP ${ordem} validada. Carregando parâmetros dimensionais...`);
-                    prepararInspecao(snap.val());
-                } else {
-                    addLog(`<span class='text-rose-500'>OP ${ordem} finalizada ou inexistente no buffer.</span>`);
-                    
-                    document.getElementById('fichaCarregada').classList.add('hidden');
-                    document.getElementById('cardCorrecaoCor').classList.add('hidden');
-                    document.getElementById('cardCorrecaoCor').classList.remove('flex');
-                    
-                    document.getElementById('colorSwatchPadrao').style.backgroundImage = 'none';
-                    document.getElementById('colorSwatchLido').style.backgroundImage = 'none';
-                    document.getElementById('deltaEResult').innerText = '-';
-                    document.getElementById('thicknessResult').innerText = '-';
-                    document.getElementById('lblEspessuraAlvo').innerText = '-';
-                    document.getElementById('lblTolEsp').innerText = '-';
-                    
-                    const banner = document.getElementById('statusBanner');
-                    banner.className = "w-full py-6 rounded-xl text-center font-mono font-black text-2xl mb-6 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 border border-rose-300 dark:border-rose-700 tracking-widest shadow-inner transition-colors";
-                    banner.innerHTML = `<i class="fas fa-ban mr-2"></i> ORDEM ${ordem} FINALIZADA / NÃO ENCONTRADA`;
-                    
-                    btnCapturarPadrao.disabled = true;
-                    btnCapturarPadrao.innerHTML = '<i class="fas fa-fingerprint text-xl block mb-1"></i> PADRÃO';
-                    btnCapturarPadrao.className = "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700 cursor-not-allowed";
-                    
-                    btnInspecionarLote.disabled = true;
-                    btnInspecionarLote.className = "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700 cursor-not-allowed";
-                }
-            } catch(e) { 
-                addLog(`<span class='text-rose-500'>Erro de Acesso DB.</span>`); 
-            }
-            
-            barcodeInput.value = '';
-        });
-        
-        barcodeInput.addEventListener('keydown', e => { if(e.key === 'Enter') btnBuscar.click(); });
+/* Modo Comparação Lado a Lado vs Tela Cheia Pré-forma */
+function toggleCmp(){
+ compareMode=!compareMode;
+ $("workArea").classList.toggle("split",compareMode);
+ $("confPane").classList.toggle("hid",!compareMode);
+ $("btnCmp").classList.toggle("on",compareMode);
+ $("btnCmp").innerHTML=compareMode?"✕ Ocultar Conformado":"⇄ Comparar com Conformado";
+ $("btnLayout").classList.toggle("hid",compareMode);
+}
+function toggleGrid(){
+ gridMode=!gridMode;
+ $("pb").classList.toggle("list",!gridMode);
+ $("btnLayout").textContent=gridMode?"⊞ Grade de Máquinas":"☰ Lista em 1 Coluna";
+}
 
-        async function prepararInspecao(dados) {
-            fichaAtual = dados; padraoFisico = null; base64Padrao = null; isPadraoNovo = false;
-            fichaAtual.isPicotado = dados.tipo.includes('PCT');
-            receitaAtual = dados.pigmentos || {};
-            
-            document.getElementById('fichaCarregada').classList.remove('hidden');
-            document.getElementById('lblOrdem').innerText = dados.ordem;
-            document.getElementById('lblFormula').innerText = dados.formula;
-            document.getElementById('lblCor').innerText = dados.corNome;
-            document.getElementById('lblTipo').innerText = dados.tipo;
-            document.getElementById('lblPeso').innerText = dados.peso.toString().replace('.', ',');
-            
-            let temPigmento = Object.values(receitaAtual).some(val => val !== "");
-            if(temPigmento) document.getElementById('badgeMestre').classList.remove('hidden');
-            else document.getElementById('badgeMestre').classList.add('hidden');
-            
-            document.getElementById('colorSwatchPadrao').style.backgroundImage = 'none';
-            document.getElementById('colorSwatchLido').style.backgroundImage = 'none';
-            document.getElementById('deltaEResult').innerText = '-';
-            
-            document.getElementById('cardCorrecaoCor').classList.add('hidden');
-            document.getElementById('cardCorrecaoCor').classList.remove('flex');
+/* KPIs Superiores */
+function renderKpis(){
+ const ests=Object.values(D.p.est);
+ const totSlots=ests.length*2;
+ let usedSlots=0,pOk=0,pWn=0,pEr=0;
+ ests.forEach(e=>[[e.m1,e.t1],[e.m2,e.t2]].forEach(([m,t])=>{
+  if(m&&t){usedSlots++;const c=clsPre(m,t);if(c=="ok")pOk++;else if(c=="wn")pWn++;else if(c=="er")pEr++;}
+ }));
+ const occPct=totSlots?Math.round(usedSlots/totSlots*100):0;
 
-            let espTarget = dados.lista_tamanhos;
-            let espTol = dados.tol_esp;
-            
-            if (espTarget === "N/A" || fichaAtual.isPicotado) {
-                document.getElementById('lblEspessuraAlvo').innerText = "N/A";
-                document.getElementById('lblTolEsp').innerText = "-";
-                document.getElementById('thicknessResult').innerText = "N/A";
-            } else {
-                document.getElementById('lblEspessuraAlvo').innerText = espTarget.toFixed(2).replace('.', ',');
-                document.getElementById('lblTolEsp').innerText = espTol.toFixed(2).replace('.', ',');
-                document.getElementById('thicknessResult').innerText = espTarget.toFixed(2).replace('.', ',');
-            }
-            
-            document.getElementById('colorBadge').className = "absolute top-4 right-4 px-3 py-1.5 text-xs font-mono font-black tracking-widest rounded bg-slate-200 dark:bg-slate-800 text-slate-500";
-            document.getElementById('colorBadge').innerText = "STANDBY";
+ const confArr=D.c.itens||[];
+ let cOk=0,cWn=0,cEr=0;
+ confArr.forEach(r=>{const c=clsConf(r.mod,r.tm);if(c=="ok")cOk++;else if(c=="wn")cWn++;else cEr++;});
+ const covPct=confArr.length?Math.round(cOk/confArr.length*100):0;
 
-            const banner = document.getElementById('statusBanner');
-            banner.innerText = "CALIBRAR REFERÊNCIA (PADRÃO)";
-            banner.className = "w-full py-5 rounded-xl text-center font-mono font-bold text-xl mb-6 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/50 tracking-widest uppercase shadow-sm dark:shadow-[0_0_15px_-3px_rgba(79,70,229,0.3)] transition-colors";
-            
-            btnCapturarPadrao.disabled = false;
-            btnCapturarPadrao.innerHTML = '<i class="fas fa-fingerprint text-xl block mb-1"></i> PADRÃO';
-            btnCapturarPadrao.className = "bg-indigo-600 hover:bg-indigo-500 text-white font-mono font-bold py-4 rounded-xl shadow-lg transition border border-indigo-400";
-            
-            btnInspecionarLote.disabled = true;
-            btnInspecionarLote.className = "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700 cursor-not-allowed";
+ const furosConf=[...CS].filter(k=>!PS.has(k)).length;
+ let totSd=0,totRp=0;
+ Object.values(E).forEach(x=>{totSd+=Math.max(0,x.sd);totRp+=Math.max(0,x.rp)});
 
-            if (dados.formula && dados.formula !== "N/A") {
-                try {
-                    addLog(`Verificando banco de dados para a receita ${dados.formula}...`);
-                    const snapPadrao = await get(child(ref(window.db), `padroes_bn/${dados.formula}`));
-                    
-                    if (snapPadrao.exists()) {
-                        const dbData = snapPadrao.val();
-                        padraoFisico = dbData.lab;
-                        base64Padrao = dbData.imagem;
-                        isPadraoNovo = false; 
-                        
-                        document.getElementById('colorSwatchPadrao').style.backgroundImage = `url(${base64Padrao})`;
-                        addLog(`[DB] Referência Aprovada Histórica encontrada! (L*:${padraoFisico.L.toFixed(1).replace('.',',')} a*:${padraoFisico.a.toFixed(1).replace('.',',')} b*:${padraoFisico.b.toFixed(1).replace('.',',')}).`);
-                        
-                        banner.innerText = "INSERIR AMOSTRA DO LOTE";
-                        banner.className = "w-full py-5 rounded-xl text-center font-mono font-bold text-xl mb-6 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-500 border border-amber-200 dark:border-amber-600/50 tracking-widest uppercase shadow-sm transition-colors";
+ $("kpiBar").innerHTML=`
+  <div class="kcard">
+   <div class="kl"><span>Ocupação Pré-forma</span><span>${Object.keys(D.p.maq).length} máquinas</span></div>
+   <div class="kv">${usedSlots}<span class="sm">/ ${totSlots} posições (${occPct}%)</span></div>
+   <div class="pbar"><i style="width:${occPct}%"></i></div>
+  </div>
+  <div class="kcard">
+   <div class="kl"><span>Sincronismo Pré-forma</span><span>posições ativas</span></div>
+   <div class="kv">${CS.size?pOk:"-"}<span class="sm">${CS.size?"alinhadas ao Conformado":"aguardando Conformado"}</span></div>
+   <div class="ks"><span style="color:var(--ok-tx)">✔ ${pOk} sinc</span><span style="color:var(--wn-tx)">⚠ ${pWn} TM dif</span><span style="color:var(--er-tx)">✖ ${pEr} fora</span></div>
+  </div>
+  <div class="kcard" style="cursor:pointer" onclick="if(!compareMode)toggleCmp()">
+   <div class="kl"><span>Cobertura do Conformado</span><span style="color:var(--ac)">${compareMode?"visível":"clique p/ comparar"}</span></div>
+   <div class="kv">${confArr.length?covPct+"%":"-"}<span class="sm">${confArr.length?`${cOk} de ${confArr.length} matrizes`:"sem dados"}</span></div>
+   <div class="ks"><span style="color:var(--er-tx);font-weight:700">🔴 ${furosConf} modelos/TM sem Pré-forma</span></div>
+  </div>
+  <div class="kcard">
+   <div class="kl"><span>Carteira ERP Pendente</span><span>geral</span></div>
+   <div class="kv">${fm(totSd)}<span class="sm">pares a produzir</span></div>
+   <div class="ks"><span style="color:var(--rp-tx);font-weight:700">Reposição (REPCONF): ${fm(totRp)}</span></div>
+  </div>`;
+}
 
-                        btnCapturarPadrao.className = "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700";
-                        btnCapturarPadrao.innerHTML = '<i class="fas fa-fingerprint text-xl block mb-1"></i> RECAPTURAR';
+/* Menus Suspensos Modelo e TM */
+function modOpts(cur){
+ const entries=Object.entries(ML);
+ const inC=entries.filter(([mk])=>CM.has(mk)).map(([,n])=>n).sort((a,b)=>a.localeCompare(b,"pt-BR"));
+ const onlyE=entries.filter(([mk])=>!CM.has(mk)).map(([,n])=>n).sort((a,b)=>a.localeCompare(b,"pt-BR"));
+ let h=`<option value="">— Vazio —</option>`;
+ const sel=cur&&ML[nm(cur)]?ML[nm(cur)]:cur;
+ const hasCur=sel&&(inC.includes(sel)||onlyE.includes(sel));
+ if(sel&&!hasCur)h+=`<option value="${esc(sel)}" selected>${esc(sel)}</option>`;
+ if(inC.length)h+=`<optgroup label="🟢 Pré-forma · rodando no Conformado">`+inC.map(n=>`<option value="${esc(n)}"${n===sel?" selected":""}>${esc(n)}</option>`).join("")+`</optgroup>`;
+ if(onlyE.length)h+=`<optgroup label="📦 Pré-forma · Base ERP">`+onlyE.map(n=>`<option value="${esc(n)}"${n===sel?" selected":""}>${esc(n)}</option>`).join("")+`</optgroup>`;
+ h+=`<option value="__NEW__">+ Digitar outro…</option>`;
+ return h;
+}
+function tmOpts(mod,cur){
+ const curNorm=sz(cur);
+ let h=`<option value="">—</option>`;
+ if(!mod){if(curNorm)h+=`<option value="${esc(curNorm)}" selected>${esc(curNorm)}</option>`;return h}
+ const info=MT[nm(mod)];
+ const tC=info?[...info.c].sort(sortTm):[];
+ const tE=info?[...info.e].filter(t=>!info.c.has(t)).sort(sortTm):[];
+ const hasCur=curNorm&&(tC.includes(curNorm)||tE.includes(curNorm));
+ if(curNorm&&!hasCur)h+=`<option value="${esc(curNorm)}" selected>${esc(curNorm)}</option>`;
+ if(tC.length)h+=`<optgroup label="🟢 No Conformado">`+tC.map(t=>`<option value="${esc(t)}"${t===curNorm?" selected":""}>${esc(t)}</option>`).join("")+`</optgroup>`;
+ if(tE.length)h+=`<optgroup label="📦 Base ERP">`+tE.map(t=>`<option value="${esc(t)}"${t===curNorm?" selected":""}>${esc(t)}</option>`).join("")+`</optgroup>`;
+ h+=`<option value="__NEW__">+ Outro…</option>`;
+ return h;
+}
 
-                        btnInspecionarLote.disabled = false;
-                        btnInspecionarLote.className = "bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-bold py-4 rounded-xl shadow-lg transition border border-emerald-400";
-                    }
-                } catch(e) {
-                    addLog(`<span class='text-amber-500'>Aviso: Falha ao checar histórico do padrão.</span>`);
-                }
-            }
-        }
+/* Renderização da Pré-forma em Cartões de Máquina */
+function slotHtml(id,e,s){
+ const m=e["m"+s]||"",t=sz(e["t"+s]||""),c=clsPre(m,t);
+ return `<td><div class="pos-grp">
+  <select class="mi ${c}" data-id="${id}" data-s="${s}" data-f="m${s}" onchange="onModChange('${id}',${s},this)">${modOpts(m)}</select>
+  <select class="ti ${c}" data-id="${id}" data-s="${s}" data-f="t${s}" onchange="onTmChange('${id}',${s},this)">${tmOpts(m,t)}</select>
+ </div></td>`;
+}
+function infoHtml(e){
+ const lines=[1,2].map(s=>{
+  const m=e["m"+s],t=e["t"+s];if(!m||!t)return"";
+  const k=keyOf(m,t),x=E[k],mc=CC[k]||0;
+  const tags=[];
+  if(mc)tags.push(`<span class="dem-tag conf">${mc} mtz Conf</span>`);
+  if(x&&x.sd>0)tags.push(`<span class="dem-tag">${fm(x.sd)} par</span>`);
+  if(x&&x.w)tags.push(`<span class="dem-tag">Sem ${x.w}</span>`);
+  if(x&&x.rp>0)tags.push(`<span class="dem-tag rep">REP ${fm(x.rp)}</span>`);
+  if(!tags.length)tags.push(`<span class="sm">s/ saldo ERP</span>`);
+  return `<div class="dem-line"><b style="color:var(--mu);font-size:10px">P${s}:</b>${tags.join("")}</div>`;
+ }).filter(Boolean);
+ return lines.join("")||`<span class="sm" style="opacity:.4">—</span>`;
+}
+function countsHtml(arr,fn){
+ const c={ok:0,wn:0,er:0};
+ arr.forEach(([m,t])=>{const k=fn(m,t);if(k)c[k]++});
+ return `<span class="pill ok">✔ ${c.ok}</span><span class="pill wn">⚠ ${c.wn}</span><span class="pill er">✖ ${c.er}</span>`;
+}
+function drawPre(){
+ const M=Object.entries(D.p.maq).sort((a,b)=>(a[1].o||0)-(b[1].o||0));
+ let h="";
+ for(const[id,m]of M){
+  const ests=Object.entries(D.p.est).filter(([,e])=>e.mq==id).sort((a,b)=>a[1].n-b[1].n);
+  let used=0;const pairs=[];
+  ests.forEach(([,e])=>{if(e.m1&&e.t1)used++;if(e.m2&&e.t2)used++;pairs.push([e.m1,e.t1],[e.m2,e.t2])});
+  h+=`<div class="mcard" data-mid="${id}">
+   <div class="mcard-hd">
+    <input class="mn-inp" value="${esc(m.n)}" onchange="setM('${id}','n',this.value)" title="Nome da Máquina">
+    <span class="can-box">CANHÃO <input class="mc-inp" value="${esc(m.can)}" onchange="setM('${id}','can',this.value)"></span>
+    <span class="pill nu">${used}/${ests.length*2} pos.</span>
+    <span class="cnt" data-mcnt="${id}">${countsHtml(pairs,clsPre)}</span>
+    <div style="margin-left:auto;display:flex;gap:4px">
+     <button class="btn" style="padding:3px 8px" onclick="addE('${id}')" title="Adicionar estação">+ Est</button>
+     <button class="btn" style="padding:3px 8px" onclick="delE('${id}')" title="Remover última estação">− Est</button>
+     <button class="btn" style="padding:3px 7px;color:var(--mu)" onclick="delM('${id}')" title="Excluir máquina">🗑</button>
+    </div>
+   </div>
+   <table>
+    <thead><tr><th style="width:42px">Est.</th><th>Posição 1 (Modelo · TM)</th><th>Posição 2 (Modelo · TM)</th><th>Demanda & Conformado</th></tr></thead>
+    <tbody>`+
+    ests.map(([k,e])=>`<tr data-eid="${k}"><td><span class="est-num">${e.n}</span></td>${slotHtml(k,e,1)}${slotHtml(k,e,2)}<td><div class="dem-col">${infoHtml(e)}</div></td></tr>`).join("")+
+   `</tbody></table></div>`;
+ }
+ $("pb").innerHTML=h;
+ $("pb").classList.toggle("list",!gridMode);
+ renderTopCounts();
+}
+function colorize(){
+ document.querySelectorAll("#pb select[data-id]").forEach(el=>{
+  const e=D.p.est[el.dataset.id];if(!e)return;
+  const s=el.dataset.s,c=clsPre(e["m"+s],e["t"+s]);
+  el.className=(el.classList.contains("mi")?"mi ":"ti ")+c;
+ });
+ document.querySelectorAll("#pb tr[data-eid]").forEach(tr=>{
+  const e=D.p.est[tr.dataset.eid],inf=tr.querySelector(".dem-col");
+  if(e&&inf)inf.innerHTML=infoHtml(e);
+ });
+ Object.keys(D.p.maq).forEach(id=>{
+  const box=document.querySelector(`[data-mcnt="${id}"]`);if(!box)return;
+  const pairs=[];
+  Object.values(D.p.est).filter(e=>e.mq==id).forEach(e=>pairs.push([e.m1,e.t1],[e.m2,e.t2]));
+  box.innerHTML=countsHtml(pairs,clsPre);
+ });
+ renderTopCounts();
+}
+function renderTopCounts(){
+ const P=[];Object.values(D.p.est).forEach(e=>P.push([e.m1,e.t1],[e.m2,e.t2]));
+ $("cp").innerHTML=countsHtml(P,clsPre);
+ $("cc").innerHTML=countsHtml((D.c.itens||[]).map(r=>[r.mod,r.tm]),clsConf);
+}
 
-        function rgbToLab(r,g,b){ 
-            let r_n=r/255.0, g_n=g/255.0, b_n=b/255.0; 
-            r_n=r_n>0.04045?Math.pow((r_n+0.055)/1.055,2.4):r_n/12.92; 
-            g_n=g_n>0.04045?Math.pow((g_n+0.055)/1.055,2.4):g_n/12.92; 
-            b_n=b_n>0.04045?Math.pow((b_n+0.055)/1.055,2.4):b_n/12.92; 
-            r_n*=100; g_n*=100; b_n*=100; 
-            let x=r_n*0.4124564+g_n*0.3575761+b_n*0.1804375; 
-            let y=r_n*0.2126729+g_n*0.7151522+b_n*0.0721750; 
-            let z=r_n*0.0193339+g_n*0.1191920+b_n*0.9503041; 
-            x/=95.047;y/=100.000;z/=108.883; 
-            x=x>0.008856?Math.pow(x,1/3):(7.787*x)+(16/116); 
-            y=y>0.008856?Math.pow(y,1/3):(7.787*y)+(16/116); 
-            z=z>0.008856?Math.pow(z,1/3):(7.787*z)+(16/116); 
-            return{L:(116*y)-16,a:500*(x-y),b:200*(y-z)}; 
-        }
+/* Edições da Pré-forma */
+function onModChange(id,s,el){
+ let v=el.value;
+ if(v==="__NEW__"){
+  const nv=prompt("Digite o nome do modelo:");
+  if(!nv||!nv.trim()){el.value=(D.p.est[id]&&D.p.est[id]["m"+s])||"";return}
+  v=nv.trim().toUpperCase();
+ }
+ const e=D.p.est[id];if(!e)return;
+ const oldM=e["m"+s]||"",oldT=sz(e["t"+s]||"");
+ e["m"+s]=v;
+ const patch={["m"+s]:v};
+ const tms=MT[nm(v)];
+ const hasOldT=v&&oldT&&tms&&(tms.c.has(oldT)||tms.e.has(oldT));
+ if(!v||(nm(v)!==nm(oldM)&&!hasOldT)){e["t"+s]="";patch["t"+s]=""}
+ api("PATCH",N.p+"/est/"+id,patch);
+ const tr=el.closest("tr");
+ if(tr){
+  if(el.value!==v){el.innerHTML=modOpts(v);el.value=v}
+  const tSel=tr.querySelector(`select[data-f="t${s}"]`);
+  if(tSel){tSel.innerHTML=tmOpts(v,e["t"+s]);tSel.value=sz(e["t"+s]||"")}
+  if(v&&!e["t"+s]&&tSel)tSel.focus();
+ }
+ recalc();
+}
+function onTmChange(id,s,el){
+ let v=el.value;
+ if(v==="__NEW__"){
+  const nv=prompt("Digite o tamanho (TM):");
+  if(!nv||!nv.trim()){el.value=sz((D.p.est[id]&&D.p.est[id]["t"+s])||"");return}
+  v=sz(nv);
+ }
+ const e=D.p.est[id];if(!e)return;
+ e["t"+s]=v;
+ api("PATCH",N.p+"/est/"+id,{["t"+s]:v});
+ const tr=el.closest("tr");
+ if(tr&&el.value!==v){el.innerHTML=tmOpts(e["m"+s],v);el.value=v}
+ recalc();
+}
+function setM(id,f,v){D.p.maq[id][f]=v.trim();api("PATCH",N.p+"/maq/"+id,{[f]:v.trim()});recalc()}
+function addE(mid){
+ const L=Object.values(D.p.est).filter(e=>e.mq==mid),n=Math.max(0,...L.map(e=>e.n))+1,id=mid+"_"+n;
+ const o={mq:mid,n,m1:"",t1:"",m2:"",t2:""};D.p.est[id]=o;api("PUT",N.p+"/est/"+id,o);recalc();
+}
+function delE(mid){
+ const L=Object.entries(D.p.est).filter(([,e])=>e.mq==mid).sort((a,b)=>b[1].n-a[1].n);
+ if(!L.length)return;const[k,e]=L[0];
+ if((e.m1||e.m2)&&!confirm("Remover a estação "+e.n+" que possui modelos preenchidos?"))return;
+ delete D.p.est[k];api("DELETE",N.p+"/est/"+k);recalc();
+}
+function addM(){
+ const nome=prompt("Nome da nova máquina:","NOVA-INJ");if(!nome)return;
+ const id="m"+Date.now().toString(36),o=Object.values(D.p.maq).reduce((a,m)=>Math.max(a,m.o||0),0)+1;
+ D.p.maq[id]={n:nome.trim().toUpperCase(),can:"12",o};
+ api("PUT",N.p+"/maq/"+id,D.p.maq[id]);addE(id);
+}
+function delM(mid){
+ const m=D.p.maq[mid];if(!m)return;
+ if(!confirm(`Excluir a máquina "${m.n}" e todas as suas estações?`))return;
+ Object.entries(D.p.est).filter(([,e])=>e.mq==mid).forEach(([k])=>{delete D.p.est[k];api("DELETE",N.p+"/est/"+k)});
+ delete D.p.maq[mid];api("DELETE",N.p+"/maq/"+mid);recalc();
+}
 
-        function calculateDeltaE94(lab1, lab2) {
-            let dL = lab1.L - lab2.L, da = lab1.a - lab2.a, db = lab1.b - lab2.b;
-            let c1 = Math.sqrt(lab1.a*lab1.a + lab1.b*lab1.b), c2 = Math.sqrt(lab2.a*lab2.a + lab2.b*lab2.b);
-            let dC = c1 - c2, dH_sq = (da*da) + (db*db) - (dC*dC);
-            let dH = dH_sq > 0 ? Math.sqrt(dH_sq) : 0;
-            return Math.sqrt(Math.pow(dL,2)+Math.pow(dC/(1+0.045*c1),2)+Math.pow(dH/(1+0.015*c1),2));
-        }
-        
-        function capturarImagemArea() {
-            canvas.width = video.videoWidth || 100; 
-            canvas.height = video.videoHeight || 100;
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            
-            const size = 100; 
-            const cx = canvas.width / 2; 
-            const cy = canvas.height / 2;
-            const imgData = ctx.getImageData(cx - size/2, cy - size/2, size, size);
-            
-            let pixels = [];
-            
-            for(let i = 0; i < imgData.data.length; i += 4) {
-                let r = imgData.data[i];
-                let g = imgData.data[i+1];
-                let b = imgData.data[i+2];
-                let lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                pixels.push({r, g, b, lum});
-            }
-            
-            pixels.sort((a, b) => a.lum - b.lum);
-            
-            let corte = Math.floor(pixels.length * 0.2);
-            let validPixels = pixels.slice(corte, pixels.length - corte);
-            
-            let sumR = 0, sumG = 0, sumB = 0;
-            for (let p of validPixels) {
-                sumR += p.r; 
-                sumG += p.g; 
-                sumB += p.b;
-            }
-            
-            let total = validPixels.length;
-            let finalR = Math.round(sumR / total);
-            let finalG = Math.round(sumG / total);
-            let finalB = Math.round(sumB / total);
-            
-            const mini = document.createElement('canvas'); 
-            mini.width = size; mini.height = size;
-            mini.getContext('2d').putImageData(imgData, 0, 0);
-            
-            return { r: finalR, g: finalG, b: finalB, base64: mini.toDataURL("image/jpeg", 0.9) };
-        }
+/* Conformado Agrupado por Célula + TM Grande */
+function updateCelFilter(){
+ const sel=$("celFilter"),cur=sel.value;
+ const cels=[...new Set((D.c.itens||[]).map(r=>r.cel))].sort((a,b)=>a-b);
+ sel.innerHTML=`<option value="">Todas as células (${cels.length})</option>`+cels.map(c=>`<option value="${esc(c)}"${c===cur?" selected":""}>Célula ${esc(c)}</option>`).join("");
+}
+function getCellsGrouped(){
+ const cells={};
+ (D.c.itens||[]).forEach(r=>{
+  const c=r.cel;
+  if(!cells[c])cells[c]={cel:c,sts:{},tot:0,ok:0,wn:0,er:0};
+  const g=cells[c];
+  if(!g.sts[r.est])g.sts[r.est]={est:+r.est,m:[]};
+  g.sts[r.est].m[r.mtz-1]=r;
+  g.tot++;
+  const st=clsConf(r.mod,r.tm);
+  if(st=="ok")g.ok++;else if(st=="wn")g.wn++;else g.er++;
+ });
+ return Object.values(cells).sort((a,b)=>a.cel-b.cel);
+}
+function drawConf(){
+ const fCel=$("celFilter").value,onlyGap=$("confOnlyGap").checked;
+ const groups=getCellsGrouped().filter(g=>(!fCel||g.cel==fCel)&&(!onlyGap||(g.er>0||g.wn>0)));
+ if(!groups.length){
+  $("cb").innerHTML=`<div class="scard" style="padding:22px;text-align:center"><div class="sm">${(D.c.itens||[]).length?"Nenhuma célula com pendência neste filtro.":"Sem dados do Conformado. Clique em '🔄 Atualizar Agora' ou '⚙ Script / Colar'."}</div></div>`;
+  return;
+ }
+ $("cb").innerHTML=groups.map(g=>{
+  const rows=Object.values(g.sts).sort((a,b)=>a.est-b.est);
+  const pct=g.tot?Math.round(g.ok/g.tot*100):0;
+  return `<div class="ccard" data-cel="${esc(g.cel)}">
+   <div class="ccard-hd">
+    <span class="cel-badge">CÉLULA ${esc(g.cel)}</span>
+    <span class="cel-meta">${rows.length} est. · ${g.tot} matrizes · <b>${pct}% atendida</b></span>
+    <div style="margin-left:auto" class="cnt">
+     <span class="pill ok">✔ ${g.ok}</span>
+     <span class="pill wn">⚠ ${g.wn}</span>
+     <span class="pill er">✖ ${g.er}</span>
+    </div>
+   </div>
+   <table>
+    <thead><tr><th style="width:42px">Est.</th><th>Matriz 1</th><th>Matriz 2</th><th>Matriz 3</th><th>Matriz 4</th></tr></thead>
+    <tbody>`+
+    rows.map(st=>{
+     if(onlyGap&&st.m.every(r=>!r||clsConf(r.mod,r.tm)=="ok"))return"";
+     return `<tr data-crow="1"><td><span class="est-num">${st.est}</span></td>`+[0,1,2,3].map(i=>{
+      const r=st.m[i];
+      if(!r)return `<td><span class="mtz-empty">—</span></td>`;
+      const c=clsConf(r.mod,r.tm);
+      return `<td><div class="mchip ${c}" data-mchip="${esc(r.mod+" "+sz(r.tm))}"><span class="mchip-mod" title="${esc(r.mod)}">${esc(r.mod)}</span><span class="mchip-tm">${esc(sz(r.tm))}</span></div></td>`;
+     }).join("")+`</tr>`;
+    }).join("")+
+   `</tbody></table></div>`;
+ }).join("");
+ applyHighlight();
+}
 
-        const scanFxDelay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+/* Destaque Rápido na Alocação */
+function applyHighlight(){
+ const q=($("qAloc")&&$("qAloc").value||"").trim().toUpperCase();
+ document.querySelectorAll("#pb tr[data-eid]").forEach(tr=>{
+  if(!q){tr.classList.remove("dimmed","hl-match");return}
+  const e=D.p.est[tr.dataset.eid];
+  const txt=e?`${e.m1} ${sz(e.t1)} ${e.m2} ${sz(e.t2)}`.toUpperCase():"";
+  const hit=txt.includes(q);
+  tr.classList.toggle("hl-match",hit);
+  tr.classList.toggle("dimmed",!hit);
+ });
+ document.querySelectorAll("#cb .mchip").forEach(ch=>{
+  if(!q){ch.classList.remove("dimmed","hl-match");return}
+  const hit=(ch.dataset.mchip||"").toUpperCase().includes(q);
+  ch.classList.toggle("hl-match",hit);
+  ch.classList.toggle("dimmed",!hit);
+ });
+}
 
-        btnCapturarPadrao.addEventListener('click', async () => {
-            btnCapturarPadrao.disabled = true;
-            cameraWrapper.classList.add('scanning');
-            addLog("Mapeando espectro óptico do Padrão...");
-            
-            await scanFxDelay(1200);
-            cameraWrapper.classList.remove('scanning');
+/* ABA 1: Prioridades e Alertas da Pré-forma */
+function drawPri(){
+ const items=Object.entries(R).map(([k,r])=>{
+  const x=E[k]||{sd:0,pr:0,rp:0,w:0},p=PC[k]||0,c=CC[k]||0;
+  return{k,m:r.m,t:r.t,pre:p,conf:c,sd:x.sd,rp:x.rp,pr:x.pr,w:x.w,
+   cels:CONF_CEL[k]?[...CONF_CEL[k]].sort().join(", "):"-",
+   maqs:PRE_LOC[k]?PRE_LOC[k].join(", "):"-"};
+ });
 
-            const imgData = capturarImagemArea();
-            const lab = rgbToLab(imgData.r, imgData.g, imgData.b);
-            padraoFisico = { L: lab.L, a: lab.a, b: lab.b };
-            base64Padrao = imgData.base64;
-            isPadraoNovo = true; 
-            
-            document.getElementById('colorSwatchPadrao').style.backgroundImage = `url(${base64Padrao})`;
-            addLog(`Assinatura lida (L*:${lab.L.toFixed(1).replace('.',',')} a*:${lab.a.toFixed(1).replace('.',',')} b*:${lab.b.toFixed(1).replace('.',',')}). Aguardando validação do lote.`);
-            
-            const banner = document.getElementById('statusBanner');
-            banner.innerText = "INSERIR AMOSTRA DO LOTE";
-            banner.className = "w-full py-5 rounded-xl text-center font-mono font-bold text-xl mb-6 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-500 border border-amber-200 dark:border-amber-600/50 tracking-widest uppercase shadow-sm dark:shadow-[0_0_15px_-3px_rgba(245,158,11,0.3)] transition-colors";
+ const urg=items.filter(r=>r.conf>0&&r.pre===0).sort((a,b)=>(b.rp-a.rp)||(b.conf-a.conf)||((a.w||999999)-(b.w||999999))||(b.sd-a.sd));
+ const repOnly=$("repFilter").value==="rep";
+ const reps=items.filter(r=>r.pre===0&&(r.rp>0||(!repOnly&&r.sd>0&&r.w>0))).sort((a,b)=>(b.rp-a.rp)||((a.w||999999)-(b.w||999999))||(b.sd-a.sd));
+ const preRev=items.filter(r=>r.pre>0&&((r.conf===0&&r.sd<=0)||(r.conf>=r.pre*3)||r.conf===0)).sort((a,b)=>{
+  const score=x=>(x.conf===0&&x.sd<=0?3:x.conf>=x.pre*3?2:1);
+  return score(b)-score(a)||(b.conf-a.conf);
+ });
 
-            btnCapturarPadrao.className = "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-mono font-bold py-4 rounded-xl transition border border-slate-200 dark:border-slate-700";
-            btnCapturarPadrao.innerHTML = '<i class="fas fa-fingerprint text-xl block mb-1"></i> RECAPTURAR';
-            
-            btnInspecionarLote.disabled = false;
-            btnInspecionarLote.className = "bg-emerald-600 hover:bg-emerald-500 text-white font-mono font-bold py-4 rounded-xl shadow-lg transition border border-emerald-400";
-        });
+ const critCount=urg.length+items.filter(r=>r.pre>0&&r.conf===0&&r.sd<=0).length;
+ const bdg=$("priBadge");
+ bdg.textContent=critCount;bdg.classList.toggle("hid",!critCount);
 
-        btnInspecionarLote.addEventListener('click', async () => {
-            btnInspecionarLote.disabled = true;
-            cameraWrapper.classList.add('scanning');
-            addLog("Processando tolerâncias de Cor (ΔE ≤ 1,20 & Trava de Tonalidade)...");
-            
-            await scanFxDelay(1500); 
-            cameraWrapper.classList.remove('scanning');
+ $("priKpi").innerHTML=`
+  <div class="kcard"><div class="kl">🔴 Furos no Conformado</div><div class="kv" style="color:var(--er-tx)">${urg.length}<span class="sm">itens rodando sem Pré-forma</span></div></div>
+  <div class="kcard"><div class="kl">🟣 Reposições s/ Pré-forma</div><div class="kv" style="color:var(--rp-tx)">${items.filter(r=>r.pre===0&&r.rp>0).length}<span class="sm">itens (${fm(items.filter(r=>r.pre===0&&r.rp>0).reduce((a,r)=>a+r.rp,0))} pares)</span></div></div>
+  <div class="kcard"><div class="kl">⚖️ Gargalo (≥3 Mtz p/ 1 Pré)</div><div class="kv" style="color:var(--wn-tx)">${items.filter(r=>r.pre>0&&r.conf>=r.pre*3).length}<span class="sm">itens com alta pressão</span></div></div>
+  <div class="kcard"><div class="kl">🚨 Pré-forma s/ Saldo e s/ Conf</div><div class="kv">${items.filter(r=>r.pre>0&&r.conf===0&&r.sd<=0).length}<span class="sm">itens p/ revisar parada</span></div></div>`;
 
-            const imgLote = capturarImagemArea();
-            const labLote = rgbToLab(imgLote.r, imgLote.g, imgLote.b);
-            const deltaE = calculateDeltaE94(padraoFisico, labLote);
-            
-            // ISOLAMENTO DE VARIÁVEIS PARA TRAVA DE TONALIDADE
-            const dL = labLote.L - padraoFisico.L; 
-            const da = labLote.a - padraoFisico.a; 
-            const db = labLote.b - padraoFisico.b;
+ $("priUrg").innerHTML=urg.map(r=>`<tr>
+  <td><b>${esc(r.m)}</b></td>
+  <td><span class="tm-big">${esc(r.t)}</span></td>
+  <td><span class="pill nu">Cél. ${esc(r.cels)}</span></td>
+  <td><b>${r.sd>0?fm(r.sd):"-"}</b></td>
+  <td>${r.rp>0?`<span class="pill rp">REP ${fm(r.rp)}</span> `:""}${r.w?`<span class="sm">Sem ${r.w}</span>`:""}</td>
+ </tr>`).join("")||`<tr><td colspan="5" class="sm" style="padding:18px;text-align:center">✔ Todos os modelos rodando no Conformado possuem cobertura na Pré-forma!</td></tr>`;
 
-            const desvioA = Math.abs(da);
-            const desvioB = Math.abs(db);
-            
-            document.getElementById('colorSwatchLido').style.backgroundImage = `url(${imgLote.base64})`;
-            document.getElementById('deltaEResult').innerText = deltaE.toFixed(2).replace('.', ',');
-            
-            const tolLimite = (fichaAtual && fichaAtual.tol_cor) ? fichaAtual.tol_cor : 1.20;
-            
-            // REGRA COM HUE LOCK: Delta E <= Limite E Desvio absoluto de matiz (a* ou b*) <= 0,8
-            const corAprovada = (deltaE <= tolLimite) && (desvioA <= 0.8) && (desvioB <= 0.8);
-            
-            const bdgCor = document.getElementById('colorBadge');
-            bdgCor.className = corAprovada 
-                ? "absolute top-4 right-4 px-3 py-1.5 text-xs font-mono font-black tracking-widest rounded bg-emerald-500 text-white dark:text-slate-900 shadow-lg dark:shadow-[0_0_15px_rgba(16,185,129,0.6)]" 
-                : "absolute top-4 right-4 px-3 py-1.5 text-xs font-mono font-black tracking-widest rounded bg-rose-600 text-white shadow-lg dark:shadow-[0_0_20px_rgba(225,29,72,0.8)] animate-pulse border border-rose-400";
-            bdgCor.innerText = corAprovada ? "APROVADO" : "REPROVADO";
+ $("priRep").innerHTML=reps.slice(0,80).map(r=>`<tr>
+  <td><b>${esc(r.m)}</b></td>
+  <td><span class="tm-big">${esc(r.t)}</span></td>
+  <td>${r.rp>0?`<span class="pill rp">${fm(r.rp)} par</span>`:"-"}</td>
+  <td><b>${fm(r.sd)}</b></td>
+  <td>${r.w?`<span class="pill wn">Sem ${r.w}</span>`:"-"}</td>
+  <td>${r.conf?`<span class="pill er">Cél. ${esc(r.cels)}</span>`:`<span class="sm">Ainda fora</span>`}</td>
+ </tr>`).join("")||`<tr><td colspan="6" class="sm" style="padding:18px;text-align:center">Nenhuma reposição ou atraso pendente sem Pré-forma.</td></tr>`;
 
-            const cardCorrecao = document.getElementById('cardCorrecaoCor');
-            if (!corAprovada) {
-                document.getElementById('vetorLab').innerHTML = `
-                    <div class="text-indigo-600 dark:text-indigo-400 font-bold mb-2 tracking-widest text-[10px] uppercase">Análise L*a*b* (Delta Relativo):</div>
-                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 rounded"><span class="block text-[9px] text-slate-400 dark:text-slate-500 mb-1">ΔL* (Lum)</span><span class="${dL > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-indigo-500 dark:text-indigo-300'} font-bold">${dL > 0 ? '+' : ''}${dL.toFixed(2).replace('.',',')}</span></div>
-                        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 rounded"><span class="block text-[9px] text-slate-400 dark:text-slate-500 mb-1">Δa* (Ver-Vrm)</span><span class="${da > 0 ? 'text-rose-500 dark:text-rose-400' : 'text-emerald-500 dark:text-emerald-400'} font-bold">${da > 0 ? '+' : ''}${da.toFixed(2).replace('.',',')}</span></div>
-                        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2 rounded"><span class="block text-[9px] text-slate-400 dark:text-slate-500 mb-1">Δb* (Azl-Amr)</span><span class="${db > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-blue-500 dark:text-blue-400'} font-bold">${db > 0 ? '+' : ''}${db.toFixed(2).replace('.',',')}</span></div>
-                    </div>
-                `;
+ $("priPre").innerHTML=preRev.map(r=>{
+  let tag=`<span class="pill nu">📦 Pulmão / Antecipação</span>`;
+  if(r.conf===0&&r.sd<=0)tag=`<span class="pill er">🚨 Sem Saldo ERP e Sem Conf.</span>`;
+  else if(r.conf>=r.pre*3)tag=`<span class="pill wn">⚖️ Alta Demanda no Conf.</span>`;
+  return `<tr>
+   <td>${tag}</td>
+   <td><b>${esc(r.m)}</b></td>
+   <td><span class="tm-big">${esc(r.t)}</span></td>
+   <td><span class="sm" style="color:var(--tx)">${esc(r.maqs)}</span></td>
+   <td><b>${r.pre} pos.</b> × <b>${r.conf} mtz</b></td>
+   <td>${r.sd>0?fm(r.sd):`<span style="color:var(--er-tx);font-weight:700">Zero</span>`}</td>
+   <td>${r.w||"-"}</td>
+  </tr>`;
+ }).join("")||`<tr><td colspan="7" class="sm" style="padding:18px;text-align:center">Nenhuma divergência ou alerta nas máquinas da Pré-forma.</td></tr>`;
+}
 
-                const pesoBase = fichaAtual.peso > 0 ? fichaAtual.peso : 20; 
-                const proporcao = pesoBase / 20;
-                
-                const pBco = receitaAtual.branco || "Base Branca (Clareador)";
-                const pPto = receitaAtual.preto || "Base Preta (Escurecedor)";
-                const pVrm = receitaAtual.vermelho || "Pigmento Vermelho";
-                const pVer = receitaAtual.verde || "Pigmento Verde";
-                const pAmr = receitaAtual.amarelo || "Pigmento Amarelo";
-                const pAzl = receitaAtual.azul || "Pigmento Azul";
-                
-                let sugestoes = [];
-                
-                if (Math.abs(dL) > 0.4) {
-                    let g = (Math.abs(dL) * 0.5 * proporcao).toFixed(1).replace('.',',');
-                    if(dL>0) sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Amostra Clara: Injetar <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pPto}</span></li>`);
-                    else sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Amostra Escura: Injetar <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pBco}</span></li>`);
-                }
-                
-                if (desvioA > 0.4) {
-                    let g = (desvioA * 0.6 * proporcao).toFixed(1).replace('.',',');
-                    if(da>0) sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Avermelhada: Compensar com <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pVer}</span></li>`);
-                    else sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Esverdeada: Compensar com <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pVrm}</span></li>`);
-                }
+/* ABA 2: Análise & Cobertura Completa */
+const COLS=[["mod","Modelo"],["t","TM"],["maqs","Máquinas Pré"],["cels","Células Conf"],["pre","Pos. Pré"],["conf","Mtz. Conf"],["st","Status"],["w","Sem. Crítica"],["sd","A Produzir"],["rp","Reposição"],["pr","Produzido"],["pct","% ERP"]];
+const CL={"Sincronizado":"ok","Só na pré-forma":"wn","Só no conformado":"er","Sem alocação":"nu"};
+let AR=[];
 
-                if (desvioB > 0.4) {
-                    let g = (desvioB * 0.6 * proporcao).toFixed(1).replace('.',',');
-                    if(db>0) sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Amarelada: Neutralizar com <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pAzl}</span></li>`);
-                    else sugestoes.push(`<li><i class="fas fa-caret-right text-rose-500 mr-2"></i>Azulada: Neutralizar com <span class="text-slate-900 dark:text-white font-bold text-lg bg-slate-200 dark:bg-slate-800 px-1 rounded mx-1">~${g}g</span> de <span class="text-indigo-600 dark:text-indigo-300 font-bold">${pAmr}</span></li>`);
-                }
-                
-                if(sugestoes.length === 0) sugestoes.push(`<li><i class="fas fa-info-circle text-amber-500 mr-2"></i>Desvios leves distribuídos. Recomendado reprocessar a amostragem antes de dosar pigmentos.</li>`);
+function drawAn(){
+ const un=EQ.filter(x=>!x.ref).length;
+ $("eqCnt").textContent="· "+(EQ.length-un)+" reconhecidos · "+un+" sem correspondência";
+ $("eqTb").innerHTML=EQ.slice().sort((a,b)=>(!!a.ref)-(!!b.ref)||a.n.localeCompare(b.n,"pt-BR")).map(x=>`<tr><td><b>${esc(x.n)}</b></td><td class="sm">${esc(x.src)}</td><td>${x.ref?esc(x.ref):`<span class="pill er">sem correspondência</span>`}</td></tr>`).join("")||`<tr><td colspan="3" class="sm" style="padding:14px;text-align:center">Nenhuma diferença de nomenclatura encontrada.</td></tr>`;
+ const cells=getCellsGrouped();
+ $("celCov").innerHTML=cells.map(g=>{
+  const pct=g.tot?Math.round(g.ok/g.tot*100):0;
+  const col=pct>=80?"var(--ok)":pct>=40?"var(--wn)":"var(--er)";
+  return `<div class="cov-card" onclick="$('q').value='${esc(g.cel)}';drawAn()">
+   <div class="cov-top"><span class="cel-badge" style="font-size:12px;padding:2px 7px">CÉL. ${esc(g.cel)}</span><b style="font-size:16px;color:${col}">${pct}%</b></div>
+   <div class="sm">${g.ok}/${g.tot} matrizes sinc. · <span style="color:var(--er-tx)">${g.er} s/ Pré</span></div>
+   <div class="pbar" style="margin-top:6px"><i style="width:${pct}%;background:${col}"></i></div>
+  </div>`;
+ }).join("")||`<div class="sm">Sem células carregadas do Conformado.</div>`;
 
-                let htmlComponentes = '';
-                if (fichaAtual.todos_componentes && fichaAtual.todos_componentes.length > 0) {
-                    htmlComponentes = `
-                    <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700">
-                        <div class="text-[10px] text-slate-500 font-mono mb-3 tracking-widest uppercase"><i class="fas fa-list-ul mr-1"></i> Fórmula Completa Mapeada (${fichaAtual.formula}):</div>
-                        <ul class="text-[11px] font-mono text-slate-600 dark:text-slate-400 space-y-2 bg-slate-100 dark:bg-slate-900/50 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-                            ${fichaAtual.todos_componentes.map(comp => `<li><i class="fas fa-vial text-indigo-400 mr-2"></i>${comp}</li>`).join('')}
-                        </ul>
-                    </div>`;
-                }
+ const M=Object.entries(D.p.maq).sort((a,b)=>(a[1].o||0)-(b[1].o||0));
+ $("maqCov").innerHTML=M.map(([id,m])=>{
+  const ests=Object.values(D.p.est).filter(e=>e.mq==id);
+  let used=0,ok=0,pares=0;const seen=new Set();
+  ests.forEach(e=>[[e.m1,e.t1],[e.m2,e.t2]].forEach(([mod,tm])=>{
+   if(mod&&tm){used++;if(clsPre(mod,tm)=="ok")ok++;const k=keyOf(mod,tm);if(!seen.has(k)&&E[k]){seen.add(k);pares+=Math.max(0,E[k].sd)}}
+  }));
+  const tot=ests.length*2,pct=tot?Math.round(used/tot*100):0;
+  return `<div class="cov-card" onclick="$('q').value='${esc(m.n)}';drawAn()">
+   <div class="cov-top"><b>${esc(m.n)}</b><span class="sm">Canhão ${esc(m.can)}</span></div>
+   <div style="font-size:15px;font-weight:800">${used}/${tot} pos. <span class="sm">(${ok} sinc.)</span></div>
+   <div class="sm" style="margin-top:2px">ERP alocado: <b>${fm(pares)}</b> par</div>
+   <div class="pbar" style="margin-top:6px"><i style="width:${pct}%"></i></div>
+  </div>`;
+ }).join("");
 
-                document.getElementById('listaCorrecao').innerHTML = sugestoes.join('') + htmlComponentes;
-                document.getElementById('pesoCorrecao').innerText = pesoBase.toString().replace('.', ',');
-                cardCorrecao.classList.remove('hidden');
-                cardCorrecao.classList.add('flex');
-            } else { 
-                cardCorrecao.classList.add('hidden'); 
-                cardCorrecao.classList.remove('flex');
-                
-                if (isPadraoNovo && fichaAtual && fichaAtual.formula && fichaAtual.formula !== "N/A") {
-                    try {
-                        const updateObj = {};
-                        updateObj[`padroes_bn/${fichaAtual.formula}`] = {
-                            lab: padraoFisico,
-                            imagem: base64Padrao,
-                            data_salvamento: new Date().toISOString()
-                        };
-                        await update(ref(window.db), updateObj);
-                        addLog(`[DB] Lote Validado! Padrão ${fichaAtual.formula} salvo permanentemente no banco.`);
-                        isPadraoNovo = false; 
-                    } catch (e) {
-                        addLog(`<span class='text-rose-500'>Erro ao salvar o Padrão Aprovado no banco.</span>`);
-                    }
-                }
-            }
+ AR=Object.entries(R).map(([k,r])=>{
+  const x=E[k]||{sd:0,pr:0,rp:0,w:0},p=PC[k]||0,c=CC[k]||0;
+  const tot=x.pr+Math.max(0,x.sd),pct=tot>0?Math.round(x.pr/tot*100):0;
+  return{
+   mod:(r.m||"").toUpperCase(),m:r.m,t:r.t,
+   maqs:PRE_LOC[k]?PRE_LOC[k].join(", "):"-",
+   cels:CONF_CEL[k]?[...CONF_CEL[k]].sort().join(", "):"-",
+   pre:p,conf:c,
+   st:p&&c?"Sincronizado":p?"Só na pré-forma":c?"Só no conformado":"Sem alocação",
+   w:x.w,sd:x.sd,rp:x.rp,pr:x.pr,pct
+  };
+ }).filter(r=>r.pre||r.conf||r.sd>0);
 
-            const banner = document.getElementById('statusBanner');
-            if (corAprovada) {
-                banner.className = "w-full py-6 rounded-xl text-center font-mono font-black text-3xl mb-6 bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_40px_rgba(16,185,129,0.4)] dark:shadow-[0_0_40px_rgba(16,185,129,0.6)] border-2 border-emerald-400 tracking-widest scale-[1.02] transition-all duration-300"; 
-                banner.innerHTML = "<i class='fas fa-check-circle mr-3'></i> COR APROVADO";
-            } else {
-                banner.className = "w-full py-6 rounded-xl text-center font-mono font-black text-3xl mb-6 bg-rose-600 text-white shadow-[0_0_40px_rgba(225,29,72,0.4)] dark:shadow-[0_0_40px_rgba(225,29,72,0.7)] border-2 border-rose-400 tracking-widest scale-[1.02] transition-all duration-300"; 
-                banner.innerHTML = "<i class='fas fa-times-circle mr-3'></i> COR REJEITADO";
-            }
-            
-            addLog(`Inspeção finalizada. ΔE: ${deltaE.toFixed(2).replace('.', ',')} | Δa: ${da.toFixed(2).replace('.', ',')} | Δb: ${db.toFixed(2).replace('.', ',')}`);
-            btnInspecionarLote.disabled = false;
-        });
-    </script>
+ $("th").innerHTML=COLS.map(c=>`<th style="cursor:pointer" onclick="srt('${c[0]}')">${c[1]}${sortK==c[0]?(sortD>0?" ▲":" ▼"):""}</th>`).join("");
+ const q=$("q").value.trim().toUpperCase(),s=$("st").value,f=$("sf").value;
+ const filtered=AR.filter(r=>(!s||r.st==s)&&(!q||`${r.mod} ${r.t} ${r.maqs} ${r.cels}`.toUpperCase().includes(q))&&(f!="pend"||r.sd>0)&&(f!="rep"||r.rp>0)&&(f!="sem_saldo"||((r.pre||r.conf)&&r.sd<=0)));
+
+ filtered.sort((a,b)=>{
+  const x=a[sortK],y=b[sortK];
+  if(sortK==="t")return(tmNum(x)-tmNum(y))*sortD;
+  return(x>y?1:x<y?-1:0)*sortD;
+ });
+
+ $("tb").innerHTML=filtered.map(r=>`<tr>
+  <td><b>${esc(r.m)}</b></td>
+  <td><span class="tm-big">${esc(r.t)}</span></td>
+  <td class="sm">${esc(r.maqs)}</td>
+  <td class="sm">${esc(r.cels)}</td>
+  <td><b>${r.pre||"-"}</b></td>
+  <td><b>${r.conf||"-"}</b></td>
+  <td><span class="pill ${CL[r.st]}">${r.st}</span></td>
+  <td>${r.w||"-"}</td>
+  <td><b>${r.sd>0?fm(r.sd):"-"}</b></td>
+  <td>${r.rp>0?`<span class="pill rp">${fm(r.rp)}</span>`:"-"}</td>
+  <td>${fm(r.pr)}</td>
+  <td style="min-width:95px"><div style="display:flex;align-items:center;gap:6px"><div class="pbar" style="flex:1;margin:0"><i style="width:${r.pct}%;background:var(--ok)"></i></div><span class="sm">${r.pct}%</span></div></td>
+ </tr>`).join("")||`<tr><td colspan="12" class="sm" style="padding:18px;text-align:center">Nenhum item encontrado com os filtros atuais.</td></tr>`;
+}
+function srt(k){sortD=sortK==k?-sortD:(k==="sd"||k==="conf"||k==="rp"?-1:1);sortK=k;drawAn()}
+function tab(i){
+ [0,1,2].forEach(idx=>{$("p"+idx).classList.toggle("hid",idx!==i);$("t"+idx).classList.toggle("on",idx===i)});
+ $("btnCmp").classList.toggle("hid",i!==0);
+}
+function exportCsv(){
+ if(!AR.length){showToast("Sem dados para exportar.");return}
+ const hdr=["Modelo","TM","Maquinas Pre","Celulas Conf","Pos Pre","Mtz Conf","Status","Semana Critica","Saldo a Produzir","Reposicao","Produzido","% Concluido"];
+ const lines=[hdr.join(";")].concat(AR.map(r=>[r.m,r.t,r.maqs,r.cels,r.pre,r.conf,r.st,r.w||"",Math.round(r.sd),Math.round(r.rp),Math.round(r.pr),r.pct+"%"].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")));
+ const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`analise-preforma-conformado.csv`;a.click();
+}
+
+/* Botão ATUALIZAR AGORA na Alocação do Conformado (aciona aba do AppSheet via Firebase) */
+let progTm=null;
+function setProg(p,txt,cls){
+ const b=$("syncProg");b.classList.remove("hid","ok","er");if(cls)b.classList.add(cls);
+ p=Math.max(0,Math.min(100,Math.round(p)));
+ $("syncProgFill").style.width=p+"%";$("syncProgPct").textContent=p+"%";$("syncProgTx").textContent=txt;
+}
+function hideProg(ms){clearTimeout(progTm);progTm=setTimeout(()=>$("syncProg").classList.add("hid"),ms)}
+async function requestConfSync(){
+ const btn=$("btnSyncConf");
+ btn.disabled=true;btn.textContent="⏳ Atualizando…";
+ clearTimeout(progTm);
+ const reqTs=Date.now();
+ let real=0,alive=false,lastMove=reqTs,done=false,ok=true;
+ setProg(3,"Enviando pedido ao AppSheet…");
+ try{
+  await api("PATCH",N.cmd,{reqTs,prog:0,cels:0});
+  setProg(8,"Aguardando a aba do AppSheet…");
+  while(true){
+   await new Promise(r=>setTimeout(r,500));
+   const now=Date.now(),el=now-reqTs;
+   const [cmd,conf]=await Promise.all([api("GET",N.cmd).catch(()=>null),api("GET",N.c).catch(()=>null)]);
+   if(conf&&conf.ts!==D.c.ts){D.c=conf;recalc()}
+   if((cmd&&cmd.ackTs&&cmd.ackTs>=reqTs)||(conf&&conf.ts&&conf.ts>=reqTs)){
+    done=true;ok=!(cmd&&cmd.ackTs&&cmd.ackTs>=reqTs&&cmd.ok===false);break;
+   }
+   if(cmd&&cmd.prog>real){real=cmd.prog;alive=true;lastMove=now}
+   if(alive)setProg(10+real*0.85,"Lendo células do AppSheet…"+(cmd&&cmd.cels?" ("+cmd.cels+" cél.)":""));
+   else setProg(8+72*(1-Math.exp(-el/12000)),"Lendo o AppSheet…");
+   if((!alive&&el>25000)||(alive&&now-lastMove>15000)||el>90000)break;
+  }
+  if(done){
+   const n=((D.c&&D.c.itens)||[]).length;
+   if(!ok){setProg(100,"Aba do AppSheet respondeu, mas a tabela não está visível lá","er");showToast("⚠ Aba do AppSheet respondeu, mas a tabela não está visível lá.")}
+   else{setProg(100,"✔ Conformado atualizado · "+n+" matrizes","ok");showToast(`✔ Conformado atualizado ao vivo! (${n} matrizes)`)}
+   hideProg(3500);
+  }else{
+   const conf=await api("GET",N.c).catch(()=>null);
+   if(conf){D.c=conf;recalc()}
+   setProg(100,"Sem resposta do AppSheet · banco recarregado","er");
+   showToast("ℹ Banco recarregado. Para puxar direto do AppSheet sob demanda, ative o novo Script na aba do AppSheet.",5500);
+   hideProg(6000);
+  }
+ }catch(e){
+  setProg(100,"Erro: "+e.message,"er");
+  showToast("Erro ao solicitar atualização: "+e.message);
+  hideProg(6000);
+ }
+ btn.disabled=false;btn.textContent="🔄 Atualizar Agora";
+}
+
+/* Modal de Importação Rápida + Geração do Novo Script do AppSheet */
+function openM(k){
+ MODE=k;$("md").classList.remove("hid");$("mx").value="";$("ms").textContent="";$("mok").disabled=true;$("mok").textContent="Importar Dados";PA=[];
+ $("mt").textContent=k=="erp"?"Importar Base ERP":"Alocação do Conformado (AppSheet)";
+ $("mh").textContent=k=="erp"?"No ERP: copie a grid inteira (Ctrl+C) e aperte Ctrl+V aqui (pode incluir cabeçalho).":"Para colar manualmente: no AppSheet diminua o zoom (Ctrl e −), aperte Ctrl+A, Ctrl+C e depois Ctrl+V aqui.";
+ $("adv").style.display=k=="conf"?"block":"none";
+ if(k=="conf")$("bmConsole").textContent=bmCode(false);
+ $("mx").focus();
+}
+function closeM(){$("md").classList.add("hid")}
+function htmlToTsv(html){
+ const doc=new DOMParser().parseFromString(html,"text/html");
+ const rows=[...doc.querySelectorAll("tr")];
+ if(rows.length)return rows.map(tr=>[...tr.querySelectorAll("td,th")].map(td=>td.textContent.replace(/\s+/g," ").trim()).join("\t")).join("\n");
+ return doc.body?doc.body.innerText||doc.body.textContent||"":"";
+}
+function processTxt(t){
+ PA=MODE=="erp"?parseErp(t):parseConf(t);
+ const L=t.split(/\r\n|\r|\n/).filter(l=>l.trim());
+ if(!t){$("ms").textContent="";$("mok").disabled=true;return}
+ if(PA.length){
+  let extra="";
+  if(MODE=="erp"){const nP=PA.filter(x=>x.tp==="P").length,nC=PA.filter(x=>x.tp==="C").length,nU=PA.length-nP-nC;extra=` · Pré-forma: ${nP} · EVA conformada (ignorada): ${nC}`+(nU?` · sem tipo: ${nU}`:"")}
+  $("ms").textContent=`✔ Reconhecido: ${PA.length.toLocaleString("pt-BR")} ${MODE=="erp"?"itens agrupados (de "+L.length.toLocaleString("pt-BR")+" linhas)":"matrizes alocadas"}${extra}.`;
+ }else{
+  $("ms").textContent=`⚠ Recebi ${L.length} linhas, mas não reconheci o formato esperado.`;
+ }
+ $("mok").disabled=!PA.length;
+}
+function ingestPasted(t){
+ $("ms").textContent=`Processando ${t.length.toLocaleString("pt-BR")} caracteres...`;
+ $("mok").disabled=true;
+ setTimeout(()=>{
+  try{
+   processTxt(t);
+   const L=t.split(/\r\n|\r|\n/);
+   $("mx").value=L.slice(0,5).join("\n")+(L.length>5?`\n... (+ ${(L.length-5).toLocaleString("pt-BR")} linhas processadas na memória)`:"");
+  }catch(err){$("ms").textContent="Erro ao processar: "+err.message}
+ },20);
+}
+window.addEventListener("paste",e=>{
+ if($("md").classList.contains("hid"))return;
+ const cb=e.clipboardData||window.clipboardData;if(!cb)return;
+ e.preventDefault();
+ let t=cb.getData("text/plain")||cb.getData("text")||"";
+ if(!t){const h=cb.getData("text/html");if(h)t=htmlToTsv(h)}
+ if(!t){$("ms").textContent="Nada encontrado no Ctrl+V. Confirme se copiou a tabela.";return}
+ ingestPasted(t);
+});
+async function pasteBtn(){
+ try{
+  const t=await navigator.clipboard.readText();
+  if(!t){$("ms").textContent="Área de transferência vazia.";return}
+  ingestPasted(t);
+ }catch(e){$("ms").textContent="Aperte Ctrl+V diretamente no teclado.";$("mx").focus()}
+}
+function prev(){processTxt($("mx").value)}
+function saveM(){
+ $("mok").disabled=true;$("mok").textContent="Salvando...";
+ const payload={ts:Date.now(),itens:PA};
+ api("PUT",MODE=="erp"?N.e:N.c,payload).then(()=>{
+  if(MODE=="erp")D.e=payload;else D.c=payload;
+  closeM();recalc();
+  showToast(`✔ ${MODE=="erp"?"Base ERP":"Alocação do Conformado"} importada com sucesso!`);
+ }).catch(err=>{$("ms").textContent="Erro ao gravar no Firebase ("+err.message+").";$("mok").disabled=false;$("mok").textContent="Importar Dados"});
+}
+
+/* Novo Script Injetável no AppSheet (com botão "Enviar Agora" no AppSheet + Escuta Remota) */
+function bmCode(asBookmark){
+ if(asBookmark===undefined)asBookmark=true;
+ const f=function(){
+  var DB="__DB__",parse=__PARSE__;
+  if(window.__st){clearInterval(window.__st);window.__st=null;}
+  if(window.__sincCleanup){try{window.__sincCleanup();}catch(e){}}
+  var timer=null,es=null,poll=null,lastReq=0,busy=false;
+  var cacheByCel=window.__sincCache||{};
+  window.__sincCache=cacheByCel;
+  var bar=document.getElementById("__sb");
+  if(bar)bar.remove();
+  bar=document.createElement("div");
+  bar.id="__sb";
+  bar.style.cssText="position:fixed;bottom:10px;right:10px;background:#0d1117;color:#e6edf3;border:1px solid #58a6ff;border-radius:8px;font:12px system-ui,sans-serif;padding:7px 12px;z-index:999999;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.6)";
+  bar.innerHTML='<span id="__sb_st" style="color:#3fb950;font-weight:700">Iniciando...</span>'+
+   '<button id="__sb_btn" style="background:#58a6ff;color:#04111f;border:0;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer">🔄 Enviar Agora</button>'+
+   '<select id="__sb_int" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:5px;padding:3px 6px;font-size:11px"><option value="2">Auto: 2 min</option><option value="5" selected>Auto: 5 min</option><option value="10">Auto: 10 min</option><option value="0">Auto: Off</option></select>';
+  document.body.appendChild(bar);
+  function setSt(t,ok){
+   var el=document.getElementById("__sb_st");
+   if(el){el.textContent=t;el.style.color=ok===false?"#f85149":"#3fb950";}
+  }
+  function waitRender(ms,cb){
+   setTimeout(function(){
+    if(!document.hidden&&window.requestAnimationFrame){window.requestAnimationFrame(function(){cb();});}
+    else{cb();}
+   },ms);
+  }
+  function findScrollers(){
+   var els=document.querySelectorAll("*"),withData=[],other=[];
+   for(var i=0;i<els.length;i++){
+    var el=els[i];
+    if(el.id==="__sb"||(el.closest&&el.closest("#__sb")))continue;
+    if(el.clientHeight<100||el.clientWidth<180)continue;
+    if(el.scrollHeight<=el.clientHeight+20)continue;
+    var oy=window.getComputedStyle(el).overflowY;
+    if(oy==="auto"||oy==="scroll"||oy==="overlay"){
+     var txt=el.innerText||"";
+     if(parse(txt).length>0)withData.push(el);
+     else if(/\b\d{4}\b/.test(txt))other.push(el);
+    }
+   }
+   withData.sort(function(a,b){return a.clientHeight-b.clientHeight;});
+   other.sort(function(a,b){return (b.clientWidth*b.scrollHeight)-(a.clientWidth*a.scrollHeight);});
+   var res=withData.length?withData:other;
+   var docEl=document.scrollingElement||document.documentElement;
+   if(!res.length&&docEl&&docEl.scrollHeight>window.innerHeight+20)res.push(docEl);
+   return res.slice(0,2);
+  }
+  function go(orig){
+   if(busy)return;
+   busy=true;
+   var wasHidden=!!document.hidden;
+   setSt("Rolando células...",true);
+   var merged={},lastP=0;
+   function sendProg(p,c){
+    if(orig!=="remoto")return;
+    var n=Date.now();
+    if(n-lastP<700)return;
+    lastP=n;
+    fetch(DB+"/sinc_cmd.json",{method:"PATCH",body:JSON.stringify({prog:Math.min(95,Math.max(1,p)),cels:c})}).catch(function(){});
+   }
+   function grab(){
+    bar.style.display="none";
+    var raw=document.body.innerText||"";
+    bar.style.display="flex";
+    var arr=parse(raw);
+    for(var i=0;i<arr.length;i++){
+     var r=arr[i];
+     merged[r.cel+"|"+r.est+"|"+r.mtz]=r;
+    }
+   }
+   function countCels(obj){
+    var c={},ks=Object.keys(obj);
+    for(var i=0;i<ks.length;i++)c[obj[ks[i]].cel]=1;
+    return Object.keys(c).length;
+   }
+   function finish(){
+    var byCel={},ks=Object.keys(merged);
+    for(var i=0;i<ks.length;i++){
+     var r=merged[ks[i]];
+     if(!byCel[r.cel])byCel[r.cel]=[];
+     byCel[r.cel].push(r);
+    }
+    var scannedCels=Object.keys(byCel),cachedCels=Object.keys(cacheByCel);
+    if(!wasHidden||scannedCels.length>=cachedCels.length){
+     if(scannedCels.length>0){cacheByCel=byCel;window.__sincCache=cacheByCel;}
+    }else{
+     for(var c in byCel)cacheByCel[c]=byCel[c];
+    }
+    var finalCels=Object.keys(cacheByCel),it=[];
+    for(var j=0;j<finalCels.length;j++){
+     var arrC=cacheByCel[finalCels[j]];
+     for(var m=0;m<arrC.length;m++)it.push(arrC[m]);
+    }
+    var h=new Date().toLocaleTimeString("pt-BR");
+    if(!it.length){
+     busy=false;
+     setSt("⚠ Tabela não visível ("+h+")",false);
+     if(orig==="remoto")fetch(DB+"/sinc_cmd.json",{method:"PATCH",body:JSON.stringify({ackTs:Date.now(),ok:false})}).catch(function(){});
+     return;
+    }
+    fetch(DB+"/sinc_conformado.json",{method:"PUT",body:JSON.stringify({ts:Date.now(),itens:it})}).then(function(){
+     busy=false;
+     setSt("✔ "+finalCels.length+" cél. ("+it.length+" mtz) · "+h,true);
+     if(orig==="remoto")fetch(DB+"/sinc_cmd.json",{method:"PATCH",body:JSON.stringify({ackTs:Date.now(),ok:true,count:it.length,cels:finalCels.length})}).catch(function(){});
+    }).catch(function(){
+     busy=false;
+     setSt("✖ Erro de rede "+h,false);
+    });
+   }
+   sendProg(1,0);
+   grab();
+   var scs=findScrollers();
+   if(!scs.length){finish();return;}
+   var sIdx=0;
+   function runScroller(){
+    if(sIdx>=scs.length){finish();return;}
+    var sc=scs[sIdx++],origTop=sc.scrollTop,stuck=0;
+    sc.scrollTop=0;
+    sc.dispatchEvent(new Event("scroll",{bubbles:true}));
+    function stepDown(){
+     grab();
+     var maxTop=sc.scrollHeight-sc.clientHeight;
+     if(sc.scrollTop>=maxTop-4||stuck>=2){
+      sc.scrollTop=origTop;
+      sc.dispatchEvent(new Event("scroll",{bubbles:true}));
+      waitRender(120,runScroller);
+      return;
+     }
+     var prev=sc.scrollTop,step=Math.max(180,Math.floor(sc.clientHeight*0.55));
+     var next=Math.min(maxTop,prev+step);
+     sc.scrollTop=next;
+     sc.dispatchEvent(new Event("scroll",{bubbles:true}));
+     if(Math.abs(sc.scrollTop-prev)<2)stuck++;else stuck=0;
+     var pct=maxTop>0?Math.round((sc.scrollTop/maxTop)*100):100;
+     setSt("Lendo... "+pct+"% ("+countCels(merged)+" cél.)",true);
+     sendProg(Math.round(((sIdx-1)+(maxTop>0?sc.scrollTop/maxTop:1))/scs.length*100),countCels(merged));
+     waitRender(220,stepDown);
+    }
+    waitRender(320,stepDown);
+   }
+   runScroller();
+  }
+  function setTimer(m){if(timer)clearInterval(timer);timer=m>0?setInterval(function(){go("auto");},m*60000):null;}
+  document.getElementById("__sb_btn").onclick=function(){go("manual");};
+  document.getElementById("__sb_int").onchange=function(e){setTimer(parseFloat(e.target.value)||0);};
+  function onVis(){if(!document.hidden)go("visivel");}
+  document.addEventListener("visibilitychange",onVis);
+  function checkCmd(){
+   fetch(DB+"/sinc_cmd.json").then(function(r){return r.json();}).then(function(d){
+    if(d&&d.reqTs){if(!lastReq)lastReq=d.reqTs;else if(d.reqTs>lastReq){lastReq=d.reqTs;go("remoto");}}
+   }).catch(function(){});
+  }
+  fetch(DB+"/sinc_cmd.json").then(function(r){return r.json();}).then(function(d){lastReq=(d&&d.reqTs)||Date.now();}).catch(function(){lastReq=Date.now();});
+  try{es=new EventSource(DB+"/sinc_cmd.json");es.addEventListener("put",checkCmd);es.addEventListener("patch",checkCmd);}catch(e){}
+  poll=setInterval(checkCmd,6000);
+  setTimer(5);
+  window.__sincCleanup=function(){if(timer)clearInterval(timer);if(poll)clearInterval(poll);if(es)es.close();document.removeEventListener("visibilitychange",onVis);if(bar)bar.remove();};
+  go("inicial");
+ };
+ const s="("+f.toString().replace("__DB__",()=>DB).replace("__PARSE__",()=>parseConf.toString()).replace(/\s*\n\s*/g," ")+")()";
+ return asBookmark?"javascript:"+s:s+";";
+
+}
+function copyScript(asBookmark){
+ navigator.clipboard.writeText(bmCode(asBookmark));
+ showToast(asBookmark?"✔ Código copiado! Cole no campo URL de um Favorito do Chrome.":"✔ Script copiado! Na aba do AppSheet aperte F12 → Console, cole e dê Enter.");
+}
+
+recalc();
+</script>
 </body>
 </html>
