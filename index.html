@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Gestão de Alocação · Pré-forma × Conformado</title>
+<title>Gestão de Alocação · Pré-forma × Conformado (v6)</title>
 <style>
 :root{
  --bg:#0b0f17;--bg2:#111827;--cd:#151e2e;--cd2:#1c283d;--bd:#283548;--bd2:#384b66;
@@ -111,6 +111,7 @@ header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px
 table{border-collapse:collapse;width:100%}
 th,td{padding:6px 8px;border-bottom:1px solid rgba(40,53,72,.65);text-align:left;vertical-align:middle}
 tr:last-child td{border-bottom:0}
+tfoot td,tr.tot-row td{background:var(--cd2)!important;border-top:2px solid var(--ac2)!important;font-weight:800;color:var(--tx)}
 th{background:rgba(11,15,23,.55);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mu);font-weight:700;white-space:nowrap}
 
 .est-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:var(--bg);border:1px solid var(--bd);font-weight:800;font-size:12.5px;color:var(--mu)}
@@ -446,7 +447,7 @@ tr.clk:hover td{background:rgba(56,189,248,.06)}
  </div>
 
  <div class="rt">
-  <label class="wk-pill" title="Faixa de semanas da carteira ERP (padrão: da menor à maior semana da base)">📅 Semanas de <select id="fromW" onchange="setFrom(+this.value)"></select> até <select id="cutW" onchange="setCut(+this.value)"></select></label>
+  <label class="wk-pill" title="Faixa de semanas da carteira ERP (padrão: todas as semanas da base)">📅 Semanas de <select id="fromW" onchange="setFrom(+this.value)"></select> até <select id="cutW" onchange="setCut(+this.value)"></select><button id="btnAllW" class="btn hid" style="padding:2px 7px;min-height:0;font-size:11px;border-radius:10px" type="button" onclick="resetWeeks()" title="Mostrar todas as semanas da base">Todas</button></label>
   <button id="btnCmp" class="btn-cmp" onclick="toggleCmp()">⇄ Comparar com Conformado</button>
   <button class="btn" onclick="openM('erp')">📦 Base ERP: <b id="ei">nunca</b></button>
   <div class="sync-pill"><span class="dot" id="dot"></span><span id="sync">conectando…</span></div>
@@ -529,10 +530,11 @@ tr.clk:hover td{background:rgba(56,189,248,.06)}
 
   <div class="scard">
    <div class="scard-hd">
-    <div class="scard-tt">🟣 Reposições (REPCONF) & Atrasos sem Pré-forma</div>
+    <div class="scard-tt">🟣 Reposições & Semanas em Atraso sem Pré-forma</div>
     <select id="repFilter" onchange="drawPri()" style="padding:4px 8px;font-size:12px">
-     <option value="all">Reposições + Semanas antigas</option>
-     <option value="rep">Somente REPCONF</option>
+     <option value="all">Reposições + Semanas em atraso</option>
+     <option value="rep">Somente Reposições</option>
+     <option value="atr">Somente Semanas em atraso</option>
     </select>
    </div>
    <div class="scard-sc">
@@ -585,7 +587,8 @@ tr.clk:hover td{background:rgba(56,189,248,.06)}
     <select id="sf" onchange="drawAn()">
      <option value="">Todos os itens</option>
      <option value="pend">Com saldo em aberto na Pré-forma</option>
-     <option value="rep">Com reposição (REPCONF)</option>
+     <option value="rep">Com reposição (Tipo de pedido)</option>
+     <option value="atr">Com saldo em semanas em atraso</option>
      <option value="sem_saldo">Alocado sem saldo em aberto na Pré-forma</option>
     </select>
     <button class="btn" style="margin-left:auto" onclick="exportCsv()">📥 Exportar Excel (.csv)</button>
@@ -595,6 +598,7 @@ tr.clk:hover td{background:rgba(56,189,248,.06)}
    <table>
     <thead><tr id="th"></tr></thead>
     <tbody id="tb"></tbody>
+    <tfoot id="tf"></tfoot>
    </table>
   </div>
  </div>
@@ -622,7 +626,7 @@ tr.clk:hover td{background:rgba(56,189,248,.06)}
   <label>Tipo <select id="pfTipo" onchange="setPF('tipo',this.value)"><option value="">Todos</option><option value="n">Carteira normal</option><option value="rep">Reposição (Tipo de pedido)</option></select></label>
   <label>Tipo de pré-forma <select id="pfSub" onchange="setPF('sub',this.value)"><option value="">Todas (injetada + não injetada)</option><option value="inj">Pré-forma injetada</option><option value="nor">Pré-forma não injetada</option></select></label>
   <label class="grow">Buscar <input id="pfQ" type="search" placeholder="Documento ou modelo…" oninput="PF.q=this.value;drawProd()"></label>
-  <label>Sem. atual <input id="pfCur" type="number" min="1" max="53" inputmode="numeric" style="min-width:0;width:78px" onchange="setCurW(this.value)"></label>
+  <label title="Semana atual de referência: semanas anteriores com saldo > 0 entram em Semanas em Atraso">Sem. atual <select id="pfCur" onchange="setCurW(+this.value)"></select></label>
   <button class="btn" onclick="clearPF()">✕ Limpar</button>
  </div>
 
@@ -640,7 +644,7 @@ tr.clk:hover td{background:rgba(56,189,248,.06)}
 
   <div class="scard">
    <div class="scard-hd"><div class="scard-tt">📐 Controle por tamanho (TM) e modelo <span class="fbl"></span></div><span class="sm">clique para filtrar</span></div>
-   <div class="scard-sc" style="max-height:460px"><table class="nums tmx"><thead><tr><th>TM</th><th>Modelo</th><th title="Total produzido + total em aberto">Prod. + aberto</th><th>Produzido</th><th>Em aberto</th><th>%</th></tr></thead><tbody id="prTm"></tbody></table></div>
+   <div class="scard-sc" style="max-height:460px"><table class="nums tmx"><thead><tr><th>TM</th><th>Modelo</th><th title="Qtd. total (Produzido + Falta produzir)">Qtd. total</th><th>Produzido</th><th>Falta prod.</th><th>Reposição</th><th>%</th></tr></thead><tbody id="prTm"></tbody><tfoot id="prTmFoot"></tfoot></table></div>
   </div>
 
   <div class="scard">
@@ -713,6 +717,7 @@ tr.clk:hover td{background:rgba(56,189,248,.06)}
   <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
    <button class="btn btn-pri" id="mok" onclick="saveM()" disabled>Importar Dados</button>
    <button class="btn" onclick="pasteBtn()">📋 Colar da Área de Transferência</button>
+   <button class="btn" onclick="clearMx()">🗑 Limpar</button>
    <button class="btn btn-ok" id="btnDl" onclick="baixarSinc()">⬇ Baixar sincronismo</button>
   </div>
 
@@ -749,25 +754,32 @@ tr.clk:hover td{background:rgba(56,189,248,.06)}
 <script>
 const DB="https://gen-lang-client-0514567939-default-rtdb.firebaseio.com";
 /* COLE AQUI o link do arquivo de sincronismo no Google Drive (compartilhado como "Qualquer pessoa com o link") */
-const LINK_SINCRONISMO="";
+const LINK_SINCRONISMO="https://drive.google.com/file/d/1RJMONQPbzALyK2_fSxINRnMBRRrvDTP_/view?usp=sharing";
 const N={p:"/sinc2",c:"/sinc_conformado",e:"/sinc_erp",cmd:"/sinc_cmd"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fm=v=>v?Math.round(v).toLocaleString("pt-BR"):"-";
-function parseWeek(v){
- const t=String(v||"").trim();let m=t.match(/^(\d{4})\s*[\/\-.]\s*(\d{1,2})$/);if(m)return+m[1]*100+ +m[2];
+const fm=v=>{const n=Math.round(+v||0);return n?n.toLocaleString("pt-BR"):"-"};
+const fm0=v=>Math.round(+v||0).toLocaleString("pt-BR");
+function parseWeek(v,yr){
+ const t=String(v||"").replace(/^["']+|["']+$/g,"").trim();
+ if(!t)return 0;
+ let m=t.match(/^(\d{4})\s*[\/\-.]\s*(\d{1,2})$/);if(m)return+m[1]*100+ +m[2];
  m=t.match(/^(\d{1,2})\s*[\/\-.]\s*(\d{4})$/);if(m)return+m[2]*100+ +m[1];
- return parseInt(t.replace(/\D/g,""))||0;
+ const d=t.replace(/\D/g,"");
+ if(d.length===6)return+d;
+ const n=parseInt(d,10)||0;
+ if(n>=1&&n<=53&&yr>=2000&&yr<=2100)return yr*100+n;
+ return n;
 }
 const wkLabel=w=>!w?"s/ sem.":(w>=190000?"Sem "+String(w%100).padStart(2,"0")+"/"+String(Math.floor(w/100)).slice(2):"Sem "+w);
 const STOP=new Set("FILA NIKE ASICS VEJA ADIDAS AIR CONF CONFORMADO CONFORMADA CONFORMADOS ENTRE ENTRESOLA EVA ENFRANQUE PRE FORMA PREFORMA PREFORMAS PF TARUGO TARUGOS".split(" "));
 
 let D={p:{maq:{},est:{}},c:{},e:{}},PS=new Set(),PM=new Set(),CS=new Set(),CM=new Set();
 let PC={},CC={},E={},R={},ML={},MT={},PRE_LOC={},CONF_CEL={};
-let TPINFO={vals:{},unk:{}},ER=[],WEEKS=[],MAXW=0,CUT=0,CUTW=0,FROM=0,FROMW=0,ERPCOLS={ped:false,ord:false,tpd:false},TPDV={};
+let TPINFO={vals:{},unk:{}},ER=[],WEEKS=[],MAXW=0,CUT=0,CUTW=0,FROM=0,FROMW=0,ERPCOLS={ped:false,ord:false,tpd:false,qt:false,qd:false},TPDV={};
 try{CUTW=+localStorage.getItem("cutW")||0;FROMW=+localStorage.getItem("fromW")||0}catch(e){}
 const rng=()=>MAXW?(FROM===CUT?wkLabel(CUT):wkLabel(FROM)+" a "+wkLabel(CUT).replace(/^Sem /,"")):"";
-let seeded=false,PA=[],MODE="",sortK="sd",sortD=-1,compareMode=false,gridMode=true,toastTm=null;
+let seeded=false,PA=[],RAW_PASTE="",IS_PREVIEW=false,MODE="",sortK="sd",sortD=-1,compareMode=false,gridMode=true,toastTm=null;
 
 function showToast(msg,ms=4200){
  const t=$("toast");t.textContent=msg;t.classList.remove("hid");
@@ -895,7 +907,7 @@ function sz(s){
   return p;
  }).filter(Boolean))].join("/");
 }
-/* Tipo de produto: P = pré-forma, C = EVA conformada */
+/* Tipo de produto: P = pré-forma (inclui PRE FORMA INJETADO), C = EVA conformado */
 function tpOf(s){
  const u=String(s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  if(/CONFORM/.test(u))return"C";
@@ -903,9 +915,26 @@ function tpOf(s){
  return"";
 }
 const keyOf=(m,t)=>nm(m)+"|"+sz(t);
-const isInj=r=>r.inj===1||/INJET/.test(String(r.mod||"").toUpperCase());
+const isInj=r=>r.inj===1||/INJET|\bINJ\b/.test(String(r.mod||"").toUpperCase());
 const isCR=r=>(r.tp||tpOf(r.mod))==="C";
-const num=v=>{v=String(v||"").trim().replace(/\./g,"").replace(",",".");return parseFloat(v)||0};
+const isRepDoc=s=>/^REP(CONF|PRE|EXP|\d)|^DEV\d/i.test(String(s||"").trim());
+const isRep=r=>r&&(r.rep===1||r.tor==="614"||/REPOS|REPCONF|^REP\b/i.test(String(r.tpd||""))||isRepDoc(r.dc||r.doc||""));
+const rowQt=r=>{const pro=+r.pro||0,sd=+r.sd||0,qt=+r.qt||0;return qt>0?qt:(pro+sd)};
+const rowQd=r=>r.qd!==undefined?(+r.qd||0):(+r.sd||0);
+function num(v){
+ let s=String(v==null?"":v).replace(/^["'\s]+|["'\s]+$/g,"");
+ if(!s)return 0;
+ if(s.includes(",")&&s.includes(".")){
+  if(s.lastIndexOf(",")>s.lastIndexOf("."))s=s.replace(/\./g,"").replace(",",".");
+  else s=s.replace(/,/g,"");
+ }else if(s.includes(",")){
+  s=s.replace(",",".");
+ }else if(/^\-?\d{1,3}(\.\d{3})+$/.test(s)){
+  s=s.replace(/\./g,"");
+ }
+ const n=parseFloat(s);
+ return Number.isFinite(n)?n:0;
+}
 function clsPre(m,t){if(!m||!t||!CS.size)return"";return CS.has(keyOf(m,t))?"ok":CM.has(nm(m))?"wn":"er"}
 function clsConf(m,t){if(!m||!t)return"";return PS.has(keyOf(m,t))?"ok":PM.has(nm(m))?"wn":"er"}
 function tmNum(t){const s=sz(t),m=s.match(/\d+(\.\d+)?/);if(!m)return 9999;return parseFloat(m[0])+(s.includes("X")?0.5:0)}
@@ -926,55 +955,106 @@ function parseConf(txt){
 }
 function parseErp(txt,Lin){
  const L=Lin||txt.split(/\r\n|\r|\n/).filter(l=>l.trim());
+ const nrm=s=>String(s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
  const memo=(m,f,x)=>{let v=m.get(x);if(v===undefined){v=f(x);m.set(x,v)}return v},szC=new Map(),tpC=new Map(),tkC=new Map(),tkF=m=>toks(m).join(" ");
- const cells=l=>(l.indexOf("\t")>=0?l.split("\t"):l.indexOf(";")>=0?l.split(";"):l.split(/\s{2,}/)).map(x=>x.trim());
- let ix={m:8,t:6,d:5,s:12,sd:16,p:15,tp:-1,ped:-1,ord:-1,tpd:-1},st=0;
+ const cells=l=>(l.indexOf("\t")>=0?l.split("\t"):l.indexOf(";")>=0?l.split(";"):l.split(/\s{2,}/)).map(x=>x.replace(/^["']+|["']+$/g,"").trim());
+ /* Layout padrão exato das 20 colunas do banco de dados ERP:
+    0:Ano, 1:Célula de prod., 2:Marca, 3:Semana, 4:Tipo de produto, 5:Documento, 6:Tamanho, 7:Ordem, 8:Modelo,
+    9:Situação, 10:Cor variante, 11:Cor resumida, 12:Sem. prod., 13:Qtd. total, 14:Quantidade, 15:Qtd. produzida,
+    16:Saldo em aberto, 17:Tipo de pedido, 18:Tipo de ordem, 19:Status/Localização */
+ let ix={yr:0,semW:3,tp:4,d:5,t:6,ord:7,m:8,cor:10,s:12,qt:13,qd:14,p:15,sd:16,tpd:17,tor:18,ped:-1},st=0,leadEmpty=false;
  const h=L.findIndex(l=>/tamanho/i.test(l)&&/modelo/i.test(l));
  if(h>=0){
-  const H=cells(L[h]).map(x=>x.toLowerCase()),f=fn=>H.findIndex(fn),g=(k,v)=>{if(v>=0)ix[k]=v};
-  g("m",f(x=>x=="modelo"));if(H[ix.m]&&!/modelo/.test(H[ix.m]))g("m",f(x=>x.includes("modelo")));
-  g("t",f(x=>x=="tamanho"));if(H[ix.t]&&!/tamanho/.test(H[ix.t]))g("t",f(x=>x.includes("tamanho")));
-  g("d",f(x=>x=="documento"));
-  g("s",f(x=>x.startsWith("sem. prod")||x.startsWith("sem prod")));
+  let Hraw=cells(L[h]);
+  if(Hraw[0]===""&&/^ano$/i.test(Hraw[1]||"")){leadEmpty=true;Hraw=Hraw.slice(1)}
+  const H=Hraw.map(x=>nrm(x).toLowerCase()),f=fn=>H.findIndex(fn),g=(k,v)=>{if(v>=0)ix[k]=v};
+  g("yr",f(x=>x==="ano"));
+  g("semW",f(x=>x==="semana"||x==="sem"));
+  g("m",f(x=>x==="modelo"));if(H[ix.m]&&!/modelo/.test(H[ix.m]))g("m",f(x=>x.includes("modelo")));
+  g("t",f(x=>x==="tamanho"||x==="tm"));if(H[ix.t]&&!/tamanho|^tm$/.test(H[ix.t]))g("t",f(x=>x.includes("tamanho")));
+  g("d",f(x=>x==="documento"||x.startsWith("doc")));
+  g("ord",f(x=>(x==="ordem"||x.startsWith("ordem"))&&!x.includes("tipo")));
+  g("cor",f(x=>x.startsWith("cor var")||x==="cor"));
+  g("s",f(x=>x.startsWith("sem. prod")||x.startsWith("sem prod")||x.includes("sem. prod")));
+  g("qt",f(x=>x.startsWith("qtd. total")||x.startsWith("qtd total")||x==="total"));
+  g("qd",f(x=>x==="quantidade"||x==="qtd"||x==="qtd."));
+  g("p",f(x=>x.startsWith("qtd. produzida")||x.startsWith("qtd produzida")||x.includes("produzid")));
   g("sd",f(x=>x.startsWith("saldo")));
-  g("p",f(x=>x.startsWith("qtd. produzida")||x.startsWith("qtd produzida")));
   g("tp",f(x=>/tipo/.test(x)&&/(produto|item|material)/.test(x)));
   if(ix.tp<0)g("tp",f(x=>(x.includes("tipo")||x.startsWith("tp"))&&x.includes("prod")));
-  if(ix.tp<0)g("tp",f(x=>x.includes("tipo")));
-  g("ped",f(x=>(/pedido/.test(x)&&!/tipo/.test(x))||x==="ped"||x==="ped."));
   g("tpd",f(x=>/tipo/.test(x)&&/pedido/.test(x)));
-  g("ord",f(x=>/ordem/.test(x)||x==="op"||x==="o.p."||x==="o.p"));
+  g("tor",f(x=>/tipo/.test(x)&&/ordem/.test(x)));
+  g("ped",f(x=>(/pedido/.test(x)&&!/tipo/.test(x))||x==="ped"||x==="ped."));
   st=h+1;
  }
  const map={};
- ERPCOLS={ped:ix.ped>=0,ord:ix.ord>=0,tpd:ix.tpd>=0};TPDV={};
- const rows=[];for(let i=st;i<L.length;i++){const c=cells(L[i]);if(c.length>=10)rows.push(c)}
- /* Tipo de produto: acha a coluna pelos DADOS (célula = "EVA CONFORMADO" / "PRÉ-FORMA"), com ou sem cabeçalho */
- const TPX=/^(EVA\s+)?(PRE\s*-?\s*FORMA|PREFORMA|CONFORMAD[OA])(\s+EVA)?S?$/,nrm=s=>String(s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
- const tpCell=s=>{if(!s||s.length>40)return"";const u=nrm(s);return TPX.test(u)?(/CONFORM/.test(u)?"C":"P"):""};
+ const rows=[];
+ for(let i=st;i<L.length;i++){
+  let c=cells(L[i]);
+  if(c.length<10)continue;
+  if((leadEmpty||(h<0&&c[0]===""&&/^20\d{2}$/.test(c[1]||"")))&&c[0]==="")c=c.slice(1);
+  rows.push(c);
+ }
+ /* Tipo de produto: reconhece PRE FORMA, PRE FORMA INJETADO, EVA CONFORMADO, CONFORMADO INJETADO */
+ const TPX=/^(EVA\s+)?(PRE\s*-?\s*FORMA|PREFORMA|CONFORMAD[OA])(\s+(INJETAD[OA]S?|EVA))?S?$/;
+ const tpCell=s=>{if(!s||s.length>45)return"";const u=nrm(s);return TPX.test(u)?(/CONFORM/.test(u)?"C":"P"):""};
  const SM=Math.min(rows.length,800),hits=[];
  for(let r=0;r<SM;r++){const c=rows[r];for(let j=0;j<c.length;j++)if(tpCell(c[j]))hits[j]=(hits[j]||0)+1}
  let bj=-1,bh=0;hits.forEach((v,j)=>{if(v>bh){bh=v;bj=j}});
- TPINFO={col:ix.tp,auto:false,hdr:h>=0,vals:{},unk:{}};
+ TPINFO={col:ix.tp,auto:false,hdr:h>=0,vals:{},unk:{},rawRows:0,sumQt:0,sumQd:0,sumPro:0,sumSd:0,sumRep:0};
  if(bj>=0&&bh>=SM*0.2&&(ix.tp<0||bh>(hits[ix.tp]||0))){ix.tp=bj;TPINFO.auto=true}
  TPINFO.col=ix.tp;
+ /* Verifica também coluna Tipo de pedido automaticamente caso colado sem cabeçalho e com deslocamento */
+ if(h<0){
+  const thits=[];
+  for(let r=0;r<SM;r++){const c=rows[r];for(let j=0;j<c.length;j++){const u=nrm(c[j]);if(u==="PRODUCAO"||u==="REPOSICAO")thits[j]=(thits[j]||0)+1}}
+  let tj=-1,th=0;thits.forEach((v,j)=>{if(v>th){th=v;tj=j}});
+  if(tj>=0&&th>=SM*0.2)ix.tpd=tj;
+ }
+ ERPCOLS={ped:ix.ped>=0,ord:ix.ord>=0,tpd:ix.tpd>=0,qt:ix.qt>=0,qd:ix.qd>=0};TPDV={};
  const tpRow=(c,mod)=>{
   let t=memo(tpC,tpOf,ix.tp>=0?c[ix.tp]:"")||memo(tpC,tpOf,mod);
   if(!t){for(let j=0;j<c.length;j++){const q=tpCell(c[j]);if(q){t=q;break}}}
   return t;
  };
  for(const c of rows){
-  const mod=c[ix.m],tm=c[ix.t];
+  const mod=c[ix.m]||"",tm=c[ix.t]||"";
   if(!mod||!tm||!/[A-Za-z]/.test(mod)||!/\d/.test(tm))continue;
+  if(/^modelo$/i.test(mod)&&/^tamanho$/i.test(tm))continue;
   const tmClean=memo(szC,sz,tm);
-  const doc=c[ix.d]||"",sem=parseWeek(c[ix.s]),pro=num(c[ix.p]),sd=num(c[ix.sd]);
-  const ped=ix.ped>=0?String(c[ix.ped]||"").trim():"",ordV=(ix.ord>=0?String(c[ix.ord]||"").trim():"")||(/^REPCONF/i.test(doc)?"":doc.trim());
-  const inj=/INJET/.test(nrm((ix.tp>=0?c[ix.tp]:"")+" "+mod))?1:0,tpdT=ix.tpd>=0?nrm(c[ix.tpd]).slice(0,40):"",rep=(/^REPCONF/i.test(doc)||/REPOS|REPCONF|^REP\b/.test(tpdT))?1:0,tp=tpRow(c,mod),k=memo(tkC,tkF,mod)+"|"+tmClean+"|"+rep+"|"+tp+"|"+sem+"|"+ped+"|"+ordV+"|"+doc.trim()+"|"+inj;
-  if(tpdT){const o=TPDV[tpdT]=TPDV[tpdT]||{n:0,r:rep};o.n++}
-  if(ix.tp>=0){const v=nrm(c[ix.tp]).slice(0,28)||"(vazio)";TPINFO.vals[v]=(TPINFO.vals[v]||0)+1}
+  const yr=ix.yr>=0?(parseInt(c[ix.yr],10)||0):0;
+  const doc=String(c[ix.d]||"").trim();
+  const sem=parseWeek(c[ix.s],yr)||(ix.semW>=0?parseWeek(c[ix.semW],yr):0);
+  const pro=ix.p>=0?num(c[ix.p]):0;
+  const sd=ix.sd>=0?num(c[ix.sd]):0;
+  const qt=ix.qt>=0&&c[ix.qt]!==""?num(c[ix.qt]):(pro+sd);
+  const qd=ix.qd>=0&&c[ix.qd]!==""?num(c[ix.qd]):sd;
+  const ped=ix.ped>=0?String(c[ix.ped]||"").trim():"";
+  const ordRaw=ix.ord>=0?String(c[ix.ord]||"").trim():"";
+  const ordV=ordRaw||(isRepDoc(doc)?"":doc);
+  const cor=ix.cor>=0?String(c[ix.cor]||"").trim():"";
+  const tor=ix.tor>=0?String(c[ix.tor]||"").trim():"";
+  const tpTxt=ix.tp>=0?nrm(c[ix.tp]):"";
+  const inj=(/INJET/.test(tpTxt)||/INJET|\bINJ\b/.test(nrm(mod)))?1:0;
+  const tpdT=ix.tpd>=0?nrm(c[ix.tpd]).slice(0,40):"";
+  const rep=(/REPOS|REPCONF|^REP\b/.test(tpdT)||tor==="614"||isRepDoc(doc))?1:0;
+  const tp=tpRow(c,mod)||"P";
+  const k=memo(tkC,tkF,mod)+"|"+tmClean+"|"+rep+"|"+tp+"|"+sem+"|"+ped+"|"+ordV+"|"+doc+"|"+cor+"|"+inj;
+  if(tpdT){const o=TPDV[tpdT]=TPDV[tpdT]||{n:0,r:rep,sd:0};o.n++;o.sd+=sd}
+  if(ix.tp>=0){const v=tpTxt.slice(0,28)||"(vazio)";TPINFO.vals[v]=(TPINFO.vals[v]||0)+1}
   if(!tp){const v=String(mod).slice(0,28);TPINFO.unk[v]=(TPINFO.unk[v]||0)+1}
-  if(!map[k]){map[k]={mod,tm:tmClean,doc:rep?"REPCONF":"",tp,sem,pro:0,sd:0};if(ped)map[k].ped=ped;if(ordV)map[k].ord=ordV;if(doc.trim())map[k].dc=doc.trim();if(inj)map[k].inj=1}
-  map[k].pro+=pro;map[k].sd+=sd;
+  TPINFO.rawRows++;TPINFO.sumQt+=qt;TPINFO.sumQd+=qd;TPINFO.sumPro+=pro;TPINFO.sumSd+=sd;if(rep)TPINFO.sumRep+=sd;
+  if(!map[k]){
+   map[k]={mod,tm:tmClean,doc:rep?"REPCONF":"",rep,tp,sem,qt:0,qd:0,pro:0,sd:0};
+   if(ped)map[k].ped=ped;
+   if(ordV)map[k].ord=ordV;
+   if(doc)map[k].dc=doc;
+   if(cor)map[k].cor=cor;
+   if(tor)map[k].tor=tor;
+   if(tpdT)map[k].tpd=tpdT;
+   if(inj)map[k].inj=1;
+  }
+  map[k].qt+=qt;map[k].qd+=qd;map[k].pro+=pro;map[k].sd+=sd;
  }
  return Object.values(map);
 }
@@ -1013,21 +1093,30 @@ function recalc(){
  CUT=(CUTW&&WEEKS.includes(CUTW))?CUTW:MAXW;
  FROM=(FROMW&&WEEKS.includes(FROMW))?FROMW:(WEEKS[0]||0);
  if(FROM>CUT)FROM=WEEKS[0]||0;
+ const CW=curWk();
  ER=[];
  rowsAll.forEach(r=>{
   const k=keyOf(r.mod,r.tm),mk=nm(r.mod),tClean=sz(r.tm);
-  if(isCR(r)){if(!r.sem||((!FROM||r.sem>=FROM)&&(!CUT||r.sem<=CUT)))ER.push(r);return}
-  if(!r.sem||((!FROM||r.sem>=FROM)&&(!CUT||r.sem<=CUT))){
+  const inRange=!r.sem||((!FROM||r.sem>=FROM)&&(!CUT||r.sem<=CUT));
+  if(isCR(r)){if(inRange)ER.push(r);return}
+  if(inRange){
    ER.push(r);
-   const o=E[k]=E[k]||{sd:0,pr:0,rp:0,w:0};
-   o.sd+=r.sd;o.pr+=r.pro;
-   if(/^REPCONF/i.test(r.doc))o.rp+=r.sd;
-   if(r.sd>0&&r.sem&&(!o.w||r.sem<o.w))o.w=r.sem;
-   if(r.sd>0&&!R[k])R[k]={m:r.mod,t:tClean};
+   const sd=+r.sd||0,pro=+r.pro||0,qt=rowQt(r),qd=rowQd(r),rp=isRep(r);
+   const o=E[k]=E[k]||{qt:0,qd:0,sd:0,pr:0,rp:0,rpQt:0,rpPr:0,atr:0,w:0,ws:new Set()};
+   o.qt+=qt;o.qd+=qd;o.sd+=sd;o.pr+=pro;
+   if(rp){o.rp+=sd;o.rpQt+=qt;o.rpPr+=pro}
+   if(sd>0&&r.sem){
+    if(!o.w||r.sem<o.w)o.w=r.sem;
+    if(r.sem<CW){o.atr+=sd;o.ws.add(r.sem)}
+   }
+   if(!R[k]&&(qt>0||pro!==0||sd!==0||qd!==0))R[k]={m:r.mod,t:tClean};
   }
   if(!ML[mk])ML[mk]=r.mod;
   addMT(r.mod,tClean,"e");
  });
+
+ const btnAllW=$("btnAllW");
+ if(btnAllW)btnAllW.classList.toggle("hid",!(WEEKS.length&&(FROM>WEEKS[0]||CUT<MAXW)));
 
  const ts=x=>x&&x.ts?new Date(x.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"nunca";
  $("ei").textContent=ts(D.e);
@@ -1059,7 +1148,7 @@ function toggleGrid(){
  $("btnLayout").textContent=gridMode?"⊞ Grade de Máquinas":"☰ Lista em 1 Coluna";
 }
 
-/* KPIs Superiores */
+/* KPIs Superiores — Totais Unificados Pré-forma */
 function renderKpis(){
  const ests=Object.values(D.p.est);
  const totSlots=ests.length*2;
@@ -1075,9 +1164,17 @@ function renderKpis(){
  const covPct=confArr.length?Math.round(cOk/confArr.length*100):0;
 
  const furosConf=[...CS].filter(k=>!PS.has(k)).length;
- let totSd=0,totRp=0;
- Object.values(E).forEach(x=>{totSd+=Math.max(0,x.sd);totRp+=Math.max(0,x.rp)});
- const totSdC=ER.filter(isCR).reduce((a,r)=>a+Math.max(0,r.sd||0),0);
+ const CW=curWk();
+ let totQt=0,totQd=0,totPr=0,totSd=0,totRp=0,totAtr=0;
+ const atrWeeks=new Set();
+ ER.forEach(r=>{
+  if(isCR(r))return;
+  const sd=+r.sd||0,pro=+r.pro||0,qt=rowQt(r),qd=rowQd(r);
+  totQt+=qt;totQd+=qd;totPr+=pro;totSd+=sd;
+  if(isRep(r))totRp+=sd;
+  if(sd>0&&r.sem&&r.sem<CW){totAtr+=sd;atrWeeks.add(r.sem)}
+ });
+ const totSdC=ER.filter(isCR).reduce((a,r)=>a+(+r.sd||0),0);
 
  $("kpiBar").innerHTML=`
   <div class="kcard">
@@ -1086,19 +1183,19 @@ function renderKpis(){
    <div class="pbar"><i style="width:${occPct}%"></i></div>
   </div>
   <div class="kcard">
-   <div class="kl"><span>Sincronismo Pré-forma</span><span>posições ativas</span></div>
-   <div class="kv">${CS.size?pOk:"-"}<span class="sm">${CS.size?"alinhadas ao Conformado":"aguardando Conformado"}</span></div>
+   <div class="kl"><span>Sincronismo × Cobertura</span><span>${confArr.length?covPct+"% Conf. coberto":"aguardando Conf."}</span></div>
+   <div class="kv">${CS.size?pOk:"-"}<span class="sm">${CS.size?`sinc · 🔴 ${furosConf} furos Conf`:"sem Conformado"}</span></div>
    <div class="ks"><span style="color:var(--ok-tx)">✔ ${pOk} sinc</span><span style="color:var(--wn-tx)">⚠ ${pWn} TM dif</span><span style="color:var(--er-tx)">✖ ${pEr} fora</span></div>
   </div>
-  <div class="kcard" style="cursor:pointer" onclick="if(!compareMode)toggleCmp()">
-   <div class="kl"><span>Cobertura do Conformado</span><span style="color:var(--ac)">${compareMode?"visível":"clique p/ comparar"}</span></div>
-   <div class="kv">${confArr.length?covPct+"%":"-"}<span class="sm">${confArr.length?`${cOk} de ${confArr.length} matrizes`:"sem dados"}</span></div>
-   <div class="ks"><span style="color:var(--er-tx);font-weight:700">🔴 ${furosConf} modelos/TM sem Pré-forma</span></div>
+  <div class="kcard">
+   <div class="kl"><span>Carteira PRÉ-FORMA (${MAXW?rng():"geral"})</span><span>Qtd. Total: ${fm0(totQt)}</span></div>
+   <div class="kv" style="color:var(--rp-tx)">${fm0(totSd)}<span class="sm">falta produzir (saldo aberto)</span></div>
+   <div class="ks"><span style="color:var(--ac);font-weight:700">Produzido: ${fm0(totPr)}</span><span>Quantidade: ${fm0(totQd)}</span></div>
   </div>
   <div class="kcard">
-   <div class="kl"><span>Saldo em aberto · PRÉ-FORMA</span><span style="color:var(--ac)">${MAXW?rng():"geral"}</span></div>
-   <div class="kv">${fm(totSd)}<span class="sm">pares da Pré-forma</span></div>
-   <div class="ks"><span style="color:var(--rp-tx);font-weight:700">Reposição Pré-forma (REPCONF): ${fm(totRp)}</span><span>EVA Conformado: ${fm(totSdC)} pares</span></div>
+   <div class="kl"><span>Reposição & Atrasos · PRÉ-FORMA</span><span>ref. ${wkLabel(CW)}</span></div>
+   <div class="kv" style="color:var(--rp-tx)">${fm0(totRp)}<span class="sm">pares em reposição</span></div>
+   <div class="ks"><span style="color:${totAtr>0?"var(--er-tx)":"var(--ok-tx)"};font-weight:700">Atraso: ${fm0(totAtr)} par (${atrWeeks.size} sem.)</span>${totSdC?`<span>Conf.: ${fm0(totSdC)}</span>`:""}</div>
   </div>`;
 }
 
@@ -1352,47 +1449,51 @@ function applyHighlight(){
 
 /* ABA 1: Prioridades e Alertas da Pré-forma */
 function drawPri(){
+ const CW=curWk();
  const items=Object.entries(R).map(([k,r])=>{
-  const x=E[k]||{sd:0,pr:0,rp:0,w:0},p=PC[k]||0,c=CC[k]||0;
-  return{k,m:r.m,t:r.t,pre:p,conf:c,sd:x.sd,rp:x.rp,pr:x.pr,w:x.w,
+  const x=E[k]||{qt:0,sd:0,pr:0,rp:0,atr:0,w:0,ws:new Set()},p=PC[k]||0,c=CC[k]||0;
+  return{k,m:r.m,t:r.t,pre:p,conf:c,qt:x.qt||0,sd:x.sd||0,rp:x.rp||0,pr:x.pr||0,atr:x.atr||0,w:x.w||0,wCnt:x.ws?x.ws.size:0,
    cels:CONF_CEL[k]?[...CONF_CEL[k]].sort().join(", "):"-",
    maqs:PRE_LOC[k]?PRE_LOC[k].join(", "):"-"};
  });
 
- const urg=items.filter(r=>r.conf>0&&r.pre===0).sort((a,b)=>(b.rp-a.rp)||(b.conf-a.conf)||((a.w||999999)-(b.w||999999))||(b.sd-a.sd));
- const repOnly=$("repFilter").value==="rep";
- const reps=items.filter(r=>r.pre===0&&(r.rp>0||(!repOnly&&r.sd>0&&r.w>0))).sort((a,b)=>(b.rp-a.rp)||((a.w||999999)-(b.w||999999))||(b.sd-a.sd));
+ const urg=items.filter(r=>r.conf>0&&r.pre===0).sort((a,b)=>(b.rp-a.rp)||(b.atr-a.atr)||(b.conf-a.conf)||((a.w||999999)-(b.w||999999))||(b.sd-a.sd));
+ const rf=$("repFilter").value;
+ const reps=items.filter(r=>r.pre===0&&(rf==="rep"?r.rp>0:rf==="atr"?r.atr>0:(r.rp>0||r.atr>0))).sort((a,b)=>(b.rp-a.rp)||(b.atr-a.atr)||((a.w||999999)-(b.w||999999))||(b.sd-a.sd));
  const preRev=items.filter(r=>r.pre>0&&((r.conf===0&&r.sd<=0)||(r.conf>=r.pre*3)||r.conf===0)).sort((a,b)=>{
   const score=x=>(x.conf===0&&x.sd<=0?3:x.conf>=x.pre*3?2:1);
   return score(b)-score(a)||(b.conf-a.conf);
  });
 
+ const repSemPre=items.filter(r=>r.pre===0&&r.rp>0);
+ const totRepAll=items.reduce((a,r)=>a+r.rp,0);
+ const atrSemPre=items.filter(r=>r.pre===0&&r.atr>0);
  const critCount=urg.length+items.filter(r=>r.pre>0&&r.conf===0&&r.sd<=0).length;
  const bdg=$("priBadge");
  bdg.textContent=critCount;bdg.classList.toggle("hid",!critCount);
 
  $("priKpi").innerHTML=`
   <div class="kcard"><div class="kl">🔴 Furos no Conformado</div><div class="kv" style="color:var(--er-tx)">${urg.length}<span class="sm">itens rodando sem Pré-forma</span></div></div>
-  <div class="kcard"><div class="kl">🟣 Reposições s/ Pré-forma</div><div class="kv" style="color:var(--rp-tx)">${items.filter(r=>r.pre===0&&r.rp>0).length}<span class="sm">itens (${fm(items.filter(r=>r.pre===0&&r.rp>0).reduce((a,r)=>a+r.rp,0))} pares)</span></div></div>
-  <div class="kcard"><div class="kl">⚖️ Gargalo (≥3 Mtz p/ 1 Pré)</div><div class="kv" style="color:var(--wn-tx)">${items.filter(r=>r.pre>0&&r.conf>=r.pre*3).length}<span class="sm">itens com alta pressão</span></div></div>
-  <div class="kcard"><div class="kl">🚨 Pré-forma s/ saldo em aberto e s/ Conf</div><div class="kv">${items.filter(r=>r.pre>0&&r.conf===0&&r.sd<=0).length}<span class="sm">itens p/ revisar parada</span></div></div>`;
+  <div class="kcard"><div class="kl">🟣 Reposições s/ Pré-forma</div><div class="kv" style="color:var(--rp-tx)">${repSemPre.length}<span class="sm">itens (${fm0(repSemPre.reduce((a,r)=>a+r.rp,0))} de ${fm0(totRepAll)} par)</span></div></div>
+  <div class="kcard"><div class="kl">⏰ Em Atraso s/ Pré-forma (&lt; ${wkLabel(CW)})</div><div class="kv" style="color:var(--wn-tx)">${atrSemPre.length}<span class="sm">itens (${fm0(atrSemPre.reduce((a,r)=>a+r.atr,0))} pares)</span></div></div>
+  <div class="kcard"><div class="kl">🚨 Pré-forma s/ saldo e s/ Conf</div><div class="kv">${items.filter(r=>r.pre>0&&r.conf===0&&r.sd<=0).length}<span class="sm">itens p/ revisar parada</span></div></div>`;
 
  $("priUrg").innerHTML=urg.map(r=>`<tr>
   <td><b>${esc(r.m)}</b></td>
   <td><span class="tm-big">${esc(r.t)}</span></td>
   <td><span class="pill nu">Cél. ${esc(r.cels)}</span></td>
   <td><b>${r.sd>0?fm(r.sd):"-"}</b></td>
-  <td>${r.rp>0?`<span class="pill rp">REP ${fm(r.rp)}</span> `:""}${r.w?`<span class="sm">Sem ${r.w}</span>`:""}</td>
+  <td>${r.rp>0?`<span class="pill rp">REP ${fm(r.rp)}</span> `:""}${r.w?`<span class="pill ${r.w<CW?"er":"nu"}">${wkLabel(r.w)}</span>`:""}</td>
  </tr>`).join("")||`<tr><td colspan="5" class="sm" style="padding:18px;text-align:center">✔ Todos os modelos rodando no Conformado possuem cobertura na Pré-forma!</td></tr>`;
 
- $("priRep").innerHTML=reps.slice(0,80).map(r=>`<tr>
+ $("priRep").innerHTML=reps.slice(0,120).map(r=>`<tr>
   <td><b>${esc(r.m)}</b></td>
   <td><span class="tm-big">${esc(r.t)}</span></td>
   <td>${r.rp>0?`<span class="pill rp">${fm(r.rp)} par</span>`:"-"}</td>
-  <td><b>${fm(r.sd)}</b></td>
-  <td>${r.w?`<span class="pill wn">Sem ${r.w}</span>`:"-"}</td>
+  <td><b>${fm(r.sd)}</b>${r.atr>0?` <span class="sm" style="color:var(--er-tx)">(${fm(r.atr)} atr.)</span>`:""}</td>
+  <td>${r.w?`<span class="pill ${r.w<CW?"er":"wn"}">${wkLabel(r.w)}${r.wCnt>1?" +"+(r.wCnt-1):""}</span>`:"-"}</td>
   <td>${r.conf?`<span class="pill er">Cél. ${esc(r.cels)}</span>`:`<span class="sm">Ainda fora</span>`}</td>
- </tr>`).join("")||`<tr><td colspan="6" class="sm" style="padding:18px;text-align:center">Nenhuma reposição ou atraso pendente sem Pré-forma.</td></tr>`;
+ </tr>`).join("")||`<tr><td colspan="6" class="sm" style="padding:18px;text-align:center">Nenhuma reposição ou semana em atraso pendente sem Pré-forma.</td></tr>`;
 
  $("priPre").innerHTML=preRev.map(r=>{
   let tag=`<span class="pill nu">📦 Pulmão / Antecipação</span>`;
@@ -1405,13 +1506,13 @@ function drawPri(){
    <td><span class="sm" style="color:var(--tx)">${esc(r.maqs)}</span></td>
    <td><b>${r.pre} pos.</b> × <b>${r.conf} mtz</b></td>
    <td>${r.sd>0?fm(r.sd):`<span style="color:var(--er-tx);font-weight:700">Zero</span>`}</td>
-   <td>${r.w||"-"}</td>
+   <td>${r.w?wkLabel(r.w):"-"}</td>
   </tr>`;
  }).join("")||`<tr><td colspan="7" class="sm" style="padding:18px;text-align:center">Nenhuma divergência ou alerta nas máquinas da Pré-forma.</td></tr>`;
 }
 
 /* ABA 2: Análise & Cobertura Completa */
-const COLS=[["mod","Modelo"],["t","TM"],["maqs","Máquinas Pré"],["cels","Células Conf"],["pre","Pos. Pré"],["conf","Mtz. Conf"],["st","Status"],["w","Sem. Crítica"],["sd","Saldo em aberto Pré-forma"],["rp","Reposição Pré-forma"],["pr","Produzido Pré-forma"],["pct","% Concluído Pré-forma"]];
+const COLS=[["mod","Modelo"],["t","TM"],["maqs","Máquinas Pré"],["cels","Células Conf"],["pre","Pos. Pré"],["conf","Mtz. Conf"],["st","Status"],["w","Sem. Crítica"],["qt","Qtd. Total Pré"],["pr","Produzido Pré"],["sd","Falta Produzir (Saldo)"],["rp","Reposição Pré"],["atr","Em Atraso"],["pct","% Concluído"]];
 const CL={"Sincronizado":"ok","Só na pré-forma":"wn","Só no conformado":"er","Sem alocação":"nu"};
 let AR=[];
 
@@ -1435,39 +1536,43 @@ function drawAn(){
   const ests=Object.values(D.p.est).filter(e=>e.mq==id);
   let used=0,ok=0,pares=0;const seen=new Set();
   ests.forEach(e=>[[e.m1,e.t1],[e.m2,e.t2]].forEach(([mod,tm])=>{
-   if(mod&&tm){used++;if(clsPre(mod,tm)=="ok")ok++;const k=keyOf(mod,tm);if(!seen.has(k)&&E[k]){seen.add(k);pares+=Math.max(0,E[k].sd)}}
+   if(mod&&tm){used++;if(clsPre(mod,tm)=="ok")ok++;const k=keyOf(mod,tm);if(!seen.has(k)&&E[k]){seen.add(k);pares+=E[k].sd}}
   }));
   const tot=ests.length*2,pct=tot?Math.round(used/tot*100):0;
   return `<div class="cov-card" onclick="$('q').value='${esc(m.n)}';drawAn()">
    <div class="cov-top"><b>${esc(m.n)}</b><span class="sm">Canhão ${esc(m.can)}</span></div>
    <div style="font-size:15px;font-weight:800">${used}/${tot} pos. <span class="sm">(${ok} sinc.)</span></div>
-   <div class="sm" style="margin-top:2px">ERP alocado: <b>${fm(pares)}</b> par</div>
+   <div class="sm" style="margin-top:2px">Saldo alocado: <b>${fm0(pares)}</b> par</div>
    <div class="pbar" style="margin-top:6px"><i style="width:${pct}%"></i></div>
   </div>`;
  }).join("");
 
+ const CW=curWk();
  AR=Object.entries(R).map(([k,r])=>{
-  const x=E[k]||{sd:0,pr:0,rp:0,w:0},p=PC[k]||0,c=CC[k]||0;
-  const tot=x.pr+Math.max(0,x.sd),pct=tot>0?Math.round(x.pr/tot*100):0;
+  const x=E[k]||{qt:0,sd:0,pr:0,rp:0,atr:0,w:0},p=PC[k]||0,c=CC[k]||0;
+  const qt=x.qt||(x.pr+x.sd),pct=qt>0?Math.round(x.pr/qt*100):0;
   return{
    mod:(r.m||"").toUpperCase(),m:r.m,t:r.t,
    maqs:PRE_LOC[k]?PRE_LOC[k].join(", "):"-",
    cels:CONF_CEL[k]?[...CONF_CEL[k]].sort().join(", "):"-",
    pre:p,conf:c,
    st:p&&c?"Sincronizado":p?"Só na pré-forma":c?"Só no conformado":"Sem alocação",
-   w:x.w,sd:x.sd,rp:x.rp,pr:x.pr,pct
+   w:x.w,qt,sd:x.sd,rp:x.rp,pr:x.pr,atr:x.atr||0,pct
   };
- }).filter(r=>r.pre||r.conf||r.sd>0);
+ }).filter(r=>r.pre||r.conf||r.qt>0||r.sd!==0||r.pr!==0);
 
  $("th").innerHTML=COLS.map(c=>`<th style="cursor:pointer" onclick="srt('${c[0]}')">${c[1]}${sortK==c[0]?(sortD>0?" ▲":" ▼"):""}</th>`).join("");
  const q=$("q").value.trim().toUpperCase(),s=$("st").value,f=$("sf").value;
- const filtered=AR.filter(r=>(!s||r.st==s)&&(!q||`${r.mod} ${r.t} ${r.maqs} ${r.cels}`.toUpperCase().includes(q))&&(f!="pend"||r.sd>0)&&(f!="rep"||r.rp>0)&&(f!="sem_saldo"||((r.pre||r.conf)&&r.sd<=0)));
+ const filtered=AR.filter(r=>(!s||r.st==s)&&(!q||`${r.mod} ${r.t} ${r.maqs} ${r.cels}`.toUpperCase().includes(q))&&(f!="pend"||r.sd>0)&&(f!="rep"||r.rp>0)&&(f!="atr"||r.atr>0)&&(f!="sem_saldo"||((r.pre||r.conf)&&r.sd<=0)));
 
  filtered.sort((a,b)=>{
   const x=a[sortK],y=b[sortK];
   if(sortK==="t")return(tmNum(x)-tmNum(y))*sortD;
   return(x>y?1:x<y?-1:0)*sortD;
  });
+
+ const sum=filtered.reduce((o,r)=>{o.pre+=r.pre;o.conf+=r.conf;o.qt+=r.qt;o.pr+=r.pr;o.sd+=r.sd;o.rp+=r.rp;o.atr+=r.atr;return o},{pre:0,conf:0,qt:0,pr:0,sd:0,rp:0,atr:0});
+ const sumPct=sum.qt>0?Math.round(sum.pr/sum.qt*100):0;
 
  $("tb").innerHTML=filtered.map(r=>`<tr>
   <td><b>${esc(r.m)}</b></td>
@@ -1477,22 +1582,37 @@ function drawAn(){
   <td><b>${r.pre||"-"}</b></td>
   <td><b>${r.conf||"-"}</b></td>
   <td><span class="pill ${CL[r.st]}">${r.st}</span></td>
-  <td>${r.w||"-"}</td>
-  <td><b>${r.sd>0?fm(r.sd):"-"}</b></td>
-  <td>${r.rp>0?`<span class="pill rp">${fm(r.rp)}</span>`:"-"}</td>
+  <td>${r.w?`<span class="sm" style="${r.w<CW&&r.sd>0?"color:var(--er-tx);font-weight:700":""}">${wkLabel(r.w)}</span>`:"-"}</td>
+  <td>${fm(r.qt)}</td>
   <td>${fm(r.pr)}</td>
-  <td style="min-width:95px"><div style="display:flex;align-items:center;gap:6px"><div class="pbar" style="flex:1;margin:0"><i style="width:${r.pct}%;background:var(--ok)"></i></div><span class="sm">${r.pct}%</span></div></td>
- </tr>`).join("")||`<tr><td colspan="12" class="sm" style="padding:18px;text-align:center">Nenhum item encontrado com os filtros atuais.</td></tr>`;
+  <td><b>${r.sd?fm(r.sd):"-"}</b></td>
+  <td>${r.rp>0?`<span class="pill rp">${fm(r.rp)}</span>`:"-"}</td>
+  <td>${r.atr>0?`<span class="pill er">${fm(r.atr)}</span>`:"-"}</td>
+  <td style="min-width:95px"><div style="display:flex;align-items:center;gap:6px"><div class="pbar" style="flex:1;margin:0"><i style="width:${Math.min(100,r.pct)}%;background:var(--ok)"></i></div><span class="sm">${r.pct}%</span></div></td>
+ </tr>`).join("")||`<tr><td colspan="14" class="sm" style="padding:18px;text-align:center">Nenhum item encontrado com os filtros atuais.</td></tr>`;
+
+ $("tf").innerHTML=filtered.length?`<tr>
+  <td colspan="4">TOTAL (${filtered.length.toLocaleString("pt-BR")} itens modelo×TM)</td>
+  <td>${fm0(sum.pre)}</td>
+  <td>${fm0(sum.conf)}</td>
+  <td colspan="2"></td>
+  <td>${fm0(sum.qt)}</td>
+  <td>${fm0(sum.pr)}</td>
+  <td>${fm0(sum.sd)}</td>
+  <td>${fm0(sum.rp)}</td>
+  <td>${fm0(sum.atr)}</td>
+  <td>${sumPct}%</td>
+ </tr>`:"";
 }
-function srt(k){sortD=sortK==k?-sortD:(k==="sd"||k==="conf"||k==="rp"?-1:1);sortK=k;drawAn()}
+function srt(k){sortD=sortK==k?-sortD:(["qt","pr","sd","conf","rp","atr"].includes(k)?-1:1);sortK=k;drawAn()}
 function tab(i){
  [0,1,2,3].forEach(idx=>{$("p"+idx).classList.toggle("hid",idx!==i);$("t"+idx).classList.toggle("on",idx===i)});window.scrollTo(0,0);
  $("btnCmp").classList.toggle("hid",i!==0);
 }
 function exportCsv(){
  if(!AR.length){showToast("Sem dados para exportar.");return}
- const hdr=["Modelo","TM","Maquinas Pre","Celulas Conf","Pos Pre","Mtz Conf","Status","Semana Critica","Saldo a Produzir","Reposicao","Produzido","% Concluido"];
- const lines=[hdr.join(";")].concat(AR.map(r=>[r.m,r.t,r.maqs,r.cels,r.pre,r.conf,r.st,r.w||"",Math.round(r.sd),Math.round(r.rp),Math.round(r.pr),r.pct+"%"].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")));
+ const hdr=["Modelo","TM","Maquinas Pre","Celulas Conf","Pos Pre","Mtz Conf","Status","Semana Critica","Qtd Total","Produzido","Falta Produzir (Saldo)","Reposicao","Saldo em Atraso","% Concluido"];
+ const lines=[hdr.join(";")].concat(AR.map(r=>[r.m,r.t,r.maqs,r.cels,r.pre,r.conf,r.st,r.w||"",Math.round(r.qt),Math.round(r.pr),Math.round(r.sd),Math.round(r.rp),Math.round(r.atr),r.pct+"%"].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")));
  const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`analise-preforma-conformado.csv`;a.click();
 }
@@ -1549,10 +1669,15 @@ async function requestConfSync(){
 }
 
 /* Modal de Importação Rápida + Geração do Novo Script do AppSheet */
+function clearMx(){
+ RAW_PASTE="";IS_PREVIEW=false;PA=[];
+ const mx=$("mx");mx.readOnly=false;mx.value="";
+ $("ms").textContent="";$("mok").disabled=true;mx.focus();
+}
 function openM(k){
- MODE=k;$("md").classList.remove("hid");$("mx").value="";$("ms").textContent="";$("mok").disabled=true;$("mok").textContent="Importar Dados";PA=[];
+ MODE=k;$("md").classList.remove("hid");clearMx();$("mok").textContent="Importar Dados";
  $("mt").textContent=k=="erp"?"Importar Base ERP":"Alocação do Conformado (AppSheet)";
- $("mh").textContent=k=="erp"?"No ERP: copie a grid inteira (Ctrl+C) e aperte Ctrl+V aqui (pode incluir cabeçalho).":"Para colar manualmente: no AppSheet diminua o zoom (Ctrl e −), aperte Ctrl+A, Ctrl+C e depois Ctrl+V aqui.";
+ $("mh").textContent=k=="erp"?"No ERP: copie a grid inteira (Ctrl+C) e aperte Ctrl+V aqui (com ou sem cabeçalho). Os totais serão conferidos na hora antes de gravar.":"Para colar manualmente: no AppSheet diminua o zoom (Ctrl e −), aperte Ctrl+A, Ctrl+C e depois Ctrl+V aqui.";
  $("adv").style.display=k=="conf"?"block":"none";
  $("btnDl").classList.toggle("hid",k!="conf");
  if(k=="conf")$("bmConsole").textContent=bmCode(false);
@@ -1577,22 +1702,32 @@ function processTxt(t){
  PA=MODE=="erp"?parseErp(t,L):parseConf(t);
  if(PA.length){
   let extra="";
-  if(MODE=="erp"){const nP=PA.filter(x=>x.tp==="P").length,nC=PA.filter(x=>x.tp==="C").length,nU=PA.length-nP-nC;extra=` · Pré-forma: ${nP} · EVA conformada: ${nC}`+(nU?` · <span style="color:var(--er-tx)">⚠ sem tipo: ${nU} (ex.: ${esc(Object.keys(TPINFO.unk).slice(0,2).join(" | "))})</span>`:"")+(()=>{const v=Object.entries(TPINFO.vals).sort((a,b)=>b[1]-a[1]).slice(0,3);return TPINFO.col>=0&&v.length?` · Coluna Tipo: nº ${TPINFO.col+1}${TPINFO.auto?" (achei pelos dados)":""} → `+v.map(x=>esc(x[0])+" ×"+x[1].toLocaleString("pt-BR")).join(", "):""})()+` · Semanas: ${(()=>{const w=PA.map(x=>x.sem).filter(Boolean);return w.length?wkLabel(Math.min(...w))+" a "+wkLabel(Math.max(...w)):"não identificadas"})()} · Tipo de pedido: ${ERPCOLS.tpd?"✔":"✖ não achei"}${(()=>{const v=Object.entries(TPDV).sort((a,b)=>b[1].n-a[1].n).slice(0,8);return v.length?" → "+v.map(x=>esc(x[0])+" ×"+x[1].n.toLocaleString("pt-BR")+(x[1].r?" (reposição)":"")).join(", "):""})()}`}
-  $("ms").innerHTML=`✔ Reconhecido: ${PA.length.toLocaleString("pt-BR")} ${MODE=="erp"?"itens agrupados (de "+L.length.toLocaleString("pt-BR")+" linhas)":"matrizes alocadas"}${extra}. <span style="color:var(--mu);font-weight:400">(${Math.max(1,Math.round(performance.now()-t0))} ms)</span>`;
+  if(MODE=="erp"){
+   const w=PA.map(x=>x.sem).filter(Boolean);
+   const nP=PA.filter(x=>x.tp!=="C").length,nC=PA.filter(x=>x.tp==="C").length;
+   extra=`<div style="margin-top:6px;padding:8px 10px;background:var(--bg);border:1px solid var(--bd);border-radius:7px;line-height:1.55">`+
+    `<b>Conferência exata da colagem (${TPINFO.rawRows.toLocaleString("pt-BR")} linhas válidas):</b><br>`+
+    `• <b>Qtd. total:</b> ${fm0(TPINFO.sumQt)} &nbsp;|&nbsp; <b>Quantidade:</b> ${fm0(TPINFO.sumQd)} &nbsp;|&nbsp; <b>Produzido:</b> ${fm0(TPINFO.sumPro)} &nbsp;|&nbsp; <b style="color:var(--ac)">Saldo em aberto (Falta produzir): ${fm0(TPINFO.sumSd)}</b><br>`+
+    `• <b style="color:var(--rp-tx)">Reposição (saldo): ${fm0(TPINFO.sumRep)}</b> &nbsp;|&nbsp; <b>Pré-forma:</b> ${nP.toLocaleString("pt-BR")} agrup. &nbsp;|&nbsp; <b>EVA Conformado:</b> ${nC.toLocaleString("pt-BR")} agrup. &nbsp;|&nbsp; <b>Semanas:</b> ${w.length?wkLabel(Math.min(...w))+" a "+wkLabel(Math.max(...w)):"s/ sem."}`+
+    `</div>`;
+  }
+  $("ms").innerHTML=`✔ Reconhecido: ${PA.length.toLocaleString("pt-BR")} ${MODE=="erp"?"registros consolidados":"matrizes alocadas"} <span style="color:var(--mu);font-weight:400">(${Math.max(1,Math.round(performance.now()-t0))} ms)</span>${extra}`;
  }else{
   $("ms").textContent=`⚠ Recebi ${L.length} linhas, mas não reconheci o formato esperado.`;
  }
  $("mok").disabled=!PA.length;
 }
 function ingestPasted(t){
+ RAW_PASTE=t;IS_PREVIEW=true;
  $("ms").innerHTML=`<span class="spin"></span>Lendo ${t.length.toLocaleString("pt-BR")} caracteres…`;
  $("mok").disabled=true;
  requestAnimationFrame(()=>setTimeout(()=>{
   try{
    processTxt(t);
-   const L=t.split(/\r\n|\r|\n/);
-   $("mx").value=L.slice(0,5).join("\n")+(L.length>5?`\n... (+ ${(L.length-5).toLocaleString("pt-BR")} linhas processadas na memória)`:"");
-  }catch(err){$("ms").textContent="Erro ao processar: "+err.message}
+   const L=t.split(/\r\n|\r|\n/),mx=$("mx");
+   mx.value=L.slice(0,5).join("\n")+(L.length>5?`\n... (+ ${(L.length-5).toLocaleString("pt-BR")} linhas carregadas com segurança na memória — clique em Limpar se quiser colar outra tabela)`:"");
+   mx.readOnly=L.length>5;
+  }catch(err){IS_PREVIEW=false;$("mx").readOnly=false;$("ms").textContent="Erro ao processar: "+err.message}
  },0));
 }
 window.addEventListener("paste",e=>{
@@ -1611,7 +1746,7 @@ async function pasteBtn(){
   ingestPasted(t);
  }catch(e){$("ms").textContent="Aperte Ctrl+V diretamente no teclado.";$("mx").focus()}
 }
-function prev(){processTxt($("mx").value)}
+function prev(){if(IS_PREVIEW)return;RAW_PASTE=$("mx").value;processTxt(RAW_PASTE)}
 /* ---- Envio ao banco: anel de progresso real (bytes enviados), sem eco do JSON e com nova tentativa automática ---- */
 const CIRC=2*Math.PI*52,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fmtB=b=>b>=1048576?(b/1048576).toFixed(2).replace(".",",")+" MB":Math.max(1,Math.round(b/1024))+" KB";
@@ -1684,6 +1819,7 @@ async function saveM(){
  STREAMS.forEach(S=>S.on());
  if(ok){
   D[key]=payload;
+  if(erp){FROMW=0;CUTW=0;try{localStorage.removeItem("fromW");localStorage.removeItem("cutW")}catch(e){}}
   uplSet(100,label+" importada!",n+" gravados no banco","ok");
   await sleep(650);
   $("upl").classList.add("hid");closeM();SAVING=false;
@@ -1877,10 +2013,20 @@ function setFB(v){FB=v;PF.sub="";PF.sem=0;PF.tm="";PF.mod="";PF.q="";syncPF();dr
 function selTM(t,m){const x=PF.tm===t&&PF.mod===m;PF.tm=x?"":t;PF.mod=x?"":m;syncPF();drawProd()}
 const tip=$("tip");
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();return{y,w:Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)}}
-function curWk(){let o=0;try{o=+localStorage.getItem("curW")||0}catch(e){}const iw=isoWeek(new Date()),w=o||iw.w;return MAXW>=190000?iw.y*100+w:w}
-function setCurW(v){try{localStorage.setItem("curW",+v||"")}catch(e){}drawProd()}
+function curWk(){
+ let o=0;try{o=+localStorage.getItem("curW")||0}catch(e){}
+ const iw=isoWeek(new Date()),defW=MAXW>=190000?iw.y*100+iw.w:iw.w;
+ if(!o)return defW;
+ if(MAXW>=190000){
+  if(o>=190000)return o;
+  return iw.y*100+o;
+ }
+ return o>=190000?(o%100):o;
+}
+function setCurW(v){try{localStorage.setItem("curW",+v||"")}catch(e){}recalc()}
 function setFrom(v){FROMW=v;try{localStorage.setItem("fromW",v)}catch(e){}recalc()}
 function setCut(v){CUTW=v;try{localStorage.setItem("cutW",v)}catch(e){}recalc()}
+function resetWeeks(){FROMW=0;CUTW=0;try{localStorage.removeItem("fromW");localStorage.removeItem("cutW")}catch(e){}recalc()}
 function fillCut(){
  const sel=$("cutW"),fs=$("fromW"),sig=WEEKS.join(",")+"|"+CUTW+"|"+FROMW;
  if(sel.dataset.sig===sig)return;sel.dataset.sig=sig;
@@ -1894,10 +2040,10 @@ function fillCut(){
 function prodRows(){
  MLB={};
  return ER.map(r=>{
-  const k=keyOf(r.mod,r.tm),falta=Math.max(0,r.sd||0),pro=Math.max(0,r.pro||0),fb=isCR(r)?"C":"P",mn=nm(r.mod);
+  const k=keyOf(r.mod,r.tm),falta=+r.sd||0,pro=+r.pro||0,prog=rowQt(r),qd=rowQd(r),fb=isCR(r)?"C":"P",mn=nm(r.mod);
   if(!MLB[fb+"|"+mn])MLB[fb+"|"+mn]=r.mod;
-  return{k,fb,inj:isInj(r)?1:0,mod:r.mod,mn,tm:sz(r.tm),sem:r.sem||0,pro,falta,prog:pro+falta,rp:/^REPCONF/i.test(r.doc||"")?1:0,ped:r.dc||r.ord||"",ord:r.ord||"",cov:(PC[k]||0)>0};
- }).filter(r=>r.prog>0);
+  return{k,fb,inj:isInj(r)?1:0,mod:r.mod,mn,tm:sz(r.tm),sem:r.sem||0,pro,falta,prog,qd,rp:isRep(r)?1:0,ped:r.dc||r.ord||"(s/ doc.)",ord:r.ord||"",cov:(PC[k]||0)>0};
+ }).filter(r=>r.prog!==0||r.pro!==0||r.falta!==0||r.qd!==0);
 }
 function prodFilter(rows,skip=""){
  const q=PF.q.trim().toUpperCase();
@@ -1907,15 +2053,15 @@ function agg(rows,kf){
  const m=new Map();
  rows.forEach(r=>{
   const k=kf(r);if(k===""||k==null)return;
-  let o=m.get(k);if(!o){o={k,prog:0,pro:0,falta:0,n:new Set(),sem:new Set(),mods:new Set()};m.set(k,o)}
-  o.prog+=r.prog;o.pro+=r.pro;o.falta+=r.falta;o.n.add(r.k);if(r.sem)o.sem.add(r.sem);o.mods.add(r.mn);
+  let o=m.get(k);if(!o){o={k,prog:0,qd:0,pro:0,falta:0,rp:0,n:new Set(),sem:new Set(),mods:new Set()};m.set(k,o)}
+  o.prog+=r.prog;o.qd+=r.qd;o.pro+=r.pro;o.falta+=r.falta;if(r.rp)o.rp+=r.falta;o.n.add(r.k);if(r.sem)o.sem.add(r.sem);o.mods.add(r.mn);
  });
  return[...m.values()];
 }
 const pctOf=o=>o.prog>0?Math.round(o.pro/o.prog*100):0;
 const pcls=p=>p>=90?"ok":p>=60?"wn":"er";
 function niceStep(v){const p=Math.pow(10,Math.floor(Math.log10(v||1))),n=v/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
-function dual(o,mx){const a=mx?o.pro/mx*100:0,b=mx?o.falta/mx*100:0;return`<div class="dual" style="width:100%"><i style="width:${a}%;background:var(--s1)"></i><i style="width:${b}%;background:var(--s2)"></i></div>`}
+function dual(o,mx){const a=mx?Math.max(0,o.pro)/mx*100:0,b=mx?Math.max(0,o.falta)/mx*100:0;return`<div class="dual" style="width:100%"><i style="width:${a}%;background:var(--s1)"></i><i style="width:${b}%;background:var(--s2)"></i></div>`}
 
 function setPF(k,v){PF[k]=(PF[k]===v&&k!=="tipo")?(typeof v==="number"?0:""):v;syncPF();drawProd()}
 function clearPF(){PF.sem=0;PF.tm="";PF.mod="";PF.tipo="";PF.sub="";PF.q="";syncPF();drawProd()}
@@ -1926,7 +2072,8 @@ function setQ(q){PF.q=PF.q===q?"":q;syncPF();drawProd()}
 function setPV(v){PV=v;["ped","det"].forEach(x=>$("pv-"+x).classList.toggle("on",x===v));drawProd()}
 function setWV(v){WV=v;["chart","table"].forEach(x=>$("wv-"+x).classList.toggle("on",x===v));drawProd()}
 function fillProdFilters(all){
- const sig=FB+"|"+all.length+"|"+MAXW+"|"+CUT+"|"+FROM+"|"+all.reduce((a,r)=>a+r.prog,0);
+ const cw=curWk();
+ const sig=FB+"|"+all.length+"|"+MAXW+"|"+CUT+"|"+FROM+"|"+cw+"|"+all.reduce((a,r)=>a+r.prog,0);
  const bx=$("pfSem");
  if(bx.dataset.sig!==sig){
   bx.dataset.sig=sig;
@@ -1936,9 +2083,14 @@ function fillProdFilters(all){
   bx.innerHTML=`<option value="0">Todas</option>`+ws.map(w=>`<option value="${w}">${wkLabel(w)}</option>`).join("");
   $("pfTm").innerHTML=`<option value="">Todos</option>`+tms.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
   $("pfMod").innerHTML=`<option value="">Todos</option>`+mods.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("");
+  /* Seletor Sem. atual com suporte completo a AAAASS (2026 e 2027) */
+  const iw=isoWeek(new Date()),defW=MAXW>=190000?iw.y*100+iw.w:iw.w;
+  const cands=new Set([...WEEKS,defW,cw].filter(Boolean));
+  if(MAXW>=190000){for(let w=1;w<=53;w++)cands.add(iw.y*100+w)}
+  const cList=[...cands].sort((a,b)=>a-b);
+  $("pfCur").innerHTML=cList.map(w=>`<option value="${w}"${w===cw?" selected":""}>${wkLabel(w)}${w===defW?" (hoje)":""}</option>`).join("");
   syncPF();
  }
- const cw=curWk();$("pfCur").value=MAXW>=190000?cw%100:cw;
 }
 
 function weekSvg(A){
@@ -1951,9 +2103,9 @@ function weekSvg(A){
  let b="";
  A.forEach((o,i)=>{
   const cx=pl+cw*i+cw/2,x=cx-bw/2,sel=PF.sem&&PF.sem===o.k,dim=PF.sem&&!sel?.35:1;
-  const hp=ih*o.pro/top,hf=ih*o.falta/top;
+  const hp=ih*Math.max(0,o.pro)/top,hf=ih*Math.max(0,o.falta)/top;
   const yp=pt+ih-hp,yf=yp-hf-(hp>0&&hf>0?2:0);
-  const tipx=`${wkLabel(o.k)} · ${FBN()}\nTotal produzido + total em aberto: ${fm(o.prog)}\nProduzido: ${fm(o.pro)} (${pctOf(o)}%)\nSaldo em aberto: ${fm(o.falta)}`;
+  const tipx=`${wkLabel(o.k)} · ${FBN()}\nQtd. total: ${fm0(o.prog)}\nProduzido: ${fm0(o.pro)} (${pctOf(o)}%)\nFalta produzir (saldo): ${fm0(o.falta)}\nReposição: ${fm0(o.rp)}`;
   b+=`<g opacity="${dim}">`;
   if(hp>0)b+=`<path class="bar" d="${hf>0?`M${x},${yp+hp}V${yp}H${x+bw}V${yp+hp}Z`:rt(x,yp,bw,hp,4)}" fill="var(--s1)"/>`;
   if(hf>0)b+=`<path class="bar" d="${rt(x,yf,bw,hf,4)}" fill="var(--s2)"/>`;
@@ -1969,86 +2121,98 @@ function drawProd(){
  document.querySelectorAll("#p3 .fbl").forEach(e=>e.innerHTML=fbTag());["P","C"].forEach(x=>$("fb-"+x).classList.toggle("on",x===FB));
  fillCut();fillProdFilters(all);
  const CW=curWk(),rows=prodFilter(all);
- const T=rows.reduce((o,r)=>{o.prog+=r.prog;o.pro+=r.pro;o.falta+=r.falta;if(r.rp)o.rp+=r.falta;if(r.sem&&r.sem<CW)o.atr+=r.falta;if(r.cov)o.cov+=r.falta;if(r.falta>0){if(r.ped)o.ped.add(r.ped);if(r.ord)o.ord.add(r.ord);o.it.add(r.k)}return o},{prog:0,pro:0,falta:0,rp:0,atr:0,cov:0,ped:new Set(),ord:new Set(),it:new Set()});
+ const T=rows.reduce((o,r)=>{
+  o.prog+=r.prog;o.qd+=r.qd;o.pro+=r.pro;o.falta+=r.falta;
+  if(r.rp){o.rp+=r.falta;o.rpQt+=r.prog;o.rpPro+=r.pro}
+  if(r.sem&&r.sem<CW&&r.falta>0){o.atr+=r.falta;o.atrW.add(r.sem)}
+  if(r.cov&&r.falta>0)o.cov+=r.falta;
+  if(r.falta>0){if(r.ped)o.ped.add(r.ped);if(r.ord)o.ord.add(r.ord);o.it.add(r.k)}
+  return o;
+ },{prog:0,qd:0,pro:0,falta:0,rp:0,rpQt:0,rpPro:0,atr:0,atrW:new Set(),cov:0,ped:new Set(),ord:new Set(),it:new Set()});
  const P=pctOf(T),ts=D.e&&D.e.ts?new Date(D.e.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"nunca";
  const nf=Object.values(PF).filter(Boolean).length;
  if(!all.length){
   $("prHero").innerHTML=`<div class="hero"><div class="hero-l"><div class="hero-k">Produção & Carteira</div><div class="hero-wk">Sem dados de ${FBN()} na Base ERP</div><div class="hero-sub">Clique em <b>📦 Base ERP</b> no topo e cole a grade do ERP (com o cabeçalho) para liberar a análise.</div></div></div>`;
-  ["prKpi","prSub","prWeek","prTm","prMod","prHeat","prDet"].forEach(id=>$(id).innerHTML="");return;
+  ["prKpi","prSub","prWeek","prTm","prTmFoot","prMod","prHeat","prDet"].forEach(id=>{if($(id))$(id).innerHTML=""});return;
  }
  const col=P>=90?"var(--ok)":P>=60?"var(--wn)":"var(--er)",R_=40,C=2*Math.PI*R_;
  $("prHero").innerHTML=`<div class="hero">
   <div class="hero-l">
-   <div class="hero-k">Carteira ERP · ${FBN()} · da menor à maior semana</div>
+   <div class="hero-k">Carteira ERP · ${FBN()} · Totais conferidos linha a linha</div>
    <div class="hero-wk">${rng()}</div>
    <div class="hero-sub">
     <span>Base ERP: <b style="color:var(--tx)">${ts}</b></span>
     <span>${WEEKS.length?wkLabel(WEEKS[0])+" → "+wkLabel(MAXW):""}</span>
-    ${(CUT<MAXW||FROM>WEEKS[0])?`<span class="chip wn">Recorte manual · base: ${wkLabel(WEEKS[0])} a ${wkLabel(MAXW).replace("Sem ","")}</span>`:`<span class="chip">Todas as semanas da base</span>`}
+    ${(CUT<MAXW||FROM>WEEKS[0])?`<span class="chip wn" style="cursor:pointer" onclick="resetWeeks()">Recorte manual ativo · clique p/ mostrar todas (${wkLabel(WEEKS[0])} a ${wkLabel(MAXW).replace("Sem ","")})</span>`:`<span class="chip">100% das semanas da base</span>`}
     ${nf?`<span class="chip wn">${nf} filtro${nf>1?"s":""} ativo${nf>1?"s":""}</span>`:""}
    </div>
   </div>
-  <div class="ring" title="Produzido sobre a total produzido + total em aberto (${FBN()})"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R_}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle cx="50" cy="50" r="${R_}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*Math.min(P,100)/100} ${C}"/></svg><b>${P}%<small>REALIZADO</small></b></div>
+  <div class="ring" title="Produzido sobre a Qtd. Total (${FBN()})"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R_}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle cx="50" cy="50" r="${R_}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*Math.min(P,100)/100} ${C}"/></svg><b>${P}%<small>REALIZADO</small></b></div>
  </div>`;
- const hasPed=all.some(r=>r.ped),hasOrd=all.some(r=>r.ord),covP=T.falta?Math.round(T.cov/T.falta*100):0;
+ const hasPed=all.some(r=>r.ped&&r.ped!=="(s/ doc.)"),hasOrd=all.some(r=>r.ord),covP=T.falta>0?Math.round(T.cov/T.falta*100):0;
  const kc=(l,v,s,c,x)=>`<div class="kcard"><div class="kl"><span>${l}</span></div><div class="kv" ${c?`style="color:${c}"`:""}>${v}${s?`<span class="sm">${s}</span>`:""}</div>${x||""}</div>`;
  $("prKpi").innerHTML=
-  kc("Total produzido + total em aberto · "+FBN(),fm(T.prog),"pares")+
-  kc("Produzido · "+FBN(),fm(T.pro),"pares","var(--ac)",`<div class="pbar"><i style="width:${Math.min(P,100)}%"></i></div>`)+
-  kc("Saldo em aberto · "+FBN(),fm(T.falta),"pares","var(--rp-tx)",`<div class="ks"><span>${rng()}</span></div>`)+
-  kc("Saldo em atraso · "+FBN(),fm(T.atr),"pares",T.atr>0?"var(--er-tx)":"var(--ok-tx)",`<div class="ks"><span>semanas antes da ${wkLabel(CW)}</span></div>`)+
-  kc("Reposição · "+FBN(),fm(T.rp),"pares","var(--rp-tx)",`<div class="ks"><span>${T.falta?Math.round(T.rp/T.falta*100):0}% do saldo em aberto</span></div>`)+
+  kc("Qtd. Total · "+FBN(),fm0(T.prog),"pares",null,`<div class="ks"><span>Col. Quantidade ERP: <b>${fm0(T.qd)}</b></span></div>`)+
+  kc("Total Produzido · "+FBN(),fm0(T.pro),"pares","var(--ac)",`<div class="pbar"><i style="width:${Math.min(P,100)}%"></i></div>`)+
+  kc("Falta Produzir (Saldo aberto) · "+FBN(),fm0(T.falta),"pares","var(--rp-tx)",`<div class="ks"><span>Prod. + Falta = <b>${fm0(T.pro+T.falta)}</b></span></div>`)+
+  kc("Semanas em Atraso · "+FBN(),fm0(T.atr),"pares ("+T.atrW.size+" sem.)",T.atr>0?"var(--er-tx)":"var(--ok-tx)",`<div class="ks"><span>anteriores à ${wkLabel(CW)}</span></div>`)+
+  kc("Quantidade de Reposição · "+FBN(),fm0(T.rp),"em aberto","var(--rp-tx)",`<div class="ks"><span>Total Rep.: <b>${fm0(T.rpQt)}</b> · Prod.: <b>${fm0(T.rpPro)}</b></span></div>`)+
   kc(FB==="P"?"Saldo Pré-forma c/ máquina alocada":"Saldo Conformado c/ Pré-forma alocada",covP+"%","do saldo em aberto",covP>=80?"var(--ok-tx)":covP>=50?"var(--wn-tx)":"var(--er-tx)",`<div class="pbar"><i style="width:${covP}%;background:${covP>=80?"var(--ok)":covP>=50?"var(--wn)":"var(--er)"}"></i></div>`)+
-  kc("Documentos em aberto (pedidos) · "+FBN(),hasPed?T.ped.size.toLocaleString("pt-BR"):"—",hasPed?"":"não na base",null,`<div class="ks"><span>cada documento = 1 pedido · ${T.it.size} itens modelo×TM</span></div>`);
+  kc("Documentos em aberto (pedidos) · "+FBN(),hasPed?T.ped.size.toLocaleString("pt-BR"):"—",hasPed?"":"não na base",null,`<div class="ks"><span>${T.it.size} itens modelo×TM c/ saldo</span></div>`);
  $("pfSub").parentElement.style.display=FB==="P"?"":"none";
  if(FB==="P"){
   const sr=prodFilter(all,"sub"),AS=[["inj","injetada",sr.filter(r=>r.inj)],["nor","não injetada",sr.filter(r=>!r.inj)]];
-  $("prSub").innerHTML=AS.map(([k,n,L])=>{const t=L.reduce((o,r)=>{o.pro+=r.pro;o.f+=r.falta;o.p+=r.prog;if(r.falta>0&&r.ped)o.d.add(r.ped);return o},{pro:0,f:0,p:0,d:new Set()}),pc=t.p?Math.round(t.pro/t.p*100):0;
-   return`<div class="kcard" style="cursor:pointer;${PF.sub===k?"border-color:var(--ac)":""}" onclick="setPF('sub','${k}')"><div class="kl"><span><span class="fbt P">PRÉ-FORMA</span>${n}</span><span>${pc}% produzido</span></div><div class="kv" style="color:var(--rp-tx)">${fm(t.f)}<span class="sm">pares em aberto · Pré-forma ${n}</span></div><div class="ks"><span>Produzido: ${fm(t.pro)}</span><span>Total produzido + total em aberto: ${fm(t.p)}</span><span>${t.d.size} documentos em aberto</span></div></div>`}).join("")+(AS[0][2].length?"":`<div class="note" style="grid-column:1/-1">Nenhuma linha identificada como injetada: o sistema procura "INJET" no tipo de produto ou no nome do modelo. Se o tipo ainda não vinha na importação, reimporte a Base ERP.</div>`);
+  $("prSub").innerHTML=AS.map(([k,n,L])=>{const t=L.reduce((o,r)=>{o.pro+=r.pro;o.f+=r.falta;o.p+=r.prog;o.rp+=r.rp?r.falta:0;if(r.falta>0&&r.ped)o.d.add(r.ped);return o},{pro:0,f:0,p:0,rp:0,d:new Set()}),pc=t.p>0?Math.round(t.pro/t.p*100):0;
+   return`<div class="kcard" style="cursor:pointer;${PF.sub===k?"border-color:var(--ac)":""}" onclick="setPF('sub','${k}')"><div class="kl"><span><span class="fbt P">PRÉ-FORMA</span>${n}</span><span>${pc}% produzido</span></div><div class="kv" style="color:var(--rp-tx)">${fm0(t.f)}<span class="sm">falta produzir · Pré-forma ${n}</span></div><div class="ks"><span>Qtd. Total: <b>${fm0(t.p)}</b></span><span>Produzido: <b>${fm0(t.pro)}</b></span><span>Reposição: <b>${fm0(t.rp)}</b></span><span>${t.d.size} doc. abertos</span></div></div>`}).join("");
  }else $("prSub").innerHTML="";
 
- /* Semana */
- const wk=agg(prodFilter(all,"sem"),r=>r.sem||"").map(o=>(o.k=+o.k,o)).sort((a,b)=>a.k-b.k);
+ /* Semana (inclui linha s/ sem. se existir para o total bater 100%) */
+ const wk=agg(prodFilter(all,"sem"),r=>r.sem||0).map(o=>(o.k=+o.k,o)).sort((a,b)=>(a.k||9999999)-(b.k||9999999));
  if(!wk.length)$("prWeek").innerHTML=`<div class="note">Sem semanas identificadas na base ERP.</div>`;
- else if(WV==="chart")$("prWeek").innerHTML=`<div class="lgd"><span><i style="background:var(--s1)"></i>Produzido (${FBN()})</span><span><i style="background:var(--s2)"></i>Saldo em aberto (${FBN()})</span><span>% = realizado da semana</span></div><div class="chart-wrap tscroll">${weekSvg(wk)}</div>`;
- else $("prWeek").innerHTML=`<div class="scard-sc" style="max-height:380px"><table class="nums"><thead><tr><th>Semana</th><th>Total produzido + total em aberto</th><th>Produzido</th><th>Saldo em aberto</th><th>Avanço</th><th>Situação</th></tr></thead><tbody>`+wk.map(o=>{const p=pctOf(o),mx=Math.max(...wk.map(x=>x.prog));const st=o.falta<=0?`<span class="stt ok">Concluída</span>`:o.k<CW?`<span class="stt er">Atrasada</span>`:o.pro>0?`<span class="stt wn">Em andamento</span>`:`<span class="stt nu">Não iniciada</span>`;return`<tr class="clk ${PF.sem===o.k?"sel-row":""}" onclick="setPF('sem',${o.k})"><td><b>${wkLabel(o.k)}</b></td><td>${fm(o.prog)}</td><td>${fm(o.pro)}</td><td><b>${fm(o.falta)}</b></td><td style="min-width:130px"><div style="display:flex;align-items:center;gap:8px">${dual(o,mx)}<span class="sm" style="min-width:34px">${p}%</span></div></td><td>${st}</td></tr>`}).join("")+`</tbody></table></div>`;
+ else if(WV==="chart")$("prWeek").innerHTML=`<div class="lgd"><span><i style="background:var(--s1)"></i>Produzido (${FBN()})</span><span><i style="background:var(--s2)"></i>Falta produzir / Saldo (${FBN()})</span><span>% = realizado da semana</span></div><div class="chart-wrap tscroll">${weekSvg(wk.filter(x=>x.k>0))}</div>`;
+ else{
+  const wTot=wk.reduce((o,x)=>{o.prog+=x.prog;o.pro+=x.pro;o.falta+=x.falta;o.rp+=x.rp;return o},{prog:0,pro:0,falta:0,rp:0});
+  $("prWeek").innerHTML=`<div class="scard-sc" style="max-height:420px"><table class="nums"><thead><tr><th>Semana</th><th>Qtd. total</th><th>Produzido</th><th>Falta produzir (Saldo)</th><th>Reposição</th><th>Avanço</th><th>Situação</th></tr></thead><tbody>`+wk.map(o=>{const p=pctOf(o),mx=Math.max(...wk.map(x=>x.prog),1);const st=o.falta<=0?`<span class="stt ok">Concluída</span>`:(o.k&&o.k<CW)?`<span class="stt er">Em atraso</span>`:o.pro>0?`<span class="stt wn">Em andamento</span>`:`<span class="stt nu">Não iniciada</span>`;return`<tr class="clk ${PF.sem===o.k?"sel-row":""}" onclick="if(${o.k})setPF('sem',${o.k})"><td><b>${wkLabel(o.k)}</b></td><td>${fm0(o.prog)}</td><td>${fm0(o.pro)}</td><td><b>${fm0(o.falta)}</b></td><td>${o.rp?fm0(o.rp):"-"}</td><td style="min-width:130px"><div style="display:flex;align-items:center;gap:8px">${dual(o,mx)}<span class="sm" style="min-width:34px">${p}%</span></div></td><td>${st}</td></tr>`}).join("")+`</tbody><tfoot><tr><td>TOTAL (${wk.filter(x=>x.k>0&&x.k<CW&&x.falta>0).length} sem. em atraso)</td><td>${fm0(wTot.prog)}</td><td>${fm0(wTot.pro)}</td><td>${fm0(wTot.falta)}</td><td>${fm0(wTot.rp)}</td><td>${pctOf(wTot)}%</td><td></td></tr></tfoot></table></div>`;
+ }
 
-
- /* TM × Modelo */
- const tm=agg(prodFilter(all,"tm mod"),r=>r.tm+"\u0001"+r.mn).sort((a,b)=>sortTm(a.k.split("\u0001")[0],b.k.split("\u0001")[0])||b.falta-a.falta),tmx=Math.max(...tm.map(o=>o.prog),1);
- $("prTm").innerHTML=tm.slice(0,400).map(o=>{const[t,m]=o.k.split("\u0001"),p=pctOf(o),sel=PF.tm===t&&PF.mod===m;return`<tr class="clk ${sel?"sel-row":""}" data-t="${esc(t)}" data-m="${esc(m)}" onclick="selTM(this.dataset.t,this.dataset.m)"><td><span class="tm-big">${esc(t)}</span></td><td style="text-align:left">${fbTag()}<b>${esc(lbl(m))}</b></td><td>${fm(o.prog)}</td><td>${fm(o.pro)}</td><td><b>${fm(o.falta)}</b></td><td><span class="stt ${pcls(p)}">${p}%</span></td></tr>`}).join("")||`<tr><td colspan="6" class="note">Sem dados de ${FBN()}.</td></tr>`;
+ /* TM × Modelo (sem corte de 400 linhas + rodapé de conferência exata) */
+ const tm=agg(prodFilter(all,"tm mod"),r=>r.tm+"\u0001"+r.mn).sort((a,b)=>sortTm(a.k.split("\u0001")[0],b.k.split("\u0001")[0])||b.falta-a.falta);
+ const tmTot=tm.reduce((o,x)=>{o.prog+=x.prog;o.pro+=x.pro;o.falta+=x.falta;o.rp+=x.rp;return o},{prog:0,pro:0,falta:0,rp:0});
+ $("prTm").innerHTML=tm.map(o=>{const[t,m]=o.k.split("\u0001"),p=pctOf(o),sel=PF.tm===t&&PF.mod===m;return`<tr class="clk ${sel?"sel-row":""}" data-t="${esc(t)}" data-m="${esc(m)}" onclick="selTM(this.dataset.t,this.dataset.m)"><td><span class="tm-big">${esc(t)}</span></td><td style="text-align:left">${fbTag()}<b>${esc(lbl(m))}</b></td><td>${fm0(o.prog)}</td><td>${fm0(o.pro)}</td><td><b>${fm0(o.falta)}</b></td><td>${o.rp?fm0(o.rp):"-"}</td><td><span class="stt ${pcls(p)}">${p}%</span></td></tr>`}).join("")||`<tr><td colspan="7" class="note">Sem dados de ${FBN()}.</td></tr>`;
+ $("prTmFoot").innerHTML=tm.length?`<tr><td colspan="2">TOTAL (${tm.length} itens)</td><td>${fm0(tmTot.prog)}</td><td>${fm0(tmTot.pro)}</td><td>${fm0(tmTot.falta)}</td><td>${fm0(tmTot.rp)}</td><td>${pctOf(tmTot)}%</td></tr>`:"";
 
  /* Modelos */
  const md=agg(prodFilter(all,"mod"),r=>r.mn).filter(o=>o.falta>0).sort((a,b)=>b.falta-a.falta).slice(0,12),mmx=Math.max(...md.map(o=>o.prog),1);
- $("prMod").innerHTML=md.map(o=>`<div class="rk ${PF.mod===o.k?"sel-row":""}" data-v="${esc(o.k)}" onclick="setPF('mod',this.dataset.v)" data-tip="${esc(FBN()+" · "+lbl(o.k)+"\nTotal produzido + total em aberto: "+fm(o.prog)+"\nProduzido: "+fm(o.pro)+" ("+pctOf(o)+"%)\nSaldo em aberto: "+fm(o.falta))}"><div class="rk-n">${fbTag()}${esc(lbl(o.k))}</div>${dual(o,mmx)}<div class="rk-v"><b>${fm(o.falta)}</b> <span class="sm">saldo em aberto · ${pctOf(o)}%</span></div></div>`).join("")||`<div class="note">Nenhum modelo com saldo em aberto de ${FBN()} neste filtro.</div>`;
+ $("prMod").innerHTML=md.map(o=>`<div class="rk ${PF.mod===o.k?"sel-row":""}" data-v="${esc(o.k)}" onclick="setPF('mod',this.dataset.v)" data-tip="${esc(FBN()+" · "+lbl(o.k)+"\nQtd. total: "+fm0(o.prog)+"\nProduzido: "+fm0(o.pro)+" ("+pctOf(o)+"%)\nFalta produzir: "+fm0(o.falta)+"\nReposição: "+fm0(o.rp))}"><div class="rk-n">${fbTag()}${esc(lbl(o.k))}</div>${dual(o,mmx)}<div class="rk-v"><b>${fm0(o.falta)}</b> <span class="sm">em aberto · ${pctOf(o)}%</span></div></div>`).join("")||`<div class="note">Nenhum modelo com saldo em aberto de ${FBN()} neste filtro.</div>`;
 
  /* Mapa Modelo × Semana (saldo em aberto) */
- const hr=prodFilter(all,"sem mod").filter(r=>r.sem&&r.falta>0),hw=[...new Set(hr.map(r=>r.sem))].sort((a,b)=>a-b),hm={},rt={},ct={};
- let hmx=0;hr.forEach(r=>{const k=r.mn+"|"+r.sem;hm[k]=(hm[k]||0)+r.falta;rt[r.mn]=(rt[r.mn]||0)+r.falta;ct[r.sem]=(ct[r.sem]||0)+r.falta;hmx=Math.max(hmx,hm[k])});
+ const hr=prodFilter(all,"sem mod").filter(r=>r.falta>0),hw=[...new Set(hr.map(r=>r.sem||0))].sort((a,b)=>(a||9999999)-(b||9999999)),hm={},rt={},ct={};
+ let hmx=0;hr.forEach(r=>{const w=r.sem||0,k=r.mn+"|"+w;hm[k]=(hm[k]||0)+r.falta;rt[r.mn]=(rt[r.mn]||0)+r.falta;ct[w]=(ct[w]||0)+r.falta;hmx=Math.max(hmx,hm[k])});
  const hmods=Object.keys(rt).sort((a,b)=>rt[b]-rt[a]),gt=hmods.reduce((a,m)=>a+rt[m],0);
- $("prHeat").innerHTML=hw.length?`<table class="heat"><thead><tr><th class="rw">Modelo ${FBN()} ↓ · Semana →</th>${hw.map(w=>`<th class="${PF.sem===w?"colsel":""}">${wkLabel(w).replace("Sem ","S")}</th>`).join("")}<th>Total</th></tr></thead><tbody>`+hmods.map(m=>`<tr><th class="rw ${PF.mod===m?"colsel":""}" style="cursor:pointer" data-m="${esc(m)}" onclick="setPF('mod',this.dataset.m)">${fbTag()}${esc(lbl(m))}</th>${hw.map(w=>{const v=hm[m+"|"+w]||0;if(!v)return`<td class="hc z">·</td>`;const a=(.12+.78*v/hmx).toFixed(2);return`<td class="hc ${a>.55?"hot":""}" style="background:rgba(56,189,248,${a})" data-tip="${esc(FBN()+" · "+lbl(m)+"\n"+wkLabel(w)+"\nSaldo em aberto: "+fm(v)+" pares")}" data-m="${esc(m)}" onclick="PF.sem=${w};PF.mod=this.dataset.m;syncPF();drawProd()">${fk(v)}</td>`}).join("")}<td class="hc" style="cursor:default"><b>${fm(rt[m])}</b></td></tr>`).join("")+`<tr><th class="rw">Total saldo em aberto ${FBN()}</th>${hw.map(w=>`<td class="hc" style="cursor:default"><b>${fk(ct[w])}</b></td>`).join("")}<td class="hc" style="cursor:default"><b>${fm(gt)}</b></td></tr></tbody></table>`:`<div class="note">Sem saldo em aberto de ${FBN()} neste filtro.</div>`;
+ $("prHeat").innerHTML=hw.length?`<table class="heat"><thead><tr><th class="rw">Modelo ${FBN()} ↓ · Semana →</th>${hw.map(w=>`<th class="${PF.sem===w?"colsel":""}" style="${w&&w<CW?"color:var(--er-tx)":""}">${w?wkLabel(w).replace("Sem ","S"):"s/sem"}</th>`).join("")}<th>Total</th></tr></thead><tbody>`+hmods.map(m=>`<tr><th class="rw ${PF.mod===m?"colsel":""}" style="cursor:pointer" data-m="${esc(m)}" onclick="setPF('mod',this.dataset.m)">${fbTag()}${esc(lbl(m))}</th>${hw.map(w=>{const v=hm[m+"|"+w]||0;if(!v)return`<td class="hc z">·</td>`;const a=(.12+.78*v/hmx).toFixed(2);return`<td class="hc ${a>.55?"hot":""}" style="background:rgba(56,189,248,${a})" data-tip="${esc(FBN()+" · "+lbl(m)+"\n"+wkLabel(w)+"\nFalta produzir: "+fm0(v)+" pares")}" data-m="${esc(m)}" onclick="if(${w})PF.sem=${w};PF.mod=this.dataset.m;syncPF();drawProd()">${fk(v)}</td>`}).join("")}<td class="hc" style="cursor:default"><b>${fm0(rt[m])}</b></td></tr>`).join("")+`<tr><th class="rw">Total falta produzir ${FBN()}</th>${hw.map(w=>`<td class="hc" style="cursor:default"><b>${fk(ct[w])}</b></td>`).join("")}<td class="hc" style="cursor:default"><b>${fm0(gt)}</b></td></tr></tbody></table>`:`<div class="note">Sem saldo em aberto de ${FBN()} neste filtro.</div>`;
  drawDet(rows,hasPed,hasOrd);
 }
 function drawDet(rows,hasPed,hasOrd){
- const box=$("prDet"),LIM=150;
- const head=(c)=>`<table class="nums"><thead><tr>${c.map((x,i)=>`<th>${x}</th>`).join("")}</tr></thead><tbody>`;
+ const box=$("prDet"),LIM=300;
+ const tot=rows.reduce((o,r)=>{o.prog+=r.prog;o.pro+=r.pro;o.falta+=r.falta;o.rp+=r.rp?r.falta:0;return o},{prog:0,pro:0,falta:0,rp:0});
+ const head=(c)=>`<table class="nums"><thead><tr>${c.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>`;
  if(PV==="det"){
   const L=rows.slice().sort((a,b)=>(a.sem||9e9)-(b.sem||9e9)||b.falta-a.falta);
-  box.innerHTML=head(["Semana","Modelo "+FBN(),"TM","Documento (pedido)","Total produzido + total em aberto","Produzido","Saldo em aberto","Avanço","Na Pré-forma"])+L.slice(0,LIM).map(r=>{const p=pctOf(r);return`<tr><td>${r.sem?wkLabel(r.sem):"—"}</td><td style="text-align:left">${fbTag()}<b>${esc(r.mod)}</b>${r.inj?` <span class="pill nu">INJETADA</span>`:""}${r.rp?` <span class="pill rp">REP</span>`:""}</td><td><span class="tm-big">${esc(r.tm)}</span></td><td>${esc(r.ped)||"—"}</td><td>${fm(r.prog)}</td><td>${fm(r.pro)}</td><td><b>${fm(r.falta)}</b></td><td><span class="stt ${pcls(p)}">${p}%</span></td><td>${r.cov?`<span class="stt ok">✔ aloc.</span>`:`<span class="stt er">✖ sem</span>`}</td></tr>`}).join("")+`</tbody></table>`+(L.length>LIM?`<div class="note">Exibindo ${LIM} de ${L.length.toLocaleString("pt-BR")} linhas — refine os filtros ou exporte o .csv.</div>`:L.length?"":`<div class="note">Nenhuma linha neste filtro.</div>`);
+  box.innerHTML=head(["Semana","Modelo "+FBN(),"TM","Documento (pedido)","Qtd. total","Produzido","Falta produzir","Avanço","Na Pré-forma"])+L.slice(0,LIM).map(r=>{const p=pctOf(r);return`<tr><td>${r.sem?wkLabel(r.sem):"—"}</td><td style="text-align:left">${fbTag()}<b>${esc(r.mod)}</b>${r.inj?` <span class="pill nu">INJETADA</span>`:""}${r.rp?` <span class="pill rp">REP</span>`:""}</td><td><span class="tm-big">${esc(r.tm)}</span></td><td>${esc(r.ped)||"—"}</td><td>${fm0(r.prog)}</td><td>${fm0(r.pro)}</td><td><b>${fm0(r.falta)}</b></td><td><span class="stt ${pcls(p)}">${p}%</span></td><td>${r.cov?`<span class="stt ok">✔ aloc.</span>`:`<span class="stt er">✖ sem</span>`}</td></tr>`}).join("")+`</tbody><tfoot><tr><td colspan="4">TOTAL GERAL DO FILTRO (${L.length.toLocaleString("pt-BR")} linhas)</td><td>${fm0(tot.prog)}</td><td>${fm0(tot.pro)}</td><td>${fm0(tot.falta)}</td><td>${pctOf(tot)}%</td><td>Rep.: ${fm0(tot.rp)}</td></tr></tfoot></table>`+(L.length>LIM?`<div class="note">Exibindo ${LIM} de ${L.length.toLocaleString("pt-BR")} linhas (o rodapé TOTAL acima já soma todas as ${L.length.toLocaleString("pt-BR")} linhas sem corte).</div>`:L.length?"":`<div class="note">Nenhuma linha neste filtro.</div>`);
   box.firstChild.style.minWidth="780px";return;
  }
  const has=PV==="ped"?hasPed:hasOrd,lab=PV==="ped"?"Documento (pedido)":"Ordem";
- if(!has){box.innerHTML=`<div class="note">A base ERP importada não traz a coluna de <b>${lab.toLowerCase()}</b>. Reimporte a Base ERP (copiando a grade com o cabeçalho que contém a coluna "${PV==="ped"?"Documento":"Ordem"}") para liberar este controle. Enquanto isso, use a visão <b>Linhas</b>.</div>`;return}
+ if(!has){box.innerHTML=`<div class="note">A base ERP importada não traz a coluna de <b>${lab.toLowerCase()}</b>. Use a visão <b>Linhas</b> ou reimporte a Base ERP.</div>`;return}
  const A=agg(rows,r=>PV==="ped"?r.ped:r.ord).sort((a,b)=>b.falta-a.falta||b.prog-a.prog);
- box.innerHTML=head([lab+" · "+FBN(),"Itens","Semanas","Total produzido + total em aberto","Produzido","Saldo em aberto","Avanço"])+A.slice(0,LIM).map(o=>{const p=pctOf(o),ws=[...o.sem].sort((a,b)=>a-b),wl=!ws.length?"—":ws.length===1?wkLabel(ws[0]):wkLabel(ws[0]).replace("Sem ","")+" → "+wkLabel(ws[ws.length-1]).replace("Sem ","");return`<tr class="clk ${PF.q===o.k?"sel-row":""}" data-q="${esc(o.k)}" onclick="setQ(this.dataset.q)"><td style="text-align:left"><b>${esc(o.k)}</b></td><td>${o.n.size}</td><td class="sm">${wl}</td><td>${fm(o.prog)}</td><td>${fm(o.pro)}</td><td><b>${fm(o.falta)}</b></td><td style="min-width:120px"><div style="display:flex;align-items:center;gap:8px">${dual(o,o.prog)}<span class="stt ${pcls(p)}">${p}%</span></div></td></tr>`}).join("")+`</tbody></table>`+(A.length>LIM?`<div class="note">Exibindo ${LIM} de ${A.length.toLocaleString("pt-BR")} — use a busca para localizar.</div>`:A.length?`<div class="note">${A.length.toLocaleString("pt-BR")} ${PV==="ped"?"documentos (pedidos)":"ordens"} · clique numa linha para ver as linhas dele.</div>`:`<div class="note">Nada neste filtro.</div>`);
- box.firstChild.style.minWidth="640px";
+ box.innerHTML=head([lab+" · "+FBN(),"Itens","Semanas","Qtd. total","Produzido","Falta produzir","Reposição","Avanço"])+A.slice(0,LIM).map(o=>{const p=pctOf(o),ws=[...o.sem].sort((a,b)=>a-b),wl=!ws.length?"—":ws.length===1?wkLabel(ws[0]):wkLabel(ws[0]).replace("Sem ","")+" → "+wkLabel(ws[ws.length-1]).replace("Sem ","");return`<tr class="clk ${PF.q===o.k?"sel-row":""}" data-q="${esc(o.k)}" onclick="setQ(this.dataset.q)"><td style="text-align:left"><b>${esc(o.k)}</b></td><td>${o.n.size}</td><td class="sm">${wl}</td><td>${fm0(o.prog)}</td><td>${fm0(o.pro)}</td><td><b>${fm0(o.falta)}</b></td><td>${o.rp?fm0(o.rp):"-"}</td><td style="min-width:120px"><div style="display:flex;align-items:center;gap:8px">${dual(o,o.prog)}<span class="stt ${pcls(p)}">${p}%</span></div></td></tr>`}).join("")+`</tbody><tfoot><tr><td>TOTAL (${A.length.toLocaleString("pt-BR")} documentos)</td><td>—</td><td>—</td><td>${fm0(tot.prog)}</td><td>${fm0(tot.pro)}</td><td>${fm0(tot.falta)}</td><td>${fm0(tot.rp)}</td><td>${pctOf(tot)}%</td></tr></tfoot></table>`+(A.length>LIM?`<div class="note">Exibindo ${LIM} de ${A.length.toLocaleString("pt-BR")} documentos (o rodapé TOTAL acima já soma 100% dos documentos).</div>`:A.length?`<div class="note">${A.length.toLocaleString("pt-BR")} ${PV==="ped"?"documentos (pedidos)":"ordens"} · clique numa linha para filtrar.</div>`:`<div class="note">Nada neste filtro.</div>`);
+ box.firstChild.style.minWidth="680px";
 }
 function exportProd(){
  const rows=prodFilter(prodRows());
  if(!rows.length){showToast("Sem dados para exportar.");return}
- const hdr=["Fabrica","Semana","Modelo","TM","Documento (pedido)","Tipo","Total produzido + total em aberto","Produzido","Saldo em aberto","% Realizado","Pre-forma alocada"];
- const L=[hdr.join(";")].concat(rows.sort((a,b)=>(a.sem||9e9)-(b.sem||9e9)).map(r=>[FBN(),r.sem||"",r.mod,r.tm,r.ped,r.rp?"Reposicao":"Normal",Math.round(r.prog),Math.round(r.pro),Math.round(r.falta),pctOf(r)+"%",r.cov?"Sim":"Nao"].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")));
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+L.join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="producao-carteira-"+(FB==="C"?"conformado":"preforma")+"-ate-"+rng().replace(/\W+/g,"")+".csv";a.click();
+ const hdr=["Fabrica","Semana","Modelo","TM","Documento (pedido)","Tipo","Qtd Total","Quantidade","Produzido","Falta Produzir (Saldo)","% Realizado","Pre-forma alocada"];
+ const L=[hdr.join(";")].concat(rows.sort((a,b)=>(a.sem||9e9)-(b.sem||9e9)).map(r=>[FBN(),r.sem||"",r.mod,r.tm,r.ped,r.rp?"Reposicao":"Producao",Math.round(r.prog),Math.round(r.qd),Math.round(r.pro),Math.round(r.falta),pctOf(r)+"%",r.cov?"Sim":"Nao"].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+L.join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="producao-carteira-"+(FB==="C"?"conformado":"preforma")+"-"+rng().replace(/\W+/g,"")+".csv";a.click();
 }
 /* Tooltip global (passar o mouse em barras/células) */
 function placeTip(x,y){const w=tip.offsetWidth,h=tip.offsetHeight;let l=x+14,t=y+14;if(l+w>innerWidth-8)l=x-w-14;if(l<8)l=8;if(t+h>innerHeight-8)t=y-h-14;if(t<8)t=8;tip.style.left=l+"px";tip.style.top=t+"px"}
