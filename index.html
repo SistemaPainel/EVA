@@ -373,6 +373,7 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
   <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
    <button class="btn btn-pri" id="mok" onclick="saveM()" disabled>Importar Dados</button>
    <button class="btn" onclick="pasteBtn()">📋 Colar da Área de Transferência</button>
+   <button class="btn btn-ok" id="btnDl" onclick="baixarSinc()">⬇ Baixar sincronismo</button>
   </div>
 
   <div id="adv" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--bd)">
@@ -394,6 +395,8 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
 
 <script>
 const DB="https://gen-lang-client-0514567939-default-rtdb.firebaseio.com";
+/* COLE AQUI o link do arquivo de sincronismo no Google Drive (compartilhado como "Qualquer pessoa com o link") */
+const LINK_SINCRONISMO="https://drive.google.com/file/d/1RJMONQPbzALyK2_fSxINRnMBRRrvDTP_/view?usp=sharing";
 const N={p:"/sinc2",c:"/sinc_conformado",e:"/sinc_erp",cmd:"/sinc_cmd"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1119,8 +1122,15 @@ function openM(k){
  $("mt").textContent=k=="erp"?"Importar Base ERP":"Alocação do Conformado (AppSheet)";
  $("mh").textContent=k=="erp"?"No ERP: copie a grid inteira (Ctrl+C) e aperte Ctrl+V aqui (pode incluir cabeçalho).":"Para colar manualmente: no AppSheet diminua o zoom (Ctrl e −), aperte Ctrl+A, Ctrl+C e depois Ctrl+V aqui.";
  $("adv").style.display=k=="conf"?"block":"none";
+ $("btnDl").classList.toggle("hid",k!="conf");
  if(k=="conf")$("bmConsole").textContent=bmCode(false);
  $("mx").focus();
+}
+function baixarSinc(){
+ const l=(LINK_SINCRONISMO||"").trim();
+ if(!l){showToast("Cole o link do Drive na constante LINK_SINCRONISMO, no início do código.",5500);return}
+ const m=l.match(/\/d\/([\w-]+)/)||l.match(/[?&]id=([\w-]+)/);
+ window.open(m?"https://drive.google.com/uc?export=download&id="+m[1]:l,"_blank");
 }
 function closeM(){$("md").classList.add("hid")}
 function htmlToTsv(html){
