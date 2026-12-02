@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Gestão de Alocação · Pré-forma × Conformado (v6)</title>
+<title>Gestão de Alocação · Pré-forma × Conformado (v7)</title>
 <style>
 :root{
  --bg:#0b0f17;--bg2:#111827;--cd:#151e2e;--cd2:#1c283d;--bd:#283548;--bd2:#384b66;
@@ -447,7 +447,7 @@ tr.clk:hover td{background:rgba(56,189,248,.06)}
  </div>
 
  <div class="rt">
-  <label class="wk-pill" title="Faixa de semanas da carteira ERP (padrão: todas as semanas da base)">📅 Semanas de <select id="fromW" onchange="setFrom(+this.value)"></select> até <select id="cutW" onchange="setCut(+this.value)"></select><button id="btnAllW" class="btn hid" style="padding:2px 7px;min-height:0;font-size:11px;border-radius:10px" type="button" onclick="resetWeeks()" title="Mostrar todas as semanas da base">Todas</button></label>
+  <label class="wk-pill" title="Filtra todos os números da Alocação Pré-forma, Carteira, Saldo, Reposição e demais abas da semana inicial até a semana final">📅 Semana inicial <select id="fromW" onchange="setFrom(+this.value)"></select> até <select id="cutW" onchange="setCut(+this.value)"></select><button id="btnAllW" class="btn hid" style="padding:2px 7px;min-height:0;font-size:11px;border-radius:10px" type="button" onclick="resetWeeks()" title="Voltar da primeira até a última semana da base">Todas</button></label>
   <button id="btnCmp" class="btn-cmp" onclick="toggleCmp()">⇄ Comparar com Conformado</button>
   <button class="btn" onclick="openM('erp')">📦 Base ERP: <b id="ei">nunca</b></button>
   <div class="sync-pill"><span class="dot" id="dot"></span><span id="sync">conectando…</span></div>
@@ -754,7 +754,7 @@ tr.clk:hover td{background:rgba(56,189,248,.06)}
 <script>
 const DB="https://gen-lang-client-0514567939-default-rtdb.firebaseio.com";
 /* COLE AQUI o link do arquivo de sincronismo no Google Drive (compartilhado como "Qualquer pessoa com o link") */
-const LINK_SINCRONISMO="https://drive.google.com/file/d/1RJMONQPbzALyK2_fSxINRnMBRRrvDTP_/view?usp=sharing";
+const LINK_SINCRONISMO="";
 const N={p:"/sinc2",c:"/sinc_conformado",e:"/sinc_erp",cmd:"/sinc_cmd"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -776,7 +776,7 @@ const STOP=new Set("FILA NIKE ASICS VEJA ADIDAS AIR CONF CONFORMADO CONFORMADA C
 
 let D={p:{maq:{},est:{}},c:{},e:{}},PS=new Set(),PM=new Set(),CS=new Set(),CM=new Set();
 let PC={},CC={},E={},R={},ML={},MT={},PRE_LOC={},CONF_CEL={};
-let TPINFO={vals:{},unk:{}},ER=[],WEEKS=[],MAXW=0,CUT=0,CUTW=0,FROM=0,FROMW=0,ERPCOLS={ped:false,ord:false,tpd:false,qt:false,qd:false},TPDV={};
+let TPINFO={vals:{},unk:{}},ER=[],WEEKS=[],MINW=0,MAXW=0,CUT=0,CUTW=0,FROM=0,FROMW=0,ERPCOLS={ped:false,ord:false,tpd:false,qt:false,qd:false},TPDV={};
 try{CUTW=+localStorage.getItem("cutW")||0;FROMW=+localStorage.getItem("fromW")||0}catch(e){}
 const rng=()=>MAXW?(FROM===CUT?wkLabel(CUT):wkLabel(FROM)+" a "+wkLabel(CUT).replace(/^Sem /,"")):"";
 let seeded=false,PA=[],RAW_PASTE="",IS_PREVIEW=false,MODE="",sortK="sd",sortD=-1,compareMode=false,gridMode=true,toastTm=null;
@@ -1088,16 +1088,22 @@ function recalc(){
  });
 
  const rowsAll=(D.e.itens||[]);
- const wset=new Set();rowsAll.forEach(r=>{if(r.sem)wset.add(r.sem)});
- WEEKS=[...wset].sort((a,b)=>a-b);MAXW=WEEKS.length?WEEKS[WEEKS.length-1]:0;
+ const wset=new Set();
+ rowsAll.forEach(r=>{const w=parseWeek(r.sem);if(w){r.sem=w;wset.add(w)}});
+ WEEKS=[...wset].sort((a,b)=>a-b);
+ MINW=WEEKS.length?WEEKS[0]:0;
+ MAXW=WEEKS.length?WEEKS[WEEKS.length-1]:0;
+ FROM=(FROMW&&WEEKS.includes(FROMW))?FROMW:MINW;
  CUT=(CUTW&&WEEKS.includes(CUTW))?CUTW:MAXW;
- FROM=(FROMW&&WEEKS.includes(FROMW))?FROMW:(WEEKS[0]||0);
- if(FROM>CUT)FROM=WEEKS[0]||0;
+ if(FROM>CUT)CUT=MAXW;
+ const isWeekFiltered=WEEKS.length>0&&(FROM>MINW||CUT<MAXW);
+ if(PF.sem&&(PF.sem<FROM||PF.sem>CUT))PF.sem=0;
+ fillCut();
  const CW=curWk();
  ER=[];
  rowsAll.forEach(r=>{
-  const k=keyOf(r.mod,r.tm),mk=nm(r.mod),tClean=sz(r.tm);
-  const inRange=!r.sem||((!FROM||r.sem>=FROM)&&(!CUT||r.sem<=CUT));
+  const k=keyOf(r.mod,r.tm),mk=nm(r.mod),tClean=sz(r.tm),rSem=parseWeek(r.sem);
+  const inRange=isWeekFiltered?(rSem>=FROM&&rSem<=CUT):true;
   if(isCR(r)){if(inRange)ER.push(r);return}
   if(inRange){
    ER.push(r);
@@ -1105,9 +1111,9 @@ function recalc(){
    const o=E[k]=E[k]||{qt:0,qd:0,sd:0,pr:0,rp:0,rpQt:0,rpPr:0,atr:0,w:0,ws:new Set()};
    o.qt+=qt;o.qd+=qd;o.sd+=sd;o.pr+=pro;
    if(rp){o.rp+=sd;o.rpQt+=qt;o.rpPr+=pro}
-   if(sd>0&&r.sem){
-    if(!o.w||r.sem<o.w)o.w=r.sem;
-    if(r.sem<CW){o.atr+=sd;o.ws.add(r.sem)}
+   if(sd>0&&rSem){
+    if(!o.w||rSem<o.w)o.w=rSem;
+    if(rSem<CW){o.atr+=sd;o.ws.add(rSem)}
    }
    if(!R[k]&&(qt>0||pro!==0||sd!==0||qd!==0))R[k]={m:r.mod,t:tClean};
   }
@@ -1116,7 +1122,7 @@ function recalc(){
  });
 
  const btnAllW=$("btnAllW");
- if(btnAllW)btnAllW.classList.toggle("hid",!(WEEKS.length&&(FROM>WEEKS[0]||CUT<MAXW)));
+ if(btnAllW)btnAllW.classList.toggle("hid",!isWeekFiltered);
 
  const ts=x=>x&&x.ts?new Date(x.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"nunca";
  $("ei").textContent=ts(D.e);
@@ -1148,13 +1154,18 @@ function toggleGrid(){
  $("btnLayout").textContent=gridMode?"⊞ Grade de Máquinas":"☰ Lista em 1 Coluna";
 }
 
-/* KPIs Superiores — Totais Unificados Pré-forma */
+/* KPIs Superiores da Alocação Pré-forma — 100% dinâmicos conforme filtro de semanas (FROM..CUT) */
 function renderKpis(){
  const ests=Object.values(D.p.est);
  const totSlots=ests.length*2;
- let usedSlots=0,pOk=0,pWn=0,pEr=0;
+ let usedSlots=0,slotsComSaldo=0,pOk=0,pWn=0,pEr=0;
  ests.forEach(e=>[[e.m1,e.t1],[e.m2,e.t2]].forEach(([m,t])=>{
-  if(m&&t){usedSlots++;const c=clsPre(m,t);if(c=="ok")pOk++;else if(c=="wn")pWn++;else if(c=="er")pEr++;}
+  if(m&&t){
+   usedSlots++;
+   const k=keyOf(m,t);
+   if(E[k]&&(E[k].sd>0||E[k].qt>0))slotsComSaldo++;
+   const c=clsPre(m,t);if(c=="ok")pOk++;else if(c=="wn")pWn++;else if(c=="er")pEr++;
+  }
  }));
  const occPct=totSlots?Math.round(usedSlots/totSlots*100):0;
 
@@ -1163,39 +1174,48 @@ function renderKpis(){
  confArr.forEach(r=>{const c=clsConf(r.mod,r.tm);if(c=="ok")cOk++;else if(c=="wn")cWn++;else cEr++;});
  const covPct=confArr.length?Math.round(cOk/confArr.length*100):0;
 
- const furosConf=[...CS].filter(k=>!PS.has(k)).length;
+ const furosKeys=[...CS].filter(k=>!PS.has(k));
+ const furosConf=furosKeys.length;
+ const furosSd=furosKeys.reduce((a,k)=>a+((E[k]&&E[k].sd>0)?E[k].sd:0),0);
+
+ let alocSd=0,alocPr=0,alocRp=0;
+ PS.forEach(k=>{if(E[k]){alocSd+=E[k].sd;alocPr+=E[k].pr;alocRp+=E[k].rp}});
+
  const CW=curWk();
- let totQt=0,totQd=0,totPr=0,totSd=0,totRp=0,totAtr=0;
+ let totQt=0,totQd=0,totPr=0,totSd=0,totRp=0,totRpQt=0,totRpPr=0,totAtr=0;
  const atrWeeks=new Set();
  ER.forEach(r=>{
   if(isCR(r))return;
-  const sd=+r.sd||0,pro=+r.pro||0,qt=rowQt(r),qd=rowQd(r);
+  const sd=+r.sd||0,pro=+r.pro||0,qt=rowQt(r),qd=rowQd(r),rSem=parseWeek(r.sem);
   totQt+=qt;totQd+=qd;totPr+=pro;totSd+=sd;
-  if(isRep(r))totRp+=sd;
-  if(sd>0&&r.sem&&r.sem<CW){totAtr+=sd;atrWeeks.add(r.sem)}
+  if(isRep(r)){totRp+=sd;totRpQt+=qt;totRpPr+=pro}
+  if(sd>0&&rSem&&rSem<CW){totAtr+=sd;atrWeeks.add(rSem)}
  });
+ const pctPre=totQt>0?Math.round(totPr/totQt*100):0;
  const totSdC=ER.filter(isCR).reduce((a,r)=>a+(+r.sd||0),0);
+ const perLbl=MAXW?rng():"geral";
 
  $("kpiBar").innerHTML=`
   <div class="kcard">
-   <div class="kl"><span>Ocupação Pré-forma</span><span>${Object.keys(D.p.maq).length} máquinas</span></div>
-   <div class="kv">${usedSlots}<span class="sm">/ ${totSlots} posições (${occPct}%)</span></div>
-   <div class="pbar"><i style="width:${occPct}%"></i></div>
+   <div class="kl"><span>Carteira PRÉ-FORMA</span><span style="color:var(--ac)">${perLbl}</span></div>
+   <div class="kv">${fm0(totQt)}<span class="sm">pares na carteira (${pctPre}% prod.)</span></div>
+   <div class="ks"><span style="color:var(--ac);font-weight:700">Produzido: ${fm0(totPr)}</span><span>Quantidade ERP: ${fm0(totQd)}</span></div>
+   <div class="pbar"><i style="width:${Math.min(100,pctPre)}%;background:var(--ok)"></i></div>
   </div>
   <div class="kcard">
-   <div class="kl"><span>Sincronismo × Cobertura</span><span>${confArr.length?covPct+"% Conf. coberto":"aguardando Conf."}</span></div>
-   <div class="kv">${CS.size?pOk:"-"}<span class="sm">${CS.size?`sinc · 🔴 ${furosConf} furos Conf`:"sem Conformado"}</span></div>
-   <div class="ks"><span style="color:var(--ok-tx)">✔ ${pOk} sinc</span><span style="color:var(--wn-tx)">⚠ ${pWn} TM dif</span><span style="color:var(--er-tx)">✖ ${pEr} fora</span></div>
+   <div class="kl"><span>Saldo em Aberto · PRÉ-FORMA</span><span style="color:var(--ac)">${perLbl}</span></div>
+   <div class="kv" style="color:var(--rp-tx)">${fm0(totSd)}<span class="sm">pares falta produzir</span></div>
+   <div class="ks"><span style="color:var(--ok-tx);font-weight:700">Alocado máq.: ${fm0(alocSd)}</span><span>Fora máq.: ${fm0(Math.max(0,totSd-alocSd))}</span>${totSdC?`<span>Conf.: ${fm0(totSdC)}</span>`:""}</div>
   </div>
   <div class="kcard">
-   <div class="kl"><span>Carteira PRÉ-FORMA (${MAXW?rng():"geral"})</span><span>Qtd. Total: ${fm0(totQt)}</span></div>
-   <div class="kv" style="color:var(--rp-tx)">${fm0(totSd)}<span class="sm">falta produzir (saldo aberto)</span></div>
-   <div class="ks"><span style="color:var(--ac);font-weight:700">Produzido: ${fm0(totPr)}</span><span>Quantidade: ${fm0(totQd)}</span></div>
+   <div class="kl"><span>Reposição & Atrasos · PRÉ-FORMA</span><span style="color:var(--ac)">${perLbl}</span></div>
+   <div class="kv" style="color:var(--rp-tx)">${fm0(totRp)}<span class="sm">pares reposição em aberto</span></div>
+   <div class="ks"><span>Total Rep.: <b>${fm0(totRpQt)}</b> · Prod.: <b>${fm0(totRpPr)}</b></span><span style="color:${totAtr>0?"var(--er-tx)":"var(--ok-tx)"};font-weight:700">Atraso (&lt;${wkLabel(CW)}): ${fm0(totAtr)} (${atrWeeks.size} sem.)</span></div>
   </div>
-  <div class="kcard">
-   <div class="kl"><span>Reposição & Atrasos · PRÉ-FORMA</span><span>ref. ${wkLabel(CW)}</span></div>
-   <div class="kv" style="color:var(--rp-tx)">${fm0(totRp)}<span class="sm">pares em reposição</span></div>
-   <div class="ks"><span style="color:${totAtr>0?"var(--er-tx)":"var(--ok-tx)"};font-weight:700">Atraso: ${fm0(totAtr)} par (${atrWeeks.size} sem.)</span>${totSdC?`<span>Conf.: ${fm0(totSdC)}</span>`:""}</div>
+  <div class="kcard" style="cursor:pointer" onclick="if(!compareMode)toggleCmp()">
+   <div class="kl"><span>Ocupação & Sincronismo</span><span>${confArr.length?covPct+"% Conf.":"s/ Conf."} · ${Object.keys(D.p.maq).length} máq.</span></div>
+   <div class="kv">${usedSlots}<span class="sm">/ ${totSlots} pos. (${slotsComSaldo} c/ demanda no período)</span></div>
+   <div class="ks"><span style="color:var(--ok-tx)">✔ ${pOk}</span><span style="color:var(--wn-tx)">⚠ ${pWn}</span><span style="color:var(--er-tx)">✖ ${pEr}</span>${CS.size?`<span style="color:var(--er-tx);font-weight:700">🔴 ${furosConf} furos (${fm0(furosSd)} par)</span>`:""}</div>
   </div>`;
 }
 
@@ -1236,16 +1256,28 @@ function slotHtml(id,e,s){
   <select class="ti ${c}" data-id="${id}" data-s="${s}" data-f="t${s}" onchange="onTmChange('${id}',${s},this)">${tmOpts(m,t)}</select>
  </div></td>`;
 }
+function maqDemHtml(id){
+ const seen=new Set();let sd=0,pr=0,rp=0;
+ Object.values(D.p.est).filter(e=>e.mq==id).forEach(e=>{
+  [[e.m1,e.t1],[e.m2,e.t2]].forEach(([m,t])=>{
+   if(!m||!t)return;
+   const k=keyOf(m,t);
+   if(!seen.has(k)&&E[k]){seen.add(k);sd+=E[k].sd;pr+=E[k].pr;rp+=E[k].rp}
+  });
+ });
+ return `<span class="pill nu" title="Saldo em aberto e produzido dos itens alocados nesta máquina nas semanas filtradas">Saldo: <b style="color:var(--tx)">${fm0(sd)}</b>${pr>0?` · Prod: ${fm0(pr)}`:""}</span>`+(rp>0?`<span class="pill rp" title="Reposição em aberto nesta máquina nas semanas filtradas">REP ${fm0(rp)}</span>`:"");
+}
 function infoHtml(e){
  const lines=[1,2].map(s=>{
   const m=e["m"+s],t=e["t"+s];if(!m||!t)return"";
   const k=keyOf(m,t),x=E[k],mc=CC[k]||0;
   const tags=[];
   if(mc)tags.push(`<span class="dem-tag conf">${mc} mtz Conf</span>`);
-  if(x&&x.sd>0)tags.push(`<span class="dem-tag">${fm(x.sd)} par</span>`);
-  if(x&&x.w)tags.push(`<span class="dem-tag">Sem ${x.w}</span>`);
-  if(x&&x.rp>0)tags.push(`<span class="dem-tag rep">REP ${fm(x.rp)}</span>`);
-  if(!tags.length)tags.push(`<span class="sm">s/ saldo em aberto Pré-forma</span>`);
+  if(x&&x.sd>0)tags.push(`<span class="dem-tag">Saldo: ${fm0(x.sd)}</span>`);
+  if(x&&x.pr>0)tags.push(`<span class="dem-tag" style="color:var(--ac)">Prod: ${fm0(x.pr)}</span>`);
+  if(x&&x.w)tags.push(`<span class="dem-tag">${wkLabel(x.w)}</span>`);
+  if(x&&x.rp>0)tags.push(`<span class="dem-tag rep">REP ${fm0(x.rp)}</span>`);
+  if(!x||(x.sd<=0&&x.pr<=0))tags.push(`<span class="sm">0 par no período</span>`);
   return `<div class="dem-line"><b style="color:var(--mu);font-size:10px">P${s}:</b>${tags.join("")}</div>`;
  }).filter(Boolean);
  return lines.join("")||`<span class="sm" style="opacity:.4">—</span>`;
@@ -1268,6 +1300,7 @@ function drawPre(){
     <span class="can-box">CANHÃO <input class="mc-inp" value="${esc(m.can)}" onchange="setM('${id}','can',this.value)"></span>
     <span class="pill nu">${used}/${ests.length*2} pos.</span>
     <span class="cnt" data-mcnt="${id}">${countsHtml(pairs,clsPre)}</span>
+    <span class="cnt" data-mdem="${id}">${maqDemHtml(id)}</span>
     <div style="margin-left:auto;display:flex;gap:4px">
      <button class="btn" style="padding:3px 8px" onclick="addE('${id}')" title="Adicionar estação">+ Est</button>
      <button class="btn" style="padding:3px 8px" onclick="delE('${id}')" title="Remover última estação">− Est</button>
@@ -1275,7 +1308,7 @@ function drawPre(){
     </div>
    </div>
    <table>
-    <thead><tr><th style="width:42px">Est.</th><th>Posição 1 (Modelo · TM)</th><th>Posição 2 (Modelo · TM)</th><th>Demanda & Conformado</th></tr></thead>
+    <thead><tr><th style="width:42px">Est.</th><th>Posição 1 (Modelo · TM)</th><th>Posição 2 (Modelo · TM)</th><th>Demanda (${MAXW?rng():"Período"}) & Conf.</th></tr></thead>
     <tbody>`+
     ests.map(([k,e])=>`<tr data-eid="${k}"><td><span class="est-num">${e.n}</span></td>${slotHtml(k,e,1)}${slotHtml(k,e,2)}<td><div class="dem-col">${infoHtml(e)}</div></td></tr>`).join("")+
    `</tbody></table></div>`;
@@ -1295,10 +1328,14 @@ function colorize(){
   if(e&&inf)inf.innerHTML=infoHtml(e);
  });
  Object.keys(D.p.maq).forEach(id=>{
-  const box=document.querySelector(`[data-mcnt="${id}"]`);if(!box)return;
-  const pairs=[];
-  Object.values(D.p.est).filter(e=>e.mq==id).forEach(e=>pairs.push([e.m1,e.t1],[e.m2,e.t2]));
-  box.innerHTML=countsHtml(pairs,clsPre);
+  const box=document.querySelector(`[data-mcnt="${id}"]`);
+  if(box){
+   const pairs=[];
+   Object.values(D.p.est).filter(e=>e.mq==id).forEach(e=>pairs.push([e.m1,e.t1],[e.m2,e.t2]));
+   box.innerHTML=countsHtml(pairs,clsPre);
+  }
+  const dem=document.querySelector(`[data-mdem="${id}"]`);
+  if(dem)dem.innerHTML=maqDemHtml(id);
  });
  renderTopCounts();
 }
@@ -2024,17 +2061,42 @@ function curWk(){
  return o>=190000?(o%100):o;
 }
 function setCurW(v){try{localStorage.setItem("curW",+v||"")}catch(e){}recalc()}
-function setFrom(v){FROMW=v;try{localStorage.setItem("fromW",v)}catch(e){}recalc()}
-function setCut(v){CUTW=v;try{localStorage.setItem("cutW",v)}catch(e){}recalc()}
+function setFrom(v){
+ const w=+v||0;
+ const curCut=(CUTW&&WEEKS.includes(CUTW))?CUTW:MAXW;
+ FROMW=(w&&w!==MINW)?w:0;
+ if(w&&curCut&&w>curCut)CUTW=0; /* se semana inicial passar da final, abre até a maior semana da base */
+ try{
+  if(FROMW)localStorage.setItem("fromW",FROMW);else localStorage.removeItem("fromW");
+  if(CUTW)localStorage.setItem("cutW",CUTW);else localStorage.removeItem("cutW");
+ }catch(e){}
+ recalc();
+}
+function setCut(v){
+ const w=+v||0;
+ const curFrom=(FROMW&&WEEKS.includes(FROMW))?FROMW:MINW;
+ CUTW=(w&&w!==MAXW)?w:0;
+ if(w&&curFrom&&w<curFrom)FROMW=(w!==MINW)?w:0; /* se semana final ficar menor que a inicial, iguala a inicial à semana escolhida */
+ try{
+  if(FROMW)localStorage.setItem("fromW",FROMW);else localStorage.removeItem("fromW");
+  if(CUTW)localStorage.setItem("cutW",CUTW);else localStorage.removeItem("cutW");
+ }catch(e){}
+ recalc();
+}
 function resetWeeks(){FROMW=0;CUTW=0;try{localStorage.removeItem("fromW");localStorage.removeItem("cutW")}catch(e){}recalc()}
 function fillCut(){
- const sel=$("cutW"),fs=$("fromW"),sig=WEEKS.join(",")+"|"+CUTW+"|"+FROMW;
- if(sel.dataset.sig===sig)return;sel.dataset.sig=sig;
- const wl=WEEKS.slice();
- fs.innerHTML=wl.length?wl.map((w,i)=>`<option value="${i?w:0}">${wkLabel(w)}${i?"":" · mín."}</option>`).join(""):`<option value="0">-</option>`;
- sel.innerHTML=wl.length?wl.slice().reverse().map((w,i)=>`<option value="${i?w:0}">${wkLabel(w)}${i?"":" · máx."}</option>`).join(""):`<option value="0">-</option>`;
- fs.value=(FROMW&&WEEKS.includes(FROMW)&&FROMW!==WEEKS[0])?String(FROMW):"0";
- sel.value=(CUTW&&WEEKS.includes(CUTW)&&CUTW!==MAXW)?String(CUTW):"0";
+ const sel=$("cutW"),fs=$("fromW");
+ if(!sel||!fs)return;
+ const wl=WEEKS.slice(),sig=wl.join(",")+"|"+FROM+"|"+CUT;
+ if(sel.dataset.sig!==sig){
+  sel.dataset.sig=sig;
+  fs.innerHTML=wl.length?wl.map((w,i)=>`<option value="${w}">${wkLabel(w)}${i===0?" · inicial":""}</option>`).join(""):`<option value="0">-</option>`;
+  sel.innerHTML=wl.length?wl.map((w,i)=>`<option value="${w}">${wkLabel(w)}${i===wl.length-1?" · final (máx.)":""}</option>`).join(""):`<option value="0">-</option>`;
+ }
+ if(wl.length){
+  fs.value=String(FROM||MINW);
+  sel.value=String(CUT||MAXW);
+ }
 }
 
 function prodRows(){
@@ -2143,7 +2205,7 @@ function drawProd(){
    <div class="hero-sub">
     <span>Base ERP: <b style="color:var(--tx)">${ts}</b></span>
     <span>${WEEKS.length?wkLabel(WEEKS[0])+" → "+wkLabel(MAXW):""}</span>
-    ${(CUT<MAXW||FROM>WEEKS[0])?`<span class="chip wn" style="cursor:pointer" onclick="resetWeeks()">Recorte manual ativo · clique p/ mostrar todas (${wkLabel(WEEKS[0])} a ${wkLabel(MAXW).replace("Sem ","")})</span>`:`<span class="chip">100% das semanas da base</span>`}
+    ${(CUT<MAXW||FROM>MINW)?`<span class="chip wn" style="cursor:pointer" onclick="resetWeeks()">Recorte manual ativo · clique p/ mostrar todas (${wkLabel(WEEKS[0])} a ${wkLabel(MAXW).replace("Sem ","")})</span>`:`<span class="chip">100% das semanas da base</span>`}
     ${nf?`<span class="chip wn">${nf} filtro${nf>1?"s":""} ativo${nf>1?"s":""}</span>`:""}
    </div>
   </div>
