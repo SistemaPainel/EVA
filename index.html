@@ -8,7 +8,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Gestão de Alocação · Pré-forma × Conformado (v10)</title>
-<style id="pgStyle">@page{size:A4 landscape;margin:8mm}</style>
+<style id="pgStyle">@page{size:A4 landscape;margin:8mm}/* ajustes v11 */
+body.vm-cmp .prog-col{display:none!important}
+body.vm-cmp .can-split{grid-template-columns:minmax(0,1fr)!important}
+body.vm-cmp .can-bar,body.vm-pre_only .can-bar{display:none!important}
+body.vm-3col .prog-col{display:none!important}
+body.vm-3col .can-split{grid-template-columns:minmax(0,1fr)!important}
+.work.three{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.work.three .mchip{min-width:0;padding:3px 4px 3px 6px}.work.three .mchip-mod{max-width:62px;font-size:10px}
+.work.three .ccard table{table-layout:fixed;width:100%}
+.work.three .rtbl-wrap{overflow-x:auto}
+.est-x{display:none;background:none;border:0;color:var(--mu);opacity:.45;cursor:pointer;font-size:11px;padding:0 3px}.est-x:hover{opacity:1;color:var(--er-tx)}body.edit .est-x{display:inline}
+body:not(.edit) .adm{display:none!important}
+</style>
 <style>
 :root{
  --bg:#090d14;--bg2:#0f1520;--cd:#141c2b;--cd2:#1a2436;--bd:#263348;--bd2:#364863;
@@ -269,7 +281,6 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
 <div id="p0">
  <div class="kpi-strip" id="kpiBar"></div>
  <div class="toolbar">
-  <div class="leg"><b>Legenda:</b><span class="leg-it"><i class="sw ok"></i> Sinc. Conf.</span><span class="leg-it"><i class="sw wn"></i> TM diff</span><span class="leg-it"><i class="sw er"></i> Sem Conf.</span><span class="leg-it"><i class="sw ac"></i> ALOC. Planilha</span></div>
   <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
    <div class="seg" title="Escolha visão individual ou comparativa">
     <button id="vm-seq" onclick="setView('seq')">📋 Só Seq.</button>
@@ -279,19 +290,19 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
     <button id="vm-cmp" onclick="setView('cmp')">⇄ Pré × Conf.</button>
     <button id="vm-3col" onclick="setView('3col')">⊞ 3 Telas</button>
    </div>
-   <div class="search-box"><input id="qAloc" placeholder="🔍 Destacar modelo, DN, cor ou TM..." oninput="applyHighlight()"><button class="search-clr" onclick="$('qAloc').value='';applyHighlight()">×</button></div>
-   <button class="btn btn-pri" onclick="openPrint()">🖨 Imprimir</button>
+   <button class="btn" id="btnEdit" onclick="toggleEdit()">✎ Editar</button><button class="btn btn-pri" onclick="openPrint()">🖨 Imprimir</button>
   </div>
  </div>
  <div id="workArea" class="work">
+  <div id="seqPane" class="pane hid"><div class="pane-hd"><div class="pane-tt">SEQUENCIAMENTO <span class="sm" style="font-weight:500">· Planilha</span></div></div><div class="pane-body"><div id="sb" class="mgrid"></div></div></div>
   <div id="prePane" class="pane">
    <div class="pane-hd">
-    <div class="pane-tt">PRÉ-FORMA <span class="sm" style="font-weight:500">· Sequenciamento × Físico</span></div><span class="cnt" id="cp"></span>
+    <div class="pane-tt">PRÉ-FORMA <span class="sm" id="preSub" style="font-weight:500">· Sequenciamento × Físico</span></div><span class="cnt" id="cp"></span>
     <span class="sync-pill" style="height:28px" id="gsPill"><span class="dot wn" id="gsDot"></span><span id="gsStatus">Planilha: conectando…</span></span>
     <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
      <button class="btn btn-sm btn-ok" id="btnSyncGs" onclick="syncSheet(true)">🔄 Atualizar Planilha</button>
-     <button class="btn btn-sm" onclick="openGsModal()">⚙ Planilha</button>
-     <button class="btn btn-sm" onclick="addM()">+ Nova Máquina</button>
+     <button class="btn btn-sm adm" onclick="openGsModal()">⚙ Planilha</button>
+     <button class="btn btn-sm adm" onclick="addM()">+ Nova Máquina</button>
      <button id="expBanner" class="btn btn-sm btn-pri hid" onclick="toggleExpand(EXP_PANE)">✕ Sair da Expansão</button>
     </div>
    </div>
@@ -545,7 +556,7 @@ function parseErp(txt,Lin){
 }
 
 /* Consolidação */
-function recalc(){
+function recalc(force){
  buildRes();PS=new Set();PM=new Set();CS=new Set();CM=new Set();PC={};CC={};E={};R={};ML={};MT={};PRE_LOC={};CONF_CEL={};
  const addMT=(mod,tm,src)=>{const mk=nm(mod),t=sz(tm);if(!mk||!t)return;(MT[mk]=MT[mk]||{c:new Set(),e:new Set()})[src].add(t)};
  activeEsts().forEach(e=>{const mName=(D.p.maq[e.mq]&&D.p.maq[e.mq].n)||e.mq;[[e.m1,e.t1],[e.m2,e.t2]].forEach(([m,t])=>{if(m&&t){const k=keyOf(m,t),tc=sz(t);PS.add(k);PM.add(nm(m));PC[k]=(PC[k]||0)+1;R[k]={m,t:tc};(PRE_LOC[k]=PRE_LOC[k]||[]).push(`${mName} (Est.${e.n})`)}})});
@@ -567,7 +578,7 @@ function recalc(){
  const ts=x=>x&&x.ts?new Date(x.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"nunca";
  $("ei").textContent=ts(D.e);$("ci").textContent="Atualizado: "+ts(D.c);
  updateCelFilter();renderKpis();
- if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#pb")))drawPre();else colorize();
+ if(force||!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#pb")))drawPre();else colorize();
  drawConf();drawPri();drawRep();drawAn();drawProd();applyHighlight();
 }
 
@@ -575,15 +586,18 @@ function applyViewState(){
  const wa=$("workArea"),cp=$("confPane");
  wa.classList.toggle("split",VIEW_MODE==="cmp"&&!EXP_PANE);wa.classList.toggle("three",VIEW_MODE==="3col"&&!EXP_PANE);
  const showConf=VIEW_MODE==="cmp"||VIEW_MODE==="3col"||VIEW_MODE==="conf_only"||EXP_PANE==="conf";
- cp.classList.toggle("hid",!showConf);
+ cp.classList.toggle("hid",!showConf);{const sp=$("seqPane");if(sp)sp.classList.toggle("hid",!(VIEW_MODE==="3col"&&!EXP_PANE))}
  ["seq","pre_only","conf_only","pre","cmp","3col"].forEach(m=>{const b=$("vm-"+m);if(b)b.classList.toggle("on",VIEW_MODE===m)});
  document.body.classList.remove("vm-seq","vm-pre_only","vm-conf_only","vm-pre","vm-cmp","vm-3col","exp-seq","exp-pre","exp-conf");
  document.body.classList.add("vm-"+VIEW_MODE);
  if(EXP_PANE)document.body.classList.add("exp-"+EXP_PANE);
+ const ps=$("preSub");if(ps)ps.textContent=({seq:"· Sequenciamento",pre_only:"· Alocação física",cmp:"· Alocação física",pre:"· Sequenciamento × Físico","3col":"· Alocação física"})[VIEW_MODE]||"";
  const eb=$("expBanner"),bc=$("btnExpConf");if(eb)eb.classList.toggle("hid",!EXP_PANE||EXP_PANE==="conf");
  if(bc)bc.textContent=EXP_PANE==="conf"?"✕ Restaurar":"⤢ Expandir";
  document.querySelectorAll(".exp-btn[data-ex]").forEach(b=>b.textContent=EXP_PANE===b.dataset.ex?"✕ Restaurar":"⤢ Expandir");
 }
+(function(){let lock=false;const ids=["seqPane","prePane","confPane"];document.addEventListener("scroll",e=>{const t=e.target;if(lock||!document.body.classList.contains("vm-3col")||!t||!t.classList||!t.classList.contains("pane-body"))return;const r=t.scrollTop/Math.max(1,t.scrollHeight-t.clientHeight);lock=true;ids.forEach(i=>{const b=document.querySelector("#"+i+" .pane-body");if(b&&b!==t)b.scrollTop=r*(b.scrollHeight-b.clientHeight)});requestAnimationFrame(()=>{lock=false})},true)})();
+function toggleEdit(){document.body.classList.toggle("edit");const b=$("btnEdit");if(b)b.classList.toggle("btn-pri",document.body.classList.contains("edit"))}
 function setView(m){VIEW_MODE=m;EXP_PANE="";applyViewState()}
 function toggleExpand(pane){EXP_PANE=EXP_PANE===pane?"":pane;applyViewState()}
 
@@ -614,30 +628,32 @@ function countsHtml(arr,fn){const c={ok:0,wn:0,er:0};arr.forEach(([m,t])=>{const
 function canAlignBadge(progRows,realSlots){const filled=realSlots.filter(s=>s.m);if(!progRows.length||!filled.length)return"";const aloc=progRows.filter(r=>/^ALOC/i.test(r.sit)),ref=aloc.length?aloc:progRows,refM=new Set(ref.map(r=>nm(r.mod)).filter(Boolean)),allM=new Set(progRows.map(r=>nm(r.mod)).filter(Boolean)),okCnt=filled.filter(s=>refM.has(nm(s.m))).length,qCnt=filled.filter(s=>allM.has(nm(s.m))).length;if(okCnt===filled.length)return`<span class="pill ok">✔ ${okCnt}/${filled.length} Prog.</span>`;if(qCnt>0)return`<span class="pill wn">⚠ ${qCnt}/${filled.length} Fila</span>`;return`<span class="pill er">✖ 0/${filled.length} Prog.</span>`}
 
 function drawPre(){
- const M=Object.entries(D.p.maq).sort((a,b)=>(a[1].o||0)-(b[1].o||0)),matchedNorms=new Set();let h="";
+ const M=Object.entries(D.p.maq).sort((a,b)=>(a[1].o||0)-(b[1].o||0)),matchedNorms=new Set();let h="",seqH="";
  for(const[id,m]of M){
   const ests=Object.entries(D.p.est).filter(([,e])=>e.mq==id).sort((a,b)=>a[1].n-b[1].n),allSlots=[],pairs=[];let used=0;
   ests.forEach(([eid,e])=>{if(e.m1&&e.t1)used++;if(e.m2&&e.t2)used++;pairs.push([e.m1,e.t1],[e.m2,e.t2]);allSlots.push({eid,estN:e.n,s:1,m:e.m1||"",t:sz(e.t1||"")},{eid,estN:e.n,s:2,m:e.m2||"",t:sz(e.t2||"")})});
   const shMaq=PROG.byNorm[normMaq(m.sh||m.n)]||null;if(shMaq)matchedNorms.add(shMaq.norm);
-  const canBlocks=[];
+  const canBlocks=[],seqParts=[];
   if(shMaq&&shMaq.canhoes.length){
-   let cur=0;shMaq.canhoes.forEach((cb,idx)=>{const take=cb.mtz>0?cb.mtz:Math.max(0,allSlots.length-cur),slice=allSlots.slice(cur,cur+take);cur+=slice.length;canBlocks.push({can:cb.can||String(idx+1),mtz:cb.mtz||slice.length,progRows:cb.rows,slots:slice,startIdx:cur-slice.length,extra:false})});
-   if(cur<allSlots.length)canBlocks.push({can:"Extra",mtz:allSlots.length-cur,progRows:[],slots:allSlots.slice(cur),startIdx:cur,extra:true});
+   const nC=shMaq.canhoes.length,tot=allSlots.length,base=Math.floor(tot/nC),rem=tot%nC;let cur=0;
+   shMaq.canhoes.forEach((cb,idx)=>{const take=base+(idx<rem?1:0),slice=allSlots.slice(cur,cur+take);cur+=take;canBlocks.push({can:cb.can||String(idx+1),mtz:slice.length,progRows:cb.rows,slots:slice,startIdx:cur-take,extra:false})});
   }else canBlocks.push({can:m.can||"1",mtz:allSlots.length,progRows:[],slots:allSlots,startIdx:0,extra:false});
-  const totMtz=shMaq?shMaq.canhoes.reduce((a,c)=>a+(c.mtz||0),0):allSlots.length;
-  h+=`<div class="mcard" data-mid="${id}"><div class="mcard-hd"><input class="mn-inp" value="${esc(m.n)}" onchange="setM('${id}','n',this.value)"><span class="can-box">MTZ <input class="mc-inp" value="${esc(m.can)}" onchange="setM('${id}','can',this.value)"></span><span class="pill nu">${used}/${allSlots.length} pos.</span><span class="cnt" data-mcnt="${id}">${countsHtml(pairs,clsPre)}</span><span class="cnt" data-mdem="${id}">${maqDemHtml(id)}</span><div style="margin-left:auto;display:flex;gap:4px"><button class="btn btn-sm" onclick="addE('${id}')">+ Est</button><button class="btn btn-sm" onclick="delE('${id}')">− Est</button><button class="btn btn-sm" style="color:var(--mu)" onclick="delM('${id}')">🗑</button></div></div><div class="mcard-body"><div class="mcard-main">`+
+  const totMtz=allSlots.length;
+  h+=`<div class="mcard" data-mid="${id}"><div class="mcard-hd"><input class="mn-inp" value="${esc(m.n)}" onchange="setM('${id}','n',this.value)"><span class="can-box">MTZ <input class="mc-inp" value="${esc(m.can)}" onchange="setM('${id}','can',this.value)"></span><span class="pill nu">${used}/${allSlots.length} pos.</span><span class="cnt" data-mcnt="${id}">${countsHtml(pairs,clsPre)}</span><span class="cnt" data-mdem="${id}">${maqDemHtml(id)}</span><div class="adm" style="margin-left:auto;display:flex;gap:4px"><button class="btn btn-sm" onclick="addE('${id}')">+ Est</button><button class="btn btn-sm" onclick="delE('${id}')">− Est</button><button class="btn btn-sm" style="color:var(--mu)" onclick="delM('${id}')">🗑</button></div></div><div class="mcard-body"><div class="mcard-main">`+
   canBlocks.map(cb=>{
    const missing=Math.max(0,(cb.mtz||0)-cb.slots.length),canLbl=cb.extra?"Extras":"Canhão "+cb.can;
    const progHtml=cb.progRows.length?`<div class="ptbl-wrap"><table class="ptbl"><thead><tr><th>Situa.</th><th>Modelo (Prog.)</th><th>DN</th><th>Cor</th><th>Tam.</th><th>Sem. Baixa</th></tr></thead><tbody>${cb.progRows.map(r=>{const isAloc=/^ALOC/i.test(r.sit);return`<tr data-prow="${esc(r.sit+" "+r.mod+" "+r.dn+" "+r.cor+" "+r.tam+" "+r.sem)}" class="${isAloc?"is-aloc":""}"><td><span class="sit-tag ${isAloc?"aloc":""}">${esc(r.sit||"—")}</span></td><td><b>${esc(r.mod||"—")}</b></td><td>${r.dn?`<span class="dn-tag">${esc(r.dn)}</span>`:`<span class="sm">—</span>`}</td><td><span class="cor-tag" title="${esc(r.cor)}">${esc(r.cor||"—")}</span></td><td><b>${esc(r.tam||"—")}</b></td><td>${sheetSemHtml(r.sem)}</td></tr>`}).join("")}</tbody></table></div>`:`<div class="sm" style="padding:14px;text-align:center">${PROG.ts?"Sem linhas na planilha.":"Carregando planilha…"}</div>`;
-   const realHtml=`<div class="rtbl-wrap"><table class="rtbl"><thead><tr><th style="width:64px">Mtz · Est.</th><th>Modelo Alocado</th><th style="width:94px">TM</th><th>Sem. Baixa (ERP)</th><th>Saldo / Conf.</th></tr></thead><tbody>${cb.slots.map((sl,idx)=>{const c=clsPre(sl.m,sl.t),mtzNo=cb.startIdx+idx+1;return`<tr data-eid="${sl.eid}" data-s="${sl.s}"><td><div class="mtz-cell"><span class="mtz-num">${mtzNo}</span><span class="est-sub">E${sl.estN}·P${sl.s}</span></div></td><td><select class="mi ${c}" data-id="${sl.eid}" data-s="${sl.s}" data-f="m${sl.s}" onchange="onModChange('${sl.eid}',${sl.s},this)">${modOpts(sl.m)}</select></td><td><select class="ti ${c}" data-id="${sl.eid}" data-s="${sl.s}" data-f="t${sl.s}" onchange="onTmChange('${sl.eid}',${sl.s},this)">${tmOpts(sl.m,sl.t)}</select></td><td class="real-sem">${realSemHtml(sl.m,sl.t)}</td><td class="real-dem">${realDemHtml(sl.m,sl.t)}</td></tr>`}).join("")}${missing>0?`<tr><td colspan="5" class="sm" style="padding:6px 10px;background:rgba(245,158,11,.08)">⚠ Faltam <b>${missing}</b> pos. no físico p/ <b>${cb.mtz} MTZ</b>. <button class="btn btn-sm" style="margin-left:6px" onclick="addE('${id}')">+ Estação</button></td></tr>`:""}</tbody></table></div>`;
+   seqParts.push(`<div class="can-sec"><div class="can-rail" title="${esc(canLbl)} · ${cb.mtz} MTZ"><span class="can-rail-txt">${esc(canLbl)}</span><span class="can-rail-mtz">${cb.mtz}<br>MTZ</span></div><div class="can-wrap">${progHtml}</div></div>`);
+   const realHtml=`<div class="rtbl-wrap"><table class="rtbl"><thead><tr><th style="width:64px">Mtz · Est.</th><th>Modelo Alocado</th><th style="width:94px">TM</th><th>Sem. Baixa (ERP)</th><th>Saldo / Conf.</th></tr></thead><tbody>${cb.slots.map((sl,idx)=>{const c=clsPre(sl.m,sl.t),mtzNo=cb.startIdx+idx+1;return`<tr data-eid="${sl.eid}" data-s="${sl.s}"><td><div class="mtz-cell"><span class="mtz-num">${mtzNo}</span><span class="est-sub">E${sl.estN}·P${sl.s}</span>${sl.s===1?`<button class="est-x" title="Remover estação ${sl.estN}" onclick="delEst('${sl.eid}')">✕</button>`:""}</div></td><td><select class="mi ${c}" data-id="${sl.eid}" data-s="${sl.s}" data-f="m${sl.s}" onchange="onModChange('${sl.eid}',${sl.s},this)">${modOpts(sl.m)}</select></td><td><select class="ti ${c}" data-id="${sl.eid}" data-s="${sl.s}" data-f="t${sl.s}" onchange="onTmChange('${sl.eid}',${sl.s},this)">${tmOpts(sl.m,sl.t)}</select></td><td class="real-sem">${realSemHtml(sl.m,sl.t)}</td><td class="real-dem">${realDemHtml(sl.m,sl.t)}</td></tr>`}).join("")}${missing>0?`<tr><td colspan="5" class="sm" style="padding:6px 10px;background:rgba(245,158,11,.08)">⚠ Faltam <b>${missing}</b> pos. no físico p/ <b>${cb.mtz} MTZ</b>. <button class="btn btn-sm" style="margin-left:6px" onclick="addE('${id}')">+ Estação</button></td></tr>`:""}</tbody></table></div>`;
    return`<div class="can-sec"><div class="can-rail" title="${esc(canLbl)} · ${cb.mtz} MTZ"><span class="can-rail-txt">${esc(canLbl)}</span><span class="can-rail-mtz">${cb.mtz}<br>MTZ</span></div><div class="can-wrap"><div class="can-bar"><span class="sm">Prog: <b>${cb.progRows.length}</b> · Físico: <b>${cb.slots.filter(s=>s.m&&s.t).length}/${cb.slots.length}</b></span><span>${canAlignBadge(cb.progRows,cb.slots)}</span></div><div class="can-split"><div class="prog-col"><div class="col-cap fix"><span>📋 Sequenciamento · Planilha (${cb.progRows.length})</span><button class="exp-btn" data-ex="seq" onclick="toggleExpand('seq')">${EXP_PANE==="seq"?"✕ Restaurar":"⤢ Expandir"}</button></div>${progHtml}</div><div class="real-col"><div class="col-cap real"><span>🏭 Pré-forma Real · Físico (${cb.slots.length})</span><button class="exp-btn" data-ex="pre" onclick="toggleExpand('pre')">${EXP_PANE==="pre"?"✕ Restaurar":"⤢ Expandir"}</button></div>${realHtml}</div></div></div></div>`;
   }).join("")+`</div><div class="m-rail" title="${esc(m.n)} · ${totMtz} MTZ"><div class="m-rail-name">${esc(m.n)}</div><div class="m-rail-sub">${totMtz}<br>MTZ</div></div></div></div>`;
+ seqH+=`<div class="mcard"><div class="mcard-hd"><b style="font-size:14.5px">${esc(m.n)}</b><span class="pill nu">${totMtz} MTZ</span></div><div class="mcard-body"><div class="mcard-main">${seqParts.join("")}</div></div></div>`;
  }
  PROG.maqs.filter(sm=>!matchedNorms.has(sm.norm)).forEach(sm=>{
   const totMtz=sm.canhoes.reduce((a,c)=>a+(c.mtz||0),0);
   h+=`<div class="mcard" style="border-style:dashed;border-color:var(--ac2)"><div class="mcard-hd"><span class="pill ac">PLANILHA</span><b style="font-size:14.5px">${esc(sm.name)}</b><span class="pill nu">${sm.canhoes.length} canhão(ões) · ${totMtz} MTZ</span><button class="btn btn-sm btn-pri" style="margin-left:auto" onclick="createMaqFromSheet('${esc(sm.norm)}')">+ Criar no Físico</button></div><div class="mcard-body"><div class="mcard-main">${sm.canhoes.map(cb=>`<div class="can-sec"><div class="can-rail"><span class="can-rail-txt">Canhão ${esc(cb.can)}</span><span class="can-rail-mtz">${cb.mtz}<br>MTZ</span></div><div class="can-wrap"><div class="ptbl-wrap"><table class="ptbl"><thead><tr><th>Situa.</th><th>Modelo (Prog.)</th><th>DN</th><th>Cor</th><th>Tam.</th><th>Sem. Baixa</th></tr></thead><tbody>${cb.rows.map(r=>`<tr data-prow="${esc(r.sit+" "+r.mod+" "+r.dn+" "+r.cor+" "+r.tam+" "+r.sem)}" class="${/^ALOC/i.test(r.sit)?"is-aloc":""}"><td><span class="sit-tag ${/^ALOC/i.test(r.sit)?"aloc":""}">${esc(r.sit||"—")}</span></td><td><b>${esc(r.mod||"—")}</b></td><td>${r.dn?`<span class="dn-tag">${esc(r.dn)}</span>`:`<span class="sm">—</span>`}</td><td><span class="cor-tag">${esc(r.cor||"—")}</span></td><td><b>${esc(r.tam||"—")}</b></td><td>${sheetSemHtml(r.sem)}</td></tr>`).join("")}</tbody></table></div></div></div>`).join("")}</div><div class="m-rail"><div class="m-rail-name">${esc(sm.name)}</div><div class="m-rail-sub">${totMtz}<br>MTZ</div></div></div></div>`;
  });
- $("pb").innerHTML=h;renderTopCounts();
+ $("pb").innerHTML=h;{const sb=$("sb");if(sb)sb.innerHTML=seqH}renderTopCounts();
 }
 function colorize(){
  document.querySelectorAll("#pb select[data-id]").forEach(el=>{const e=D.p.est[el.dataset.id];if(!e)return;const s=el.dataset.s,c=clsPre(e["m"+s],e["t"+s]);el.className=(el.classList.contains("mi")?"mi ":"ti ")+c});
@@ -650,11 +666,13 @@ function renderTopCounts(){const P=[];activeEsts().forEach(e=>P.push([e.m1,e.t1]
 function onModChange(id,s,el){let v=el.value;if(v==="__NEW__"){const nv=prompt("Modelo:");if(!nv||!nv.trim()){el.value=(D.p.est[id]&&D.p.est[id]["m"+s])||"";return}v=nv.trim().toUpperCase()}const e=D.p.est[id];if(!e)return;const oldM=e["m"+s]||"",oldT=sz(e["t"+s]||"");e["m"+s]=v;const patch={["m"+s]:v},tms=MT[nm(v)],hasOldT=v&&oldT&&tms&&(tms.c.has(oldT)||tms.e.has(oldT));if(!v||(nm(v)!==nm(oldM)&&!hasOldT)){e["t"+s]="";patch["t"+s]=""}api("PATCH",N.p+"/est/"+id,patch);const tr=el.closest("tr");if(tr){if(el.value!==v){el.innerHTML=modOpts(v);el.value=v}const tSel=tr.querySelector(`select[data-f="t${s}"]`);if(tSel){tSel.innerHTML=tmOpts(v,e["t"+s]);tSel.value=sz(e["t"+s]||"")}if(v&&!e["t"+s]&&tSel)tSel.focus()}recalc()}
 function onTmChange(id,s,el){let v=el.value;if(v==="__NEW__"){const nv=prompt("TM:");if(!nv||!nv.trim()){el.value=sz((D.p.est[id]&&D.p.est[id]["t"+s])||"");return}v=sz(nv)}const e=D.p.est[id];if(!e)return;e["t"+s]=v;api("PATCH",N.p+"/est/"+id,{["t"+s]:v});const tr=el.closest("tr");if(tr&&el.value!==v){el.innerHTML=tmOpts(e["m"+s],v);el.value=v}recalc()}
 function setM(id,f,v){D.p.maq[id][f]=v.trim();api("PATCH",N.p+"/maq/"+id,{[f]:v.trim()});recalc()}
-function addE(mid){const L=Object.values(D.p.est).filter(e=>e.mq==mid),n=Math.max(0,...L.map(e=>e.n))+1,id=mid+"_"+n,o={mq:mid,n,m1:"",t1:"",m2:"",t2:""};D.p.est[id]=o;api("PUT",N.p+"/est/"+id,o);recalc()}
-function delE(mid){const L=Object.entries(D.p.est).filter(([,e])=>e.mq==mid).sort((a,b)=>b[1].n-a[1].n);if(!L.length)return;const[k,e]=L[0];if((e.m1||e.m2)&&!confirm("Remover estação "+e.n+"?"))return;delete D.p.est[k];api("DELETE",N.p+"/est/"+k);recalc()}
+function quickRedraw(){drawPre();setTimeout(()=>recalc(true),0)}
+function addE(mid){const L=Object.values(D.p.est).filter(e=>e.mq==mid),n=Math.max(0,...L.map(e=>+e.n||0))+1;let id=mid+"_"+n;while(D.p.est[id])id=mid+"_"+n+"_"+Math.random().toString(36).slice(2,5);const o={mq:mid,n,m1:"",t1:"",m2:"",t2:""};D.p.est[id]=o;api("PUT",N.p+"/est/"+id,o);quickRedraw()}
+function delE(mid){const L=Object.entries(D.p.est).filter(([,e])=>e.mq==mid).sort((a,b)=>b[1].n-a[1].n);if(!L.length)return;const[k,e]=L[0];if((e.m1||e.m2)&&!confirm("Remover estação "+e.n+"?"))return;delete D.p.est[k];api("DELETE",N.p+"/est/"+k);quickRedraw()}
+function delEst(eid){const e=D.p.est[eid];if(!e)return;if((e.m1||e.m2)&&!confirm("Remover a estação "+e.n+" desta máquina?"))return;const mq=e.mq;delete D.p.est[eid];api("DELETE",N.p+"/est/"+eid);Object.entries(D.p.est).filter(([,x])=>x.mq==mq).sort((a,b)=>(+a[1].n||0)-(+b[1].n||0)).forEach(([k,x],i)=>{if(+x.n!==i+1){x.n=i+1;api("PATCH",N.p+"/est/"+k,{n:i+1})}});quickRedraw()}
 function addM(){const nome=prompt("Nome da máquina:","NOVA-INJ");if(!nome)return;const id="m"+Date.now().toString(36),o=Object.values(D.p.maq).reduce((a,m)=>Math.max(a,m.o||0),0)+1;D.p.maq[id]={n:nome.trim().toUpperCase(),can:"12",o};api("PUT",N.p+"/maq/"+id,D.p.maq[id]);addE(id)}
-function createMaqFromSheet(norm){const sm=PROG.byNorm[norm];if(!sm)return;const totMtz=sm.canhoes.reduce((a,c)=>a+(c.mtz||0),0)||12,nEst=Math.max(1,Math.ceil(totMtz/2)),id="m"+Date.now().toString(36),o=Object.values(D.p.maq).reduce((a,m)=>Math.max(a,m.o||0),0)+1;D.p.maq[id]={n:sm.name,can:String(totMtz),o};api("PUT",N.p+"/maq/"+id,D.p.maq[id]);for(let k=1;k<=nEst;k++){const eid=id+"_"+k,obj={mq:id,n:k,m1:"",t1:"",m2:"",t2:""};D.p.est[eid]=obj;api("PUT",N.p+"/est/"+eid,obj)}recalc();showToast(`✔ Máquina ${sm.name} criada.`)}
-function delM(mid){const m=D.p.maq[mid];if(!m)return;if(!confirm(`Excluir "${m.n}"?`))return;Object.entries(D.p.est).filter(([,e])=>e.mq==mid).forEach(([k])=>{delete D.p.est[k];api("DELETE",N.p+"/est/"+k)});delete D.p.maq[mid];api("DELETE",N.p+"/maq/"+mid);recalc()}
+function createMaqFromSheet(norm){const sm=PROG.byNorm[norm];if(!sm)return;const totMtz=sm.canhoes.reduce((a,c)=>a+(c.mtz||0),0)||12,nEst=Math.max(1,Math.ceil(totMtz/2)),id="m"+Date.now().toString(36),o=Object.values(D.p.maq).reduce((a,m)=>Math.max(a,m.o||0),0)+1;D.p.maq[id]={n:sm.name,can:String(totMtz),o};api("PUT",N.p+"/maq/"+id,D.p.maq[id]);for(let k=1;k<=nEst;k++){const eid=id+"_"+k,obj={mq:id,n:k,m1:"",t1:"",m2:"",t2:""};D.p.est[eid]=obj;api("PUT",N.p+"/est/"+eid,obj)}quickRedraw();showToast(`✔ Máquina ${sm.name} criada.`)}
+function delM(mid){const m=D.p.maq[mid];if(!m)return;if(!confirm(`Excluir "${m.n}"?`))return;Object.entries(D.p.est).filter(([,e])=>e.mq==mid).forEach(([k])=>{delete D.p.est[k];api("DELETE",N.p+"/est/"+k)});delete D.p.maq[mid];api("DELETE",N.p+"/maq/"+mid);quickRedraw()}
 
 function updateCelFilter(){const sel=$("celFilter"),cur=sel.value,cels=[...new Set((D.c.itens||[]).map(r=>r.cel))].sort((a,b)=>a-b);sel.innerHTML=`<option value="">Todas (${cels.length})</option>`+cels.map(c=>`<option value="${esc(c)}"${c===cur?" selected":""}>Célula ${esc(c)}</option>`).join("")}
 function getCellsGrouped(){const cells={};(D.c.itens||[]).forEach(r=>{const c=r.cel;if(!cells[c])cells[c]={cel:c,sts:{},tot:0,ok:0,wn:0,er:0};const g=cells[c];if(!g.sts[r.est])g.sts[r.est]={est:+r.est,m:[]};g.sts[r.est].m[r.mtz-1]=r;g.tot++;const st=clsConf(r.mod,r.tm);if(st=="ok")g.ok++;else if(st=="wn")g.wn++;else g.er++});return Object.values(cells).sort((a,b)=>a.cel-b.cel)}
@@ -878,3 +896,4 @@ syncSheet(false);
 </script>
 </body>
 </html>
+
