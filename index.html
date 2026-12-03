@@ -464,12 +464,12 @@ async function fetchGviz(cfg){
  try{const r=await fetch(base+"&tqx=out:json");if(!r.ok)throw new Error("HTTP "+r.status);const txt=await r.text(),s=txt.indexOf("setResponse(");if(s<0)throw new Error("Inválido");const j=JSON.parse(txt.slice(s+12,txt.lastIndexOf(")")));if(j.status==="error")throw new Error((j.errors&&j.errors[0]&&j.errors[0].detailed_message)||"Erro");return j}
  catch(e){const j=await fetchGvizJsonp(base);if(j&&j.status==="error")throw new Error((j.errors&&j.errors[0]&&j.errors[0].detailed_message)||"Erro");return j}
 }
-function setGsUi(ok,txt,warn){const d=$("gsDot"),s=$("gsStatus"),ci=$("ctxGsInfo");if(d)d.className="dot "+(ok?"on":warn?"wn":"");if(s)s.textContent=txt;if(ci)ci.textContent=PROG.ts?`Planilha: ${PROG.maqs.length} máq. · ${PROG.rowsCount} itens (${new Date(PROG.ts).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})})`:""}
+function setGsUi(ok,txt,warn){const d=$("gsDot"),s=$("gsStatus"),ci=$("ctxGsInfo");if(d)d.className="dot "+(ok?"on":warn?"wn":"");if(s)s.textContent=txt;if(ci)ci.textContent=PROG.ts?`Prog: ${PROG.maqs.length} máq. · ${PROG.rowsCount} itens (${new Date(PROG.ts).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})})`:""}
 async function syncSheet(manual){
- if(gsBusy)return;gsBusy=true;const btn=$("btnSyncGs");if(manual&&btn){btn.disabled=true;btn.textContent="⏳ Lendo…"}setGsUi(false,"Planilha: atualizando…",true);
+ if(gsBusy)return;gsBusy=true;const btn=$("btnSyncGs");if(manual&&btn){btn.disabled=true;btn.textContent="⏳ Lendo…"}setGsUi(false,"Prog: atualizando…",true);
  try{const j=await fetchGviz(GS_CFG),tbl=j&&j.table;if(!tbl||!tbl.rows)throw new Error("Sem linhas");PROG=Object.assign({ts:Date.now(),err:""},parseSheetTable(tbl.rows));try{localStorage.setItem("gsSnap",JSON.stringify({ts:PROG.ts,maqs:PROG.maqs,rowsCount:PROG.rowsCount}))}catch(e){}setGsUi(true,`Planilha: ${PROG.maqs.length} máq. · ${new Date(PROG.ts).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}`);if(manual)showToast(`✔ Planilha atualizada: ${PROG.maqs.length} máquinas.`);if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#pb")))drawPre()}
- catch(err){PROG.err=err.message||"Erro";setGsUi(false,"Planilha: erro");if(manual)showToast("⚠ Erro planilha: "+PROG.err,5500)}
- finally{gsBusy=false;if(btn){btn.disabled=false;btn.textContent="🔄 Atualizar Planilha"}}
+ catch(err){PROG.err=err.message||"Erro";setGsUi(false,"Prog PCP: erro");if(manual)showToast("⚠ Erro planilha: "+PROG.err,5500)}
+ finally{gsBusy=false;if(btn){btn.disabled=false;btn.textContent="🔄 Atualizar Prog"}}
 }
 function startGsAuto(){if(gsTimer){clearInterval(gsTimer);gsTimer=null}const s=+GS_CFG.autoSec||0;if(s>0)gsTimer=setInterval(()=>{if(!document.hidden)syncSheet(false)},s*1000)}
 function openGsModal(){$("gsUrl").value="https://docs.google.com/spreadsheets/d/"+GS_CFG.id+"/edit"+(GS_CFG.gid?"#gid="+GS_CFG.gid:"");$("gsTab").value=GS_CFG.tab||"";$("gsAuto").value=String(GS_CFG.autoSec!=null?GS_CFG.autoSec:30);const ts=PROG.ts?new Date(PROG.ts).toLocaleString("pt-BR"):"nunca";$("gsDiag").innerHTML=PROG.err?`<span style="color:var(--er-tx)">✖ Erro: ${esc(PROG.err)}</span>`:`✔ Última leitura: <b>${ts}</b> · <b>${PROG.maqs.length}</b> máq. · <b>${PROG.rowsCount}</b> linhas.`;$("gsmd").classList.remove("hid")}
