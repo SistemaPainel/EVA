@@ -33,6 +33,163 @@ body:not(.edit) .adm{display:none!important}
  --inj:#a855f7;--inj-bg:#2a1242;--inj-tx:#d8b4fe;
  --s1:#338ced;--s2:#e76624;
 }
+/* ===== Tema claro · padrão é escuro (cinza suave estilo iOS, sem branco puro) ===== */
+body.theme-light{--bg:#F2F2F7;--bg2:#FFFFFF;--cd:#FFFFFF;--cd2:#F5F5F7;--bd:#E5E5EA;--bd2:#D1D1D6;--tx:#1C1C1E;--mu:#6E6E73;--ac:#007AFF;--ac2:#0A84FF;--ok:#248A3D;--ok-bg:#E4F5E9;--ok-tx:#1E7A33;--wn:#B25E00;--wn-bg:#FFF3DF;--wn-tx:#92510A;--er:#D70015;--er-bg:#FDECEA;--er-tx:#C4000F;--rp:#7A3DB5;--rp-bg:#F6EAFB;--rp-tx:#6B21A8;--amo:#8A6100;--amo-bg:#FFF7D6;--amo-tx:#7A5200;--inj:#7A3DB5;--inj-bg:#F6EAFB;--inj-tx:#6B21A8}
+body.theme-light{background:#F2F2F7}
+body.theme-light header{background:#FFFFFF;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+body.theme-light select option,body.theme-light select optgroup{background:#fff;color:#1C1C1E}
+body.theme-light select,body.theme-light input{background:#fff;border-color:#D1D1D6}
+body.theme-light .ctx-bar{background:#FFFFFF}
+body.theme-light .toolbar{background:#FFFFFF}
+body.theme-light .tabs{background:#E9E9EE;border-color:transparent}
+body.theme-light .tabs button{color:#6E6E73}
+body.theme-light .tabs button.on{background:#fff;color:#007AFF;border-color:transparent;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+body.theme-light .seg{background:#E9E9EE;border-color:transparent}
+body.theme-light .seg button.on{background:#fff;color:#1C1C1E;border-color:transparent;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+body.theme-light .mseg{background:#E9E9EE;border-color:transparent}
+body.theme-light .mseg button.on{background:#007AFF;color:#fff}
+body.theme-light .btn{background:#F5F5F7;border-color:#D1D1D6;color:#1C1C1E}
+body.theme-light .btn:hover{border-color:#007AFF;background:#fff}
+body.theme-light .btn-pri{background:#007AFF;border-color:#007AFF;color:#fff}
+body.theme-light .btn-pri:hover{background:#0A84FF}
+body.theme-light .sync-pill{background:#F5F5F7;border-color:#E5E5EA}
+body.theme-light .wk-grp{background:#F5F5F7;border-color:#E5E5EA}
+body.theme-light .wk-grp select{color:#007AFF;background:#fff}
+body.theme-light .pane{background:#fff;border-color:#E5E5EA}
+body.theme-light .pane-hd{background:#F5F5F7}
+body.theme-light .scard{background:#fff;border-color:#E5E5EA}
+body.theme-light .scard-hd{background:#F5F5F7}
+body.theme-light .kcard{background:#fff;border-color:#E5E5EA;box-shadow:0 1px 2px rgba(28,28,30,.04)}
+body.theme-light .mcard{background:#fff;border-color:#D1D1D6}
+body.theme-light .mcard-hd{background:#F5F5F7}
+body.theme-light .ccard{background:#fff;border-color:#D1D1D6}
+body.theme-light .ccard-hd{background:#F5F5F7}
+body.theme-light .prog-col{background:#FAFAFC}
+body.theme-light .real-col{background:#fff}
+body.theme-light .can-rail{background:#F5F5F7}
+body.theme-light .can-rail-txt{color:#007AFF}
+body.theme-light .can-rail-mtz{background:rgba(0,122,255,.10);border-color:rgba(0,122,255,.30);color:#007AFF}
+body.theme-light .can-bar{background:#FAFAFC}
+body.theme-light .col-cap{background:#F5F5F7}
+body.theme-light .col-cap.fix{color:#007AFF}
+body.theme-light .col-cap.real{color:#248A3D}
+body.theme-light th{background:#F5F5F7}
+body.theme-light .sticky-hd thead th{background:#F5F5F7}
+body.theme-light .ptbl th,body.theme-light .rtbl th{background:#FAFAFC}
+body.theme-light .bt th{background:#F5F5F7}
+body.theme-light .bt tr:hover td{background:#F5F5F7}
+body.theme-light .at-t th{background:#F5F5F7}
+body.theme-light .at-bar{background:#E9E9EE}
+body.theme-light .sq-q{background:#FAFAFC}
+body.theme-light .mb{background:#fff}
+body.theme-light .heat th.rw{background:#F5F5F7}
+body.theme-light .heat td.hc.z{color:#8E8E93}
+body.theme-light .mx .mx-m,body.theme-light .mx .mx-t,body.theme-light .mx .mx-c{background:#F5F5F7}
+body.theme-light .mx .mx-mq{background:rgba(0,122,255,.10);color:#007AFF}
+body.theme-light .mx td.mx-a{background:#007AFF;color:#fff}
+body.theme-light .mx td.mx-b{background:#34C759;color:#fff}
+body.theme-light .mx td.mx-p{background:#E9E9EE;color:#6E6E73}
+body.theme-light .mx td i{color:rgba(255,255,255,.85)}
+body.theme-light .mxl.a{background:#007AFF;color:#fff;border-color:#007AFF}
+body.theme-light .mxl.b{background:#34C759;color:#fff;border-color:#34C759}
+body.theme-light .mxl.p{background:#E9E9EE;color:#6E6E73;border-color:#E5E5EA}
+body.theme-light .pl-P{background:rgba(0,122,255,.12);color:#005FCC;border-color:rgba(0,122,255,.35)}
+body.theme-light .pl-C{background:#FFF1E0;color:#9A3412;border-color:#F5CBA8}
+body.theme-light .pl-c.n{background:#E9E9EE;color:#6E6E73}
+body.theme-light .pl-hC{color:#C2410C}
+body.theme-light .mchip{background:#fff;border-color:#E5E5EA}
+body.theme-light .mchip.ok{background:#E4F5E9;border-color:#BFE6C8}
+body.theme-light .mchip.wn{background:#FFF3DF;border-color:#F5D9A8}
+body.theme-light .mchip.er{background:#FDECEA;border-color:#F5C6C2}
+body.theme-light .mchip-tm{background:rgba(0,122,255,.10);color:#007AFF}
+body.theme-light .mchip.ok .mchip-tm{background:rgba(36,138,61,.14);color:#1E7A33}
+body.theme-light .mchip.wn .mchip-tm{background:rgba(178,94,0,.12);color:#92510A}
+body.theme-light .mchip.er .mchip-tm{background:rgba(215,0,21,.10);color:#C4000F}
+body.theme-light .posto-pill{background:rgba(0,122,255,.10);color:#007AFF}
+body.theme-light .cel-badge{color:#fff}
+body.theme-light .chip.on{color:#fff}
+body.theme-light .pill.ac{background:rgba(0,122,255,.10);color:#007AFF;border-color:rgba(0,122,255,.35)}
+body.theme-light .wk-bdg.ok{background:#E4F5E9;color:#1E7A33}
+body.theme-light .wk-bdg.wn{background:#FFF3DF;color:#92510A}
+body.theme-light .wk-bdg.er{background:#FDECEA;color:#C4000F}
+body.theme-light .sit-tag.aloc{background:rgba(0,122,255,.10);border-color:#007AFF;color:#005FCC}
+body.theme-light .fbt.P{background:#E5F0FB;color:#005FCC;border-color:#BFD9F5}
+body.theme-light .fbt.C{background:#FFF1E0;color:#9A3412;border-color:#F5CBA8}
+body.theme-light .fbt.I{background:#F6EAFB;color:#6B21A8;border-color:#DDC2F0}
+body.theme-light .est-num{background:#F5F5F7}
+body.theme-light .dn-tag{color:#3A3A3C}
+body.theme-light .hero{background:linear-gradient(135deg,#EAF2FB,#DDEAF8);border-color:#D6E4F2}
+body.theme-light .hero-k{color:#007AFF}
+body.theme-light .hero-wk{color:#1C1C1E}
+body.theme-light .hero-sub{color:#6E6E73}
+body.theme-light .hchip{background:rgba(0,122,255,.10);color:#007AFF}
+body.theme-light .hchip.wn{background:#FFF3DF;color:#92510A}
+body.theme-light .b-hero{background:#fff;border-color:#E5E5EA}
+body.theme-light .b-hero h2{color:#1C1C1E}
+body.theme-light .b-hero p{color:#6E6E73}
+body.theme-light .sec-ban{background:#fff;border-color:#E5E5EA}
+body.theme-light .sec-ban h2{color:#1C1C1E}
+body.theme-light .sec-ban .sub{color:#6E6E73}
+body.theme-light .cov .tr{background:#E9E9EE}
+body.theme-light .cov .tr:after{border-left-color:rgba(0,0,0,.25)}
+body.theme-light .vd.b{background:#E5F0FB;color:#005FCC}
+body.theme-light .cal-d.wknd{background:#E9E9EE}
+body.theme-light .hist-item.on{background:rgba(0,122,255,.10);border-color:#007AFF}
+body.theme-light .popt.on{background:#EAF2FB}
+body.theme-light .ring-sm svg circle:first-of-type{stroke:rgba(28,28,30,.10)}
+body.theme-light ::-webkit-scrollbar-track{background:#F2F2F7}
+body.theme-light ::-webkit-scrollbar-thumb{background:#C7C7CC}
+@media(max-width:820px){body.theme-light .tabs{background:rgba(255,255,255,.97)}}
+/* ===== Chão de fábrica mais limpo ===== */
+.m-rail{display:none!important}
+.kpi-strip{gap:8px;padding:8px 14px 2px}
+.kcard{padding:8px 12px}
+.kcard .kv{font-size:20px}
+.toolbar{padding:6px 14px}
+.work{gap:10px;padding:8px 14px}
+.pane-hd{padding:7px 12px}
+.pane-body{padding:8px}
+.mgrid{gap:10px}
+.mcard-hd{padding:6px 10px;gap:6px}
+.can-rail{width:22px}
+.can-rail-txt{font-size:9px}
+.can-bar{padding:3px 10px}
+.ccard-hd{padding:6px 10px}
+.ctx-bar{padding:5px 14px}
+.mcard{box-shadow:0 1px 2px rgba(0,0,0,.18)}
+body.theme-light .mcard{box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.pane-tt{font-size:13px}
+/* ===== Tela inicial: Visualizador × Analista ===== */
+#gate{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:16px;overflow:auto}
+.gate-wrap{width:min(560px,100%)}
+.gate-card{background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:28px 24px 18px;box-shadow:0 16px 48px rgba(0,0,0,.22);text-align:left}
+body.theme-light .gate-card{box-shadow:0 16px 40px rgba(28,28,30,.12)}
+.gate-head{text-align:center;margin-bottom:20px}
+.gate-logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#0891b2,#22d3ee);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#03121e;margin-bottom:12px}
+.gate-head h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.2px}
+.gate-head p{margin:6px 0 0;color:var(--mu);font-size:13px}
+.gate-list{display:flex;flex-direction:column;gap:10px}
+.gate-row{display:flex;align-items:center;gap:12px;width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;font-family:inherit;color:var(--tx);text-align:left}
+button.gate-row{cursor:pointer;transition:.15s}
+button.gate-row:hover{border-color:var(--ac)}
+.gate-ic{width:40px;height:40px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.gate-ic.v{background:rgba(10,132,255,.12);color:#0A84FF}
+.gate-ic.a{background:rgba(8,145,178,.12);color:#0891b2}
+.gate-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gate-tx b{font-size:14.5px}
+.gate-tx span{font-size:12.5px;color:var(--mu);line-height:1.4}
+.gate-ch{margin-left:auto;font-size:24px;line-height:1;color:var(--mu);font-weight:300}
+.gate-pass{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.gate-pass input{height:40px;font-size:14px}
+.gate-pass .btn{height:40px;justify-content:center}
+.gate-err{color:var(--er-tx);font-size:12px;font-weight:700;min-height:16px;text-align:center}
+.gate-foot{margin-top:14px;text-align:center}
+.gate-theme{background:none;border:0;color:var(--mu);cursor:pointer;font-size:12.5px;font-weight:700;font-family:inherit}
+.gate-theme:hover{color:var(--tx)}
+body.role-viewer .no-viewer{display:none!important}
+body.role-viewer #t1,body.role-viewer #t2,body.role-viewer #t3,body.role-viewer #t4,body.role-viewer #t5{display:none!important}
+body.role-viewer .pre-chip{cursor:default!important}
+body.role-viewer .mn-inp,body.role-viewer .mc-inp{pointer-events:none;border-color:transparent;background:transparent}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--tx);font:13px/1.4 "Inter","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;touch-action:manipulation;overflow-x:hidden;background:#060a12}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#2b3b55;border-radius:4px}
@@ -286,6 +443,9 @@ th{background:#090f19;font-size:10.5px;text-transform:uppercase;letter-spacing:.
 .sq-pool-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:var(--cd2);cursor:pointer;flex-wrap:wrap}
 .sq-pool{min-height:70px;padding:8px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:7px;max-height:260px;overflow:auto;border-top:1px solid var(--bd)}
 .sq-pool.over{border-color:var(--ac);background:rgba(34,211,238,.06)}
+.sq-pool-grp{grid-column:1/-1}
+.sq-pool-grp-hd{display:flex;align-items:center;gap:8px;padding:5px 8px;background:var(--bg);border:1px solid var(--bd);border-radius:8px 8px 0 0;font-size:12px}
+.sq-pool-grp-bd{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:7px;padding:7px;border:1px solid var(--bd);border-top:0;border-radius:0 0 8px 8px;background:var(--bg2)}
 .sq-pool .sqb{width:100%!important;min-width:0!important;white-space:normal}
 
 .sq-dual{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
@@ -397,10 +557,63 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
 #printArea .mx td.mx-p{background:#e5e7eb;color:#6b7280}#printArea .mx td.mx-late{outline:2px solid #e11d48;outline-offset:-2px;box-shadow:none!important}
 #printArea .mx td.mx-tot,#printArea .mx tr.mx-tr td{background:#e5e7eb;color:#111}#printArea .mx td i{color:#e0f2fe}#printArea .mx sup{color:#fde047}
 #printArea .mx-lg{margin-top:5px;color:#111}#printArea .mxl.a{background:#2f6fb5;color:#fff;border:0}#printArea .mxl.b{background:#43a62f;color:#fff;border:0}#printArea .mxl.p{background:#e5e7eb;color:#555;border:0}#printArea .mxl.l{background:#fff;color:#111;border:2px solid #e11d48}#printArea .mxl.n{color:#111}
+/* ===== v16/v17: gestão visual da Pré, loading ===== */
+.mcard-occ{width:84px;height:8px;background:var(--bg);border-radius:5px;overflow:hidden;flex:none}
+.mcard-occ i{display:block;height:100%;border-radius:5px;background:var(--ac)}
+.mcard-occ i.ok{background:var(--ok)}
+.mcard-occ i.wn{background:var(--wn)}
+.mcard-occ i.low{background:var(--bd2)}
+.mchip.pre-chip.empty{border-style:dashed;opacity:.8}
+.mchip.pre-chip.empty:hover{border-color:var(--ac);opacity:1}
+.sq-leg .lg-man{border:1.5px dashed #fde047;color:#fde047}
+.sq-leg .lg-sw{box-shadow:inset 0 0 0 2px #f59e0b;color:#f59e0b}
+#bootLoad{position:fixed;inset:0;z-index:600;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:16px}
+#bootLoad.hid{display:none}
+.bl-card{width:min(340px,92vw);text-align:center}
+.bl-logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#0891b2,#22d3ee);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#03121e;margin-bottom:12px}
+.bl-tt{font-size:17px;font-weight:900;margin-bottom:14px}
+.bl-bar{height:8px;background:var(--bg2);border:1px solid var(--bd);border-radius:6px;overflow:hidden}
+.bl-bar i{display:block;height:100%;width:8%;background:var(--ac);border-radius:6px;transition:width .25s}
+.bl-tx{margin-top:10px;font-size:12.5px;color:var(--mu);font-weight:600;min-height:16px}
+body.theme-light .sq-q{background:#F5F5F7;background-image:repeating-linear-gradient(90deg,transparent 0 var(--wk),rgba(0,0,0,.06) var(--wk) calc(var(--wk) + 1px))}
+body.theme-light .vd.g{background:#E9E9EE;color:#6E6E73}
+body.theme-light .sq-leg .lg-man{border-color:#B45309;color:#B45309}
+body.theme-light .sq-leg .lg-sw{box-shadow:inset 0 0 0 2px #D97706;color:#B45309}
 </style>
 </head>
 
 <body>
+
+<div id="bootLoad"><div class="bl-card"><div class="bl-logo">346</div><div class="bl-tt">EVA Sync 346</div><div class="bl-bar"><i id="blFill"></i></div><div class="bl-tx" id="blTx">Conectando ao banco…</div></div></div>
+
+<div id="gate">
+ <div class="gate-wrap">
+  <div class="gate-card">
+   <div class="gate-head">
+    <div class="gate-logo">346</div>
+    <h1>EVA Sync 346</h1>
+    <p>Chão de fábrica · Plano de prensa · Programação · Carteira</p>
+   </div>
+   <div class="gate-list">
+    <button class="gate-row" onclick="enterRole('viewer')">
+     <span class="gate-ic v"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+     <span class="gate-tx"><b>Visualizador</b><span>Só o Chão de Fábrica, para acompanhar a produção. Leitura, sem edição.</span></span>
+     <span class="gate-ch">›</span>
+    </button>
+    <div class="gate-row">
+     <span class="gate-ic a"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+     <span class="gate-tx"><b>Analista / Editor</b><span>Todas as abas, com edição. Digite a senha abaixo.</span></span>
+    </div>
+    <div class="gate-pass">
+     <input id="gatePass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Senha do analista" onkeydown="if(event.key==='Enter')enterRole('analyst')">
+     <button class="btn btn-pri" onclick="enterRole('analyst')">Entrar como analista</button>
+     <div class="gate-err" id="gateErr"></div>
+    </div>
+   </div>
+   <div class="gate-foot"><button class="gate-theme" onclick="toggleTheme()">Alternar tema claro / escuro</button></div>
+  </div>
+ </div>
+</div>
 
 <header>
  <div class="brand"><div class="brand-ic">346</div><div><div class="brand-tt">EVA SYNC 346 · CHÃO DE FÁBRICA</div><div class="brand-sb">Pré-forma × EVA Conformado · Plano de Prensa &amp; Programação</div></div></div>
@@ -413,7 +626,9 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
   <button id="t1" onclick="tab(1)"><span class="l-long">Balanço &amp; Matrizes</span><span class="l-short">Balanço</span></button>
  </div>
  <div class="rt">
-  <button class="btn btn-pri" onclick="openM('b346')">Base 346: <b id="bi">nunca</b></button>
+  <button class="btn" id="themeBtn" onclick="toggleTheme()" title="Alternar entre tema escuro e claro">☀️ Claro</button>
+  <button class="btn hid" id="roleBtn" onclick="showGate()" title="Voltar à tela inicial">⇄ Perfil</button>
+  <button class="btn btn-pri no-viewer" onclick="openM('b346')">Base 346: <b id="bi">nunca</b></button>
   <div class="sync-pill"><span class="dot" id="dot"></span><span id="sync">conectando…</span></div>
  </div>
 </header>
@@ -440,7 +655,7 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
     <button id="vm-cmp" onclick="setView('cmp')">Pré × Conf.</button>
     <button id="vm-3col" onclick="setView('3col')">3 Telas</button>
    </div>
-   <button class="btn" id="btnEdit" onclick="toggleEdit()">✎ Editar</button><button class="btn btn-pri" onclick="openPrint()">Imprimir</button>
+   <button class="btn no-viewer" id="btnEdit" onclick="toggleEdit()">✎ Editar</button><button class="btn btn-pri" onclick="openPrint()">Imprimir</button>
   </div>
  </div>
  <div id="workArea" class="work">
@@ -450,7 +665,8 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
     <div class="pane-tt">PRÉ-FORMA <span class="sm" id="preSub" style="font-weight:500">· Sequenciamento × Físico</span></div><span class="cnt" id="cp"></span>
     <span class="sync-pill" style="height:27px" id="gsPill"><span class="dot wn" id="gsDot"></span><span id="gsStatus">Planilha: conectando…</span></span>
     <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
-     <button class="btn btn-sm btn-ok" id="btnSyncGs" onclick="syncSheet(true)">Atualizar Prog</button>
+     <select id="preMaqFilter" onchange="drawPre()" style="height:27px;padding:2px 8px;font-size:12px" title="Filtrar por máquina da Pré-forma"><option value="">Todas as máquinas</option></select>
+     <button class="btn btn-sm btn-ok no-viewer" id="btnSyncGs" onclick="syncSheet(true)">Atualizar Prog</button>
      <button class="btn btn-sm adm" onclick="openGsModal()">Prog Set</button>
      <button class="btn btn-sm adm" onclick="addM()">+ Nova Máquina</button>
      <button id="expBanner" class="btn btn-sm btn-pri hid" onclick="toggleExpand(EXP_PANE)">Sair da Expansão</button>
@@ -464,8 +680,8 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
     <div style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
      <select id="celFilter" onchange="drawConf()" style="height:27px;padding:2px 8px;font-size:12px"><option value="">Todas as células</option></select>
      <label class="btn btn-sm" style="cursor:pointer"><input type="checkbox" id="confOnlyGap" onchange="drawConf()" style="margin:0;height:auto"> Só furos</label>
-     <button id="btnSyncConf" class="btn btn-sm btn-ok" onclick="requestConfSync()">Atualizar</button>
-     <button class="btn btn-sm" onclick="openM('conf')">Script</button>
+     <button id="btnSyncConf" class="btn btn-sm btn-ok no-viewer" onclick="requestConfSync()">Atualizar</button>
+     <button class="btn btn-sm no-viewer" onclick="openM('conf')">Script</button>
      <button class="exp-btn" id="btnExpConf" onclick="toggleExpand('conf')">Expandir</button>
     </div>
    </div>
@@ -488,7 +704,7 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
   <label class="hid">Situação<select id="balSit" onchange="BAL_F.sit=this.value;drawBal()"><option value=""></option><option value="crit"></option><option value="limite"></option><option value="ok"></option><option value="folga"></option><option value="so_pre"></option></select></label>
   <label>Matriz livre na Pré<select id="balDisp" onchange="BAL_F.disp=this.value;drawBal()"><option value="">Todas</option><option value="livre">Tem matriz livre</option><option value="cheio">100% em uso</option></select></label>
   <label>Dias / semana<select id="balDias" onchange="BAL_F.dias=+this.value;setBalDias(this.value)"><option value="5">5</option><option value="5.68" selected>5,68</option><option value="6">6</option></select></label>
-  <label class="grow">Buscar<input id="balQ" type="search" placeholder="Modelo, construção, tamanho, máquina ou célula…" oninput="BAL_F.q=this.value;drawBal()"></label>
+  <label class="grow">Buscar<input id="balQ" type="search" placeholder="Modelo, construção, tamanho, máquina ou célula…" oninput="deb('bal',()=>{BAL_F.q=this.value;drawBal()})"></label>
   <label style="flex-direction:row;align-items:center;gap:6px;padding-bottom:6px;cursor:pointer"><input type="checkbox" id="balOnlyAloc" checked onchange="setBalOnlyAloc(this.checked)" style="height:auto;min-width:0"> Só alocados</label>
   <button class="btn" onclick="resetBalFilters();setSit('')">Limpar</button>
  </div>
@@ -578,7 +794,7 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
   <label>Tipo Ordem<select id="repOrd" onchange="REP_F.ord=this.value;drawRep()"></select></label>
   <label>Alocação Física<select id="repAloc" onchange="REP_F.aloc=this.value;drawRep()"><option value="">Todas</option><option value="sem">Sem máquina/célula</option><option value="com">Alocadas</option><option value="livre">Com matriz livre no rec.</option><option value="atr">Somente em atraso</option></select></label>
   <label>Semana Prod.<select id="repSem" onchange="REP_F.sem=+this.value;drawRep()"></select></label>
-  <label class="grow">Buscar<input id="repQ" type="search" placeholder="Modelo, lote, destino, tipo ordem ou máquina…" oninput="REP_F.q=this.value;drawRep()"></label>
+  <label class="grow">Buscar<input id="repQ" type="search" placeholder="Modelo, lote, destino, tipo ordem ou máquina…" oninput="deb('rep',()=>{REP_F.q=this.value;drawRep()})"></label>
   <button class="btn" onclick="REP_F={proc:'A',ord:'',aloc:'',sem:0,q:''};$('repOrd').value='';$('repAloc').value='';$('repQ').value='';drawRep()">Limpar</button>
   <button class="btn btn-pri" onclick="exportRepCsv()">CSV</button>
  </div>
@@ -604,11 +820,12 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
  <div id="prHero"></div>
  <div class="fbar-flt">
   <label>Semana Prod.<select id="pfSem" onchange="setPF('sem',+this.value)"></select></label>
+  <label>Até semana<select id="pfUntil" onchange="setPF('until',+this.value)"><option value="0">Todas</option></select></label>
   <label>Tamanho (TM)<select id="pfTm" onchange="setPF('tm',this.value)"></select></label>
   <label>Modelo <span class="fbl"></span><select id="pfMod" onchange="setPF('mod',this.value)"></select></label>
   <label>Tipo Ordem<select id="pfTipo" onchange="setPF('tipo',this.value)"><option value="">Todos</option><option value="n">Normal (607)</option><option value="amo">Amostra (604 / 619)</option><option value="rep">Reposição</option></select></label>
   <label>Célula ERP<select id="pfCel" onchange="setPF('cel',this.value)"><option value="">Todas</option></select></label>
-  <label class="grow">Buscar<input id="pfQ" type="search" placeholder="Lote, modelo, construção ou destino…" oninput="PF.q=this.value;drawProd()"></label>
+  <label class="grow">Buscar<input id="pfQ" type="search" placeholder="Lote, modelo, construção ou destino…" oninput="deb('pf',()=>{PF.q=this.value;drawProd()})"></label>
   <label>Sem. atual<select id="pfCur" onchange="setCurW(+this.value)"></select></label>
   <button class="btn" onclick="clearPF()">Limpar</button>
  </div>
@@ -684,7 +901,8 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
     <span id="sqZoomLbl" style="min-width:38px;text-align:center;cursor:pointer" onclick="setSqZoom(0)">100%</span>
     <button onclick="setSqZoom(25)">+</button>
    </div>
-   <select id="sqCel" onchange="drawSeq()" style="height:30px;font-size:12px"><option value="">Todas máq./cél.</option></select>
+   <div class="sq-fld"><span>Pré</span><select id="sqCelP" onchange="drawSeq()" title="Filtrar máquinas da Pré-forma"><option value="">Todas as máq.</option></select></div>
+   <div class="sq-fld"><span>Conf</span><select id="sqCelC" onchange="drawSeq()" title="Filtrar células do Conformado"><option value="">Todas as cél.</option></select></div>
    <button class="btn btn-sm" onclick="printSeq('P')">Imprimir Pré</button>
    <button class="btn btn-sm" onclick="printSeq('C')">Imprimir Conf</button>
   </div>
@@ -702,6 +920,8 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
     <span class="sm">(clique para abrir/fechar ou arraste uma ordem para cá)</span>
    </div>
    <div style="display:flex;align-items:center;gap:8px" onclick="event.stopPropagation()">
+    <span class="sm" style="white-space:nowrap">Agrupar:</span>
+    <div class="mseg" id="sqPoolGroup"><button data-v="lote" class="on" onclick="setPoolGroup('lote')">Lote</button><button data-v="sem" onclick="setPoolGroup('sem')">Semana</button><button data-v="cor" onclick="setPoolGroup('cor')">Cor</button><button data-v="tam" onclick="setPoolGroup('tam')">Tamanho</button><button data-v="mod" onclick="setPoolGroup('mod')">Modelo</button></div>
     <div class="mseg" id="sqPoolFilter"><button data-v="all" class="on" onclick="setPoolSide('all')">Todos</button><button data-v="P" onclick="setPoolSide('P')">Pré</button><button data-v="C" onclick="setPoolSide('C')">Conf</button></div>
     <button class="btn btn-xs" id="sqPoolTog" onclick="togglePoolTray()">Abrir</button>
    </div>
@@ -711,11 +931,11 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
 
  <div class="sq-dual" id="sqDual">
   <div id="sqColP">
-   <div class="pl-h pl-hP"><span>PRÉ-FORMA · abastecimento</span><div style="display:flex;gap:8px;align-items:center"><span class="sm" id="sqOccP"></span><button class="btn btn-xs" id="btnSqExpP" onclick="toggleSqExpand('P')">Expandir</button></div></div>
+   <div class="pl-h pl-hP"><span>PRÉ-FORMA · abastecimento</span><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-xs" id="btnSqExpP" onclick="toggleSqExpand('P')">Expandir</button></div></div>
    <div id="sqBoxP"></div>
   </div>
   <div id="sqColC">
-   <div class="pl-h pl-hC"><span>EVA CONFORMADO · sugerido pela Pré</span><div style="display:flex;gap:8px;align-items:center"><span class="sm" id="sqOccC"></span><button class="btn btn-xs" id="btnSqExpC" onclick="toggleSqExpand('C')">Expandir</button></div></div>
+   <div class="pl-h pl-hC"><span>EVA CONFORMADO · sugerido pela Pré</span><div style="display:flex;gap:8px;align-items:center"><button class="btn btn-xs" id="btnSqExpC" onclick="toggleSqExpand('C')">Expandir</button></div></div>
    <div id="sqBoxC"></div>
   </div>
  </div>
@@ -775,7 +995,7 @@ code{display:block;background:var(--bg);border:1px solid var(--bd);padding:8px;b
 
 <div id="printArea"></div>
 
-<div id="md" class="hid"><div class="mb"><div style="display:flex;justify-content:space-between;align-items:center"><b id="mt" style="font-size:16px"></b><button class="btn" onclick="closeM()">Fechar</button></div><p class="sm" id="mh" style="margin:8px 0 4px"></p><textarea id="mx" oninput="prev()" placeholder="Aperte Ctrl+V aqui"></textarea><div class="sm" id="ms" style="min-height:18px;color:var(--tx);font-weight:600"></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-pri" id="mok" onclick="saveM()" disabled>Importar Dados</button><button class="btn" onclick="pasteBtn()">Colar</button><button class="btn" onclick="clearMx()">Limpar</button><button class="btn btn-ok" id="btnDl" onclick="baixarSinc()">Baixar sincronismo</button></div><div id="adv" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)"><b style="font-size:13px;color:var(--ac)">Sincronismo AppSheet</b><code id="bmConsole"></code><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ok" onclick="copyScript(false)">Copiar Script (F12)</button><button class="btn" onclick="copyScript(true)">Copiar Favorito</button></div></div></div></div>
+<div id="md" class="hid"><div class="mb"><div style="display:flex;justify-content:space-between;align-items:center"><b id="mt" style="font-size:16px"></b><button class="btn" onclick="closeM()">Fechar</button></div><p class="sm" id="mh" style="margin:8px 0 4px"></p><textarea id="mx" oninput="deb('prev',prev,300)" placeholder="Aperte Ctrl+V aqui"></textarea><div class="sm" id="ms" style="min-height:18px;color:var(--tx);font-weight:600"></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-pri" id="mok" onclick="saveM()" disabled>Importar Dados</button><button class="btn" onclick="pasteBtn()">Colar</button><button class="btn" onclick="clearMx()">Limpar</button><button class="btn btn-ok" id="btnDl" onclick="baixarSinc()">Baixar sincronismo</button></div><div id="adv" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)"><b style="font-size:13px;color:var(--ac)">Sincronismo AppSheet</b><code id="bmConsole"></code><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ok" onclick="copyScript(false)">Copiar Script (F12)</button><button class="btn" onclick="copyScript(true)">Copiar Favorito</button></div></div></div></div>
 
 <div id="upl" class="hid" role="dialog" aria-live="polite"><div class="upl-card"><div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="uplG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0284c7"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/><circle class="rf" id="uplRing" cx="60" cy="60" r="52"/></svg><div class="ring-c"><b id="uplPct">0%</b></div></div><div class="upl-tt" id="uplTt">Enviando…</div><div class="upl-dt" id="uplDt"></div><div class="upl-act hid" id="uplAct"><button class="btn btn-pri" onclick="saveM()">Tentar de novo</button><button class="btn" onclick="uplBack()">Voltar</button></div></div></div>
 <div id="toast" class="hid"></div>
@@ -801,11 +1021,11 @@ let COMPAT={P:{},C:{}};
 let SIM_PRE={},SIM_CONF={};
 let PS=new Set(),PM=new Set(),CS=new Set(),CM=new Set(),PS_SPANS={},CS_SPANS={},PC={},CC={},E={},EC={},REC_P={},REC_C={},R={},ML={},MT={},PRE_LOC={},CONF_CEL={};
 let BR=[],WEEKS=[],MINW=0,MAXW=0,CUT=0,CUTW=0,FROM=0,FROMW=0,CUR_W_OV=0,G_MAR="",MARCAS=[];
-const PF={sem:0,tm:"",mod:"",tipo:"",cel:"",q:""};
+const PF={sem:0,until:0,tm:"",mod:"",tipo:"",cel:"",q:""};
 let BAL_F={lead:1,sit:"",disp:"",dias:5.68,q:"",onlyAloc:true};
 const pad2=n=>String(n).padStart(2,"0");
 const curMonthStr=()=>{const d=new Date();return`${d.getFullYear()}-${pad2(d.getMonth()+1)}`};
-let SQ_CFG={horMode:"sem",horN:1,month:curMonthStr(),effP:100,effC:100,sideMode:"both",view:"sem",zoom:100,poolSide:"all"};
+let SQ_CFG={horMode:"sem",horN:1,month:curMonthStr(),effP:100,effC:100,sideMode:"both",view:"sem",zoom:100,poolSide:"all",poolGroup:"lote"};
 
 /* Classificação de Ordens: 607 = Normal | 604 e 619 = Amostra | Demais = Reposição */
 function ordKind(ord,lote,repFlag){
@@ -824,8 +1044,20 @@ if(!["sem","ped","tam","cor"].includes(SQ_CFG.view))SQ_CFG.view="sem";
 
 const rng=()=>MAXW?(FROM===CUT?wkLabel(CUT):wkLabel(FROM)+" a "+wkLabel(CUT).replace(/^Sem /,"")):"";
 let seeded=false,PA=[],RAW_PASTE="",IS_PREVIEW=false,MODE="",VIEW_MODE="pre",EXP_PANE="",toastTm=null;
+let PRE_MAQ="";
 function showToast(msg,ms=4200){const t=$("toast");t.textContent=msg;t.classList.remove("hid");clearTimeout(toastTm);toastTm=setTimeout(()=>t.classList.add("hid"),ms)}
 function jumpToAloc(mod){const q=$("qAloc");if(q)q.value=mod||"";tab(0);applyHighlight()}
+
+/* ===== Perfis: Visualizador × Analista · Tema claro/escuro ===== */
+var ROLE="";
+const ANALYST_PASS="2027";
+function analystPass(){try{return localStorage.getItem("analystPass")||ANALYST_PASS}catch(e){return ANALYST_PASS}}
+function applyTheme(){let light=false;try{light=localStorage.getItem("eva346-theme")==="light"}catch(e){}document.body.classList.toggle("theme-light",light);const b=$("themeBtn");if(b)b.textContent=light?"🌙 Escuro":"☀️ Claro"}
+function toggleTheme(){const light=!document.body.classList.contains("theme-light");try{localStorage.setItem("eva346-theme",light?"light":"dark")}catch(e){}applyTheme()}
+function showGate(){ROLE="";try{sessionStorage.removeItem("evaRole")}catch(e){}document.body.classList.remove("role-viewer","role-analyst");const g=$("gate");if(g)g.classList.remove("hid");const rb=$("roleBtn");if(rb)rb.classList.add("hid");const gp=$("gatePass");if(gp)gp.value="";const ge=$("gateErr");if(ge)ge.textContent=""}
+function applyRole(r){ROLE=r;try{sessionStorage.setItem("evaRole",r)}catch(e){}const g=$("gate");if(g)g.classList.add("hid");const rb=$("roleBtn");if(rb)rb.classList.remove("hid");document.body.classList.toggle("role-viewer",r==="viewer");document.body.classList.toggle("role-analyst",r==="analyst");if(r==="viewer")CUR_TAB=0;markDirty();tab(CUR_TAB)}
+function enterRole(r){if(r==="analyst"){const p=(($("gatePass")||{}).value||"").trim();if(p!==analystPass()){const ge=$("gateErr");if(ge)ge.textContent="Senha incorreta. Tente novamente.";const gp=$("gatePass");if(gp){gp.focus();gp.select()}return}}applyRole(r)}
+function initRole(){let r="";try{r=sessionStorage.getItem("evaRole")||""}catch(e){}if(r==="viewer"||r==="analyst")applyRole(r);else showGate()}
 
 function renderTab(i,force){
  if(i===0){renderKpis();if(force||!$("pb").children.length)drawPre();else colorize();drawConf();applyHighlight()}
@@ -837,6 +1069,7 @@ function renderTab(i,force){
  DIRTY[i]=false;
 }
 function tab(i){
+ if(ROLE==="viewer"&&i!==0){showToast("O perfil Visualizador só abre o Chão de Fábrica.");return}
  CUR_TAB=i;
  [0,1,2,3,4,5].forEach(idx=>{const p=$("p"+idx),t=$("t"+idx);if(p)p.classList.toggle("hid",idx!==i);if(t)t.classList.toggle("on",idx===i)});
  window.scrollTo(0,0);
@@ -931,8 +1164,13 @@ function applyCfgFromDb(v){
 }
 
 function seed(){const m={},e={};[["b2","B2-INJ","12",6],["c1","C1-INJ","6",6],["d2","D2-INJ","10",5],["c2","C2-INJ","14",7],["e1","INJ 5","16",5]].forEach((x,i)=>{m[x[0]]={n:x[1],can:x[2],o:i+1};for(let k=1;k<=x[3];k++)e[x[0]+"_"+k]={mq:x[0],n:k,m1:"",t1:"",m2:"",t2:""}});return{maq:m,est:e}}
-stream(N.p,v=>{if(v===null){if(!seeded){seeded=true;api("PUT",N.p,seed())}return}D.p={maq:v.maq||{},est:v.est||{}};recalc(true)});
-streamTs(N.c,v=>{D.c=v||{};recalc(true)});streamTs(N.b,v=>{D.b=v||{};recalc(true)});
+let BOOT={p:0,c:0,b:0,done:false};
+function bootSet(p,tx){if(BOOT.done)return;const e=$("bootLoad");if(!e)return;e.classList.remove("hid");const f=$("blFill");if(f)f.style.width=Math.max(4,Math.min(100,p))+"%";const t=$("blTx");if(t)t.textContent=tx}
+function bootDone(){BOOT.done=true;const e=$("bootLoad");if(e)e.classList.add("hid")}
+function bootTick(k,label){BOOT[k]=1;const n=BOOT.p+BOOT.c+BOOT.b;bootSet(15+n*28,label);if(n>=3)setTimeout(bootDone,250)}
+setTimeout(()=>{bootDone()},9000);
+stream(N.p,v=>{if(v===null){if(!seeded){seeded=true;api("PUT",N.p,seed())}return}D.p={maq:v.maq||{},est:v.est||{}};bootTick("p","Alocação carregada");recalc(true)});
+streamTs(N.c,v=>{D.c=v||{};bootTick("c","Conformado carregado");recalc(true)});streamTs(N.b,v=>{D.b=v||{};bootTick("b","Base 346 carregada");recalc(true)});
 stream(N.plan,v=>{D.plan=Array.isArray(v)?v:(v&&Array.isArray(v.itens)?v.itens:[]);markDirty(2);if(CUR_TAB===2&&typeof drawProg==="function")drawProg()});
 stream(N.seq,v=>{SEQ={ov:(v&&v.ov)||{},ovP:(v&&v.ovP)||{},pubTs:(v&&v.pubTs)||0,meta:(v&&v.meta)||null};if(typeof applySeqMeta==="function")applySeqMeta();markDirty(5);if(CUR_TAB===5&&typeof drawSeq==="function")drawSeq()});
 stream(N.pub,v=>{PUB=(v&&v.ts)?v:null;markDirty(2);if(CUR_TAB===2&&typeof drawPlanta==="function")drawPlanta()});
@@ -985,7 +1223,7 @@ function clsConf(m,t){
 function parseConf(txt){var T=txt.split(/[\t\r\n]+|\s{3,}/).map(x=>x.replace(/^[^A-Za-z0-9]+/,"").trim()).filter(Boolean),RX=/^\d{1,2}([.,]5)?\s*[xX]?(\/\d{1,2}([.,]5)?\s*[xX]?)?$/,out=[];for(var i=0;i<T.length-1;i++){if(/^\d{4}$/.test(T[i])&&/^\d{1,2}$/.test(T[i+1])){var j=i+2,k=0;while(k<4&&j+1<T.length&&!RX.test(T[j])&&RX.test(T[j+1])){k++;out.push({cel:T[i],est:T[i+1],mod:T[j],tm:T[j+1],mtz:k});j+=2}i=j-1}}return out}
 
 let B346_META={rawRows:0,nP:0,nI:0,nC:0,sdP:0,sdI:0,sdC:0,dsP:0,dsC:0,repSd:0,amoSd:0,rateKeys:0,corRows:0};
-function parse346(txt,Lin){
+async function parse346(txt,Lin,onProg){
  const L=Lin||txt.split(/\r\n|\r|\n/).filter(l=>l.trim()),nrm=s=>String(s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
  const sample=L.slice(0,25).join("\n"),delim=sample.indexOf("\t")>=0?"\t":(sample.indexOf(";")>=0?";":",");
  const cells=l=>delim==="\t"?l.split("\t").map(x=>x.replace(/^["']+|["']+$/g,"").trim()):delim===";"?l.split(";").map(x=>x.replace(/^["']+|["']+$/g,"").trim()):splitCsvLine(l);
@@ -1008,7 +1246,7 @@ function parse346(txt,Lin){
  }else{
   const rowsS=L.slice(0,40).map(cells).filter(c=>c.length>12);
   if(rowsS.length){
-   const prCol=rowsS[0].findIndex((_,j)=>rowsS.some(r=>/^(PRE FORMA|PRENSA EVA|PRE)$/i.test(nrm(r[j]||""))));
+   const prCol=rowsS[0].findIndex((_,j)=>rowsS.some(r=>/^(PRE FORMA( INJETADA)?|PRENSA EVA|PRE INJETADA|INJETADA|PRE)$/i.test(nrm(r[j]||""))));
    if(prCol>=0&&prCol<=2)ix={mar:0,pr:prCol,con:prCol+1,mod:prCol+2,prod:prCol+3,dn:-1,cor:prCol+4,dst:prCol+5,tm:prCol+6,qr:prCol+7,sem:prCol+8,lote:prCol+9,ord:prCol+10,sped:prCol+11,qp:prCol+12,cel:prCol+13,sd:prCol+14,ds:prCol+15};
   }
  }
@@ -1016,6 +1254,7 @@ function parse346(txt,Lin){
  const map={},szC=new Map(),rates=new Set();
  B346_META={rawRows:0,nP:0,nI:0,nC:0,sdP:0,sdI:0,sdC:0,dsP:0,dsC:0,repSd:0,amoSd:0,rateKeys:0,corRows:0};
  for(let i=st;i<L.length;i++){
+  if(onProg&&i%10000===0){onProg(i/L.length);await new Promise(r=>setTimeout(r,0))}
   const rawL=L[i];if(!rawL||/total\s*geral/i.test(rawL))continue;
   const c=cells(rawL);if(c.length<8)continue;
   const gCell=j=>(j>=0&&j<c.length)?String(c[j]||"").trim():"";
@@ -1040,7 +1279,7 @@ function parse346(txt,Lin){
   if(cSped!=="")cur.sped=parseWeek(cSped);
   if(!cur.mod&&!cur.con)continue;
 
-  const prU=nrm(cur.pr),pr=/PRENSA|CONF/.test(prU)?"C":/PRE\s*-?\s*FORMA/.test(prU)?"P":"I";
+  const prU=nrm(cur.pr),pr=/INJ/.test(prU)?"I":/PRENSA|CONF/.test(prU)?"C":/PRE\s*-?\s*FORMA/.test(prU)?"P":"I";
   const tmRaw=cur.tm||"S/TM",tmClean=szC.get(tmRaw)||(()=>{const v=sz(tmRaw)||"S/TM";szC.set(tmRaw,v);return v})();
   const qr=cur.qr||0,sem=cur.sem||0,ord=String(cur.ord||"").trim();
   const kd=ordKind(ord,cur.lote,0),rep=kd==="rep"?1:0,amo=kd==="amo"?1:0;
@@ -1129,7 +1368,7 @@ function applyViewState(){
  document.querySelectorAll(".exp-btn[data-ex]").forEach(b=>b.textContent=EXP_PANE===b.dataset.ex?"✕ Restaurar":"Expandir");
 }
 (function(){let lock=false;const ids=["seqPane","prePane","confPane"];document.addEventListener("scroll",e=>{const t=e.target;if(lock||!document.body.classList.contains("vm-3col")||!t||!t.classList||!t.classList.contains("pane-body"))return;const r=t.scrollTop/Math.max(1,t.scrollHeight-t.clientHeight);lock=true;ids.forEach(i=>{const b=document.querySelector("#"+i+" .pane-body");if(b&&b!==t)b.scrollTop=r*(b.scrollHeight-b.clientHeight)});requestAnimationFrame(()=>{lock=false})},true)})();
-function toggleEdit(){document.body.classList.toggle("edit");const b=$("btnEdit");if(b)b.classList.toggle("btn-pri",document.body.classList.contains("edit"))}
+function toggleEdit(){if(ROLE==="viewer")return;document.body.classList.toggle("edit");const b=$("btnEdit");if(b)b.classList.toggle("btn-pri",document.body.classList.contains("edit"))}
 function setView(m){VIEW_MODE=m;EXP_PANE="";applyViewState()}
 function toggleExpand(pane){EXP_PANE=EXP_PANE===pane?"":pane;applyViewState()}
 
@@ -1187,7 +1426,7 @@ function renderPostoCell(sl){
  if(!sl)return`<span class="mtz-empty">—</span>`;
  const c=clsPre(sl.m,sl.t);
  if(!sl.m){
-  return`<div class="mchip pre-chip empty" data-eid="${sl.eid}" data-s="${sl.s}" onclick="openSlotEdit('${sl.eid}',${sl.s})" title="Estação ${sl.estN} · P${sl.s} vazio · clique para alocar"><span class="posto-pill">P${sl.s}</span><span class="mtz-empty" style="flex:1">—</span></div>`;
+  return`<div class="mchip pre-chip empty" data-eid="${sl.eid}" data-s="${sl.s}" onclick="openSlotEdit('${sl.eid}',${sl.s})" title="Estação ${sl.estN} · P${sl.s} vazio · clique para alocar"><span class="posto-pill">P${sl.s}</span><span class="mtz-empty" style="flex:1">vazio · + alocar</span></div>`;
  }
  const k=keyOf(sl.m,sl.t),x=E[k],qr=(x&&x.qr)||REC_P[k]||0,al=PC[k]||0;
  const tt=`Estação ${sl.estN} · P${sl.s} (#${sl.mtzNo})\n${sl.m} · TM ${sl.t||"—"}${x?`\nSem. Baixa: ${x.w?wkLabel(x.w):"—"}\nSaldo 346: ${fm0(x.sd)}p (${fm1(x.ds)}d)${x.rp?" · REP "+fm0(x.rp):""}${x.amo?" · AMOSTRA "+fm0(x.amo):""}`:""}${qr?`\nRecurso: ${al}/${qr} (${Math.max(0,qr-al)} liv.)`:""}\n\nClique para editar este posto`;
@@ -1196,6 +1435,7 @@ function renderPostoCell(sl){
 
 let EDIT_SLOT=null;
 function openSlotEdit(eid,s){
+ if(ROLE==="viewer")return;
  const e=D.p.est[eid];if(!e)return;
  const mq=(D.p.maq[e.mq]&&D.p.maq[e.mq].n)||e.mq;
  EDIT_SLOT={eid,s};
@@ -1214,6 +1454,7 @@ function onSlotModChange(v){
  $("slotTmSel").innerHTML=tmOpts(v,curT);
 }
 function saveSlotEdit(){
+ if(ROLE==="viewer")return;
  if(!EDIT_SLOT)return;
  const{eid,s}=EDIT_SLOT,e=D.p.est[eid];if(!e)return;
  let m=$("slotModSel").value,t=$("slotTmSel").value;
@@ -1223,6 +1464,7 @@ function saveSlotEdit(){
  closeSlotEdit();recalc(true);showToast("✔ Posto atualizado!");
 }
 function clearSlotEdit(){
+ if(ROLE==="viewer")return;
  if(!EDIT_SLOT)return;
  const{eid,s}=EDIT_SLOT,e=D.p.est[eid];if(!e)return;
  e["m"+s]="";e["t"+s]="";
@@ -1230,6 +1472,7 @@ function clearSlotEdit(){
  closeSlotEdit();recalc(true);showToast("Posto esvaziado.");
 }
 
+function occBar(used,tot){const pc=tot?Math.round(used/tot*100):0,cls=pc>=80?"ok":pc>=40?"wn":"low";return`<span class="mcard-occ" title="${used} de ${tot} postos ocupados (${pc}%)"><i class="${cls}" style="width:${pc}%"></i></span>`}
 function drawPre(){
  const M=Object.entries(D.p.maq).sort((a,b)=>(a[1].o||0)-(b[1].o||0)),matchedNorms=new Set();let h="",seqH="";
  for(const[id,m]of M){
@@ -1242,7 +1485,7 @@ function drawPre(){
    shMaq.canhoes.forEach((cb,idx)=>{const take=base+(idx<rem?1:0),slice=allSlots.slice(cur,cur+take);cur+=take;canBlocks.push({can:cb.can||String(idx+1),mtz:slice.length,progRows:cb.rows,slots:slice,startIdx:cur-take})});
   }else canBlocks.push({can:m.can||"1",mtz:allSlots.length,progRows:[],slots:allSlots,startIdx:0});
   const totMtz=allSlots.length;
-  h+=`<div class="mcard" data-mid="${id}"><div class="mcard-hd"><input class="mn-inp" value="${esc(m.n)}" onchange="setM('${id}','n',this.value)"><span class="can-box">MTZ <input class="mc-inp" value="${esc(m.can)}" onchange="setM('${id}','can',this.value)"></span><span class="pill nu">${used}/${allSlots.length} pos.</span><span class="cnt" data-mcnt="${id}">${countsHtml(pairs,clsPre)}</span><span class="cnt" data-mdem="${id}">${maqDemHtml(id)}</span><div class="adm" style="margin-left:auto;display:flex;gap:4px"><button class="btn btn-sm" onclick="addE('${id}')">+ Est</button><button class="btn btn-sm" onclick="delE('${id}')">− Est</button><button class="btn btn-sm" style="color:var(--mu)" onclick="delM('${id}')">🗑</button></div></div><div class="mcard-body"><div class="mcard-main">`+
+  h+=`<div class="mcard" data-mid="${id}"><div class="mcard-hd"><input class="mn-inp" value="${esc(m.n)}" onchange="setM('${id}','n',this.value)"><div class="adm" style="margin-left:auto;display:flex;gap:4px"><button class="btn btn-sm" onclick="addE('${id}')">+ Est</button><button class="btn btn-sm" onclick="delE('${id}')">− Est</button><button class="btn btn-sm" style="color:var(--mu)" onclick="delM('${id}')">🗑</button></div></div><div class="mcard-body"><div class="mcard-main">`+
   canBlocks.map(cb=>{
    const missing=Math.max(0,(cb.mtz||0)-cb.slots.length),canLbl="Canhão "+cb.can;
    const progHtml=cb.progRows.length?`<div class="ptbl-wrap"><table class="ptbl"><thead><tr><th>Situa.</th><th>Modelo (Prog.)</th><th>DN</th><th>Cor</th><th>Tam.</th><th>Sem.</th></tr></thead><tbody>${cb.progRows.map(r=>{const isAloc=/^ALOC/i.test(r.sit);return`<tr data-prow="${esc(r.sit+" "+r.mod+" "+r.dn+" "+r.cor+" "+r.tam+" "+r.sem)}" class="${isAloc?"is-aloc":""}"><td><span class="sit-tag ${isAloc?"aloc":""}">${esc(r.sit||"—")}</span></td><td><b>${esc(r.mod||"—")}</b></td><td>${r.dn?`<span class="dn-tag">${esc(r.dn)}</span>`:`<span class="sm">—</span>`}</td><td><span class="cor-tag" title="${esc(r.cor)}">${esc(r.cor||"—")}</span></td><td><b>${esc(r.tam||"—")}</b></td><td>${sheetSemHtml(r.sem)}</td></tr>`}).join("")}</tbody></table></div>`:`<div class="sm" style="padding:14px;text-align:center">${PROG.ts?"Sem linhas na planilha.":"Carregando planilha…"}</div>`;
@@ -1255,26 +1498,29 @@ function drawPre(){
     if(sl.s===1)g.p1={...sl,mtzNo};else g.p2={...sl,mtzNo};
    });
    const realHtml=`<div class="rtbl-wrap"><table class="rtbl"><thead><tr><th style="width:42px;text-align:center">Est.</th><th>Posto 1 (P1)</th><th>Posto 2 (P2)</th></tr></thead><tbody>${estGroups.map(g=>`<tr data-estrow="${g.eid}"><td class="est-td"><span class="est-num">${g.estN}</span><button class="est-x" title="Remover estação ${g.estN}" onclick="delEst('${g.eid}')">✕</button></td><td class="posto-td">${renderPostoCell(g.p1)}</td><td class="posto-td">${renderPostoCell(g.p2)}</td></tr>`).join("")}${missing>0?`<tr><td colspan="3" class="sm" style="padding:6px 10px;background:rgba(245,158,11,.08)">⚠ Faltam <b>${missing}</b> pos. no físico p/ <b>${cb.mtz} MTZ</b>. <button class="btn btn-sm" style="margin-left:6px" onclick="addE('${id}')">+ Estação</button></td></tr>`:""}</tbody></table></div>`;
-   return`<div class="can-sec"><div class="can-rail" title="${esc(canLbl)} · ${cb.mtz} MTZ"><span class="can-rail-txt">${esc(canLbl)}</span><span class="can-rail-mtz">${cb.mtz}<br>MTZ</span></div><div class="can-wrap"><div class="can-bar"><span class="sm">Prog: <b>${cb.progRows.length}</b> · Físico: <b>${cb.slots.filter(s=>s.m&&s.t).length}/${cb.slots.length}</b></span><span>${canAlignBadge(cb.progRows,cb.slots)}</span></div><div class="can-split"><div class="prog-col"><div class="col-cap fix"><span>Sequenciamento De Cor (${cb.progRows.length})</span><button class="exp-btn" data-ex="seq" onclick="toggleExpand('seq')">${EXP_PANE==="seq"?"✕ Restaurar":"Expandir"}</button></div>${progHtml}</div><div class="real-col"><div class="col-cap real"><span>Pré-forma Real · P1 × P2</span><button class="exp-btn" data-ex="pre" onclick="toggleExpand('pre')">${EXP_PANE==="pre"?"✕ Restaurar":"Expandir"}</button></div>${realHtml}</div></div></div></div>`;
+   return`<div class="can-sec"><div class="can-rail" title="${esc(canLbl)} · ${cb.mtz} MTZ"><span class="can-rail-txt">${esc(canLbl)}</span><span class="can-rail-mtz">${cb.mtz}<br>MTZ</span></div><div class="can-wrap"><div class="can-bar"><span class="sm">Prog: <b>${cb.progRows.length}</b> · Físico: <b>${cb.slots.filter(s=>s.m&&s.t).length}/${cb.slots.length}</b></span>${occBar(cb.slots.filter(s=>s.m&&s.t).length,cb.slots.length)}<span>${canAlignBadge(cb.progRows,cb.slots)}</span></div><div class="can-split"><div class="prog-col"><div class="col-cap fix"><span>Sequenciamento De Cor (${cb.progRows.length})</span><button class="exp-btn" data-ex="seq" onclick="toggleExpand('seq')">${EXP_PANE==="seq"?"✕ Restaurar":"Expandir"}</button></div>${progHtml}</div><div class="real-col"><div class="col-cap real"><span>Pré-forma Real · P1 × P2</span><button class="exp-btn" data-ex="pre" onclick="toggleExpand('pre')">${EXP_PANE==="pre"?"✕ Restaurar":"Expandir"}</button></div>${realHtml}</div></div></div></div>`;
   }).join("")+`</div><div class="m-rail"><div class="m-rail-name">${esc(m.n)}</div><div class="m-rail-sub">${totMtz}<br>MTZ</div></div></div></div>`;
- seqH+=`<div class="mcard"><div class="mcard-hd"><b style="font-size:14.5px">${esc(m.n)}</b><span class="pill nu">${totMtz} MTZ</span></div><div class="mcard-body"><div class="mcard-main">${seqParts.join("")}</div></div></div>`;
+ seqH+=`<div class="mcard" data-mid="${id}"><div class="mcard-hd"><b style="font-size:14.5px">${esc(m.n)}</b><span class="pill nu">${totMtz} MTZ</span></div><div class="mcard-body"><div class="mcard-main">${seqParts.join("")}</div></div></div>`;
  }
  PROG.maqs.filter(sm=>!matchedNorms.has(sm.norm)).forEach(sm=>{
   const totMtz=sm.canhoes.reduce((a,c)=>a+(c.mtz||0),0);
-  h+=`<div class="mcard" style="border-style:dashed;border-color:var(--ac2)"><div class="mcard-hd"><span class="pill ac">Prog PCP</span><b style="font-size:14.5px">${esc(sm.name)}</b><span class="pill nu">${sm.canhoes.length} canhão(ões) · ${totMtz} MTZ</span><button class="btn btn-sm btn-pri" style="margin-left:auto" onclick="createMaqFromSheet('${esc(sm.norm)}')">+ Criar no Físico</button></div><div class="mcard-body"><div class="mcard-main">${sm.canhoes.map(cb=>`<div class="can-sec"><div class="can-rail"><span class="can-rail-txt">Canhão ${esc(cb.can)}</span><span class="can-rail-mtz">${cb.mtz}<br>MTZ</span></div><div class="can-wrap"><div class="ptbl-wrap"><table class="ptbl"><thead><tr><th>Situa.</th><th>Modelo (Prog.)</th><th>DN</th><th>Cor</th><th>Tam.</th><th>Sem.</th></tr></thead><tbody>${cb.rows.map(r=>`<tr data-prow="${esc(r.sit+" "+r.mod+" "+r.dn+" "+r.cor+" "+r.tam+" "+r.sem)}" class="${/^ALOC/i.test(r.sit)?"is-aloc":""}"><td><span class="sit-tag ${/^ALOC/i.test(r.sit)?"aloc":""}">${esc(r.sit||"—")}</span></td><td><b>${esc(r.mod||"—")}</b></td><td>${r.dn?`<span class="dn-tag">${esc(r.dn)}</span>`:`<span class="sm">—</span>`}</td><td><span class="cor-tag">${esc(r.cor||"—")}</span></td><td><b>${esc(r.tam||"—")}</b></td><td>${sheetSemHtml(r.sem)}</td></tr>`).join("")}</tbody></table></div></div></div>`).join("")}</div><div class="m-rail"><div class="m-rail-name">${esc(sm.name)}</div><div class="m-rail-sub">${totMtz}<br>MTZ</div></div></div></div>`;
+  h+=`<div class="mcard" data-mid="" style="border-style:dashed;border-color:var(--ac2)"><div class="mcard-hd"><span class="pill ac">Prog PCP</span><b style="font-size:14.5px">${esc(sm.name)}</b><span class="pill nu">${sm.canhoes.length} canhão(ões) · ${totMtz} MTZ</span><button class="btn btn-sm btn-pri no-viewer" style="margin-left:auto" onclick="createMaqFromSheet('${esc(sm.norm)}')">+ Criar no Físico</button></div><div class="mcard-body"><div class="mcard-main">${sm.canhoes.map(cb=>`<div class="can-sec"><div class="can-rail"><span class="can-rail-txt">Canhão ${esc(cb.can)}</span><span class="can-rail-mtz">${cb.mtz}<br>MTZ</span></div><div class="can-wrap"><div class="ptbl-wrap"><table class="ptbl"><thead><tr><th>Situa.</th><th>Modelo (Prog.)</th><th>DN</th><th>Cor</th><th>Tam.</th><th>Sem.</th></tr></thead><tbody>${cb.rows.map(r=>`<tr data-prow="${esc(r.sit+" "+r.mod+" "+r.dn+" "+r.cor+" "+r.tam+" "+r.sem)}" class="${/^ALOC/i.test(r.sit)?"is-aloc":""}"><td><span class="sit-tag ${/^ALOC/i.test(r.sit)?"aloc":""}">${esc(r.sit||"—")}</span></td><td><b>${esc(r.mod||"—")}</b></td><td>${r.dn?`<span class="dn-tag">${esc(r.dn)}</span>`:`<span class="sm">—</span>`}</td><td><span class="cor-tag">${esc(r.cor||"—")}</span></td><td><b>${esc(r.tam||"—")}</b></td><td>${sheetSemHtml(r.sem)}</td></tr>`).join("")}</tbody></table></div></div></div>`).join("")}</div><div class="m-rail"><div class="m-rail-name">${esc(sm.name)}</div><div class="m-rail-sub">${totMtz}<br>MTZ</div></div></div></div>`;
  });
  $("pb").innerHTML=h;{const sb=$("sb");if(sb)sb.innerHTML=seqH}renderTopCounts();
+ const pf=$("preMaqFilter");
+ if(pf){const cur=pf.value,opts=M.map(([,m])=>m.n);pf.innerHTML=`<option value="">Todas as máquinas (${opts.length})</option>`+opts.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");pf.value=opts.includes(cur)?cur:"";PRE_MAQ=pf.value}
+ document.querySelectorAll("#pb .mcard[data-mid],#sb .mcard[data-mid]").forEach(c=>{const mq=(D.p.maq[c.dataset.mid]&&D.p.maq[c.dataset.mid].n)||"";c.style.display=(!PRE_MAQ||mq===PRE_MAQ)?"":"none"});
 }
 function colorize(){drawPre()}
 function renderTopCounts(){const P=[];activeEsts().forEach(e=>P.push([e.m1,e.t1],[e.m2,e.t2]));$("cp").innerHTML=countsHtml(P,clsPre);$("cc").innerHTML=countsHtml((D.c.itens||[]).map(r=>[r.mod,r.tm]),clsConf)}
 
-function setM(id,f,v){D.p.maq[id][f]=v.trim();api("PATCH",N.p+"/maq/"+id,{[f]:v.trim()});recalc(true)}
+function setM(id,f,v){if(ROLE==="viewer")return;D.p.maq[id][f]=v.trim();api("PATCH",N.p+"/maq/"+id,{[f]:v.trim()});recalc(true)}
 function quickRedraw(){drawPre();setTimeout(()=>recalc(true),0)}
 function addE(mid){const L=Object.values(D.p.est).filter(e=>e.mq==mid),n=Math.max(0,...L.map(e=>+e.n||0))+1;let id=mid+"_"+n;while(D.p.est[id])id=mid+"_"+n+"_"+Math.random().toString(36).slice(2,5);const o={mq:mid,n,m1:"",t1:"",m2:"",t2:""};D.p.est[id]=o;api("PUT",N.p+"/est/"+id,o);quickRedraw()}
 function delE(mid){const L=Object.entries(D.p.est).filter(([,e])=>e.mq==mid).sort((a,b)=>b[1].n-a[1].n);if(!L.length)return;const[k,e]=L[0];if((e.m1||e.m2)&&!confirm("Remover estação "+e.n+"?"))return;delete D.p.est[k];api("DELETE",N.p+"/est/"+k);quickRedraw()}
 function delEst(eid){const e=D.p.est[eid];if(!e)return;if((e.m1||e.m2)&&!confirm("Remover a estação "+e.n+" desta máquina?"))return;const mq=e.mq;delete D.p.est[eid];api("DELETE",N.p+"/est/"+eid);Object.entries(D.p.est).filter(([,x])=>x.mq==mq).sort((a,b)=>(+a[1].n||0)-(+b[1].n||0)).forEach(([k,x],i)=>{if(+x.n!==i+1){x.n=i+1;api("PATCH",N.p+"/est/"+k,{n:i+1})}});quickRedraw()}
 function addM(){const nome=prompt("Nome da máquina:","NOVA-INJ");if(!nome)return;const id="m"+Date.now().toString(36),o=Object.values(D.p.maq).reduce((a,m)=>Math.max(a,m.o||0),0)+1;D.p.maq[id]={n:nome.trim().toUpperCase(),can:"12",o};api("PUT",N.p+"/maq/"+id,D.p.maq[id]);addE(id)}
-function createMaqFromSheet(norm){const sm=PROG.byNorm[norm];if(!sm)return;const totMtz=sm.canhoes.reduce((a,c)=>a+(c.mtz||0),0)||12,nEst=Math.max(1,Math.ceil(totMtz/2)),id="m"+Date.now().toString(36),o=Object.values(D.p.maq).reduce((a,m)=>Math.max(a,m.o||0),0)+1;D.p.maq[id]={n:sm.name,can:String(totMtz),o};api("PUT",N.p+"/maq/"+id,D.p.maq[id]);for(let k=1;k<=nEst;k++){const eid=id+"_"+k,obj={mq:id,n:k,m1:"",t1:"",m2:"",t2:""};D.p.est[eid]=obj;api("PUT",N.p+"/est/"+eid,obj)}quickRedraw();showToast(`✔ Máquina ${sm.name} criada.`)}
+function createMaqFromSheet(norm){const sm=PROG.byNorm[norm];if(!sm)return;if(ROLE==="viewer")return;const totMtz=sm.canhoes.reduce((a,c)=>a+(c.mtz||0),0)||12,nEst=Math.max(1,Math.ceil(totMtz/2)),id="m"+Date.now().toString(36),o=Object.values(D.p.maq).reduce((a,m)=>Math.max(a,m.o||0),0)+1;D.p.maq[id]={n:sm.name,can:String(totMtz),o};api("PUT",N.p+"/maq/"+id,D.p.maq[id]);for(let k=1;k<=nEst;k++){const eid=id+"_"+k,obj={mq:id,n:k,m1:"",t1:"",m2:"",t2:""};D.p.est[eid]=obj;api("PUT",N.p+"/est/"+eid,obj)}quickRedraw();showToast(`✔ Máquina ${sm.name} criada.`)}
 function delM(mid){const m=D.p.maq[mid];if(!m)return;if(!confirm(`Excluir "${m.n}"?`))return;Object.entries(D.p.est).filter(([,e])=>e.mq==mid).forEach(([k])=>{delete D.p.est[k];api("DELETE",N.p+"/est/"+k)});delete D.p.maq[mid];api("DELETE",N.p+"/maq/"+mid);quickRedraw()}
 
 function updateCelFilter(){const sel=$("celFilter"),cur=sel.value,cels=[...new Set((D.c.itens||[]).map(r=>r.cel))].sort((a,b)=>a-b);sel.innerHTML=`<option value="">Todas (${cels.length})</option>`+cels.map(c=>`<option value="${esc(c)}"${c===cur?" selected":""}>Célula ${esc(c)}</option>`).join("")}
@@ -1318,7 +1564,7 @@ function partCompat(p1,p2){if(!p1||!p2)return true;if(p1===p2)return true;return
 function buildBal346(){
  const allItems=((D.b&&D.b.itens)||[]).filter(r=>!G_MAR||r.mar===G_MAR);
  const groups=[],byKey={};
- const p346=allItems.filter(r=>r.pr==="P"),c346=allItems.filter(r=>r.pr==="C");
+ const p346=allItems.filter(r=>r.pr==="P"||r.pr==="I"),c346=allItems.filter(r=>r.pr==="C");
 
  const getOrCreateGroup=(mar,con,mod,pr)=>{
   const s=sig346(mod,con),partNorm=s.part==="PLA"?"":s.part,gKey=s.key+"|"+partNorm;
@@ -1633,7 +1879,7 @@ let PV="ped",WV="chart",WM="sd",FB="A",HEAT_FB="A",MLB={};
 const FBN=()=>FB==="C"?"PRENSA EVA (Conf.)":FB==="I"?"PRÉ INJETADA":FB==="P"?"PRE FORMA":"Todos Processos";
 const fbTag=(p)=>p==="C"?`<span class="fbt C">PRENSA EVA</span>`:p==="I"?`<span class="fbt I">PRÉ INJ.</span>`:`<span class="fbt P">PRE FORMA</span>`;
 const lbl=m=>MLB[FB+"|"+m]||MLB["A|"+m]||m;
-function setFB(v){FB=v;HEAT_FB=v;PF.sem=0;PF.tm="";PF.mod="";PF.cel="";PF.q="";syncPF();drawProd()}
+function setFB(v){FB=v;HEAT_FB=v;PF.sem=0;PF.until=0;PF.tm="";PF.mod="";PF.cel="";PF.q="";syncPF();drawProd()}
 function setHeatFb(v){HEAT_FB=v;renderHeat()}
 function selTM(t,m){const x=PF.tm===t&&PF.mod===m;PF.tm=x?"":t;PF.mod=x?"":m;syncPF();drawProd()}
 const tip=$("tip");
@@ -1659,7 +1905,7 @@ function prodRows(){
 }
 function prodFilter(rows,skip=""){
  const q=PF.q.trim().toUpperCase();
- return rows.filter(r=>(skip.includes("sem")||!PF.sem||r.sem===PF.sem)&&(skip.includes("tm")||!PF.tm||r.tm===PF.tm)&&(skip.includes("mod")||!PF.mod||r.mn===PF.mod)&&(skip.includes("cel")||!PF.cel||r.cel===PF.cel)&&(!PF.tipo||(PF.tipo==="rep"?r.rp:PF.tipo==="amo"?r.amo:(!r.rp&&!r.amo)))&&(!q||(r.mod+" "+r.con+" "+r.tm+" "+r.ped+" "+r.dst+" "+r.ord).toUpperCase().includes(q)));
+ return rows.filter(r=>(skip.includes("sem")||!PF.sem||r.sem===PF.sem)&&(skip.includes("tm")||!PF.tm||r.tm===PF.tm)&&(skip.includes("mod")||!PF.mod||r.mn===PF.mod)&&(skip.includes("cel")||!PF.cel||r.cel===PF.cel)&&(!PF.tipo||(PF.tipo==="rep"?r.rp:PF.tipo==="amo"?r.amo:(!r.rp&&!r.amo)))&&(!q||(r.mod+" "+r.con+" "+r.tm+" "+r.ped+" "+r.dst+" "+r.ord).toUpperCase().includes(q))&&(skip.includes("until")||!PF.until||!r.sem||r.sem<=PF.until));
 }
 function agg(rows,kf){
  const m=new Map();
@@ -1675,9 +1921,9 @@ function agg(rows,kf){
 const pctOf=o=>o.prog>0?Math.round(o.pro/o.prog*100):0,pcls=p=>p>=90?"ok":p>=60?"wn":"er";
 function niceStep(v){const p=Math.pow(10,Math.floor(Math.log10(v||1))),n=v/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
 function dual(o,mx){const a=mx?Math.max(0,o.pro)/mx*100:0,b=mx?Math.max(0,o.falta)/mx*100:0;return`<div class="dual" style="width:100%"><i style="width:${a}%;background:var(--s1)"></i><i style="width:${b}%;background:var(--s2)"></i></div>`}
-function setPF(k,v){PF[k]=(PF[k]===v&&k!=="tipo")?(typeof v==="number"?0:""):v;syncPF();drawProd()}
-function clearPF(){PF.sem=0;PF.tm="";PF.mod="";PF.tipo="";PF.cel="";PF.q="";syncPF();drawProd()}
-function syncPF(){$("pfSem").value=String(PF.sem);$("pfTm").value=PF.tm;$("pfMod").value=PF.mod;$("pfTipo").value=PF.tipo;$("pfCel").value=PF.cel;$("pfQ").value=PF.q}
+function setPF(k,v){if(k==="until"&&v&&PF.sem&&PF.sem>v)PF.sem=0;PF[k]=(PF[k]===v&&k!=="tipo")?(typeof v==="number"?0:""):v;syncPF();drawProd()}
+function clearPF(){PF.sem=0;PF.until=0;PF.tm="";PF.mod="";PF.tipo="";PF.cel="";PF.q="";syncPF();drawProd()}
+function syncPF(){$("pfSem").value=String(PF.sem);const pu=$("pfUntil");if(pu)pu.value=String(PF.until||0);$("pfTm").value=PF.tm;$("pfMod").value=PF.mod;$("pfTipo").value=PF.tipo;$("pfCel").value=PF.cel;$("pfQ").value=PF.q}
 function setQ(q){PF.q=PF.q===q?"":q;syncPF();drawProd()}
 function setPV(v){PV=v;["ped","det"].forEach(x=>$("pv-"+x).classList.toggle("on",x===v));drawProd()}
 function setWV(v){WV=v;["chart","table"].forEach(x=>$("wv-"+x).classList.toggle("on",x===v));drawProd()}
@@ -1693,6 +1939,9 @@ function fillProdFilters(all){
   $("pfTm").innerHTML=`<option value="">Todos</option>`+tms.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
   $("pfMod").innerHTML=`<option value="">Todos</option>`+mods.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("");
   $("pfCel").innerHTML=`<option value="">Todas</option>`+cels.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  const uw=[...new Set(all.map(r=>r.sem).filter(Boolean))].sort((a,b)=>a-b);
+  $("pfUntil").innerHTML=`<option value="0">Todas</option>`+uw.map(w=>`<option value="${w}">Até ${wkLabel(w)}</option>`).join("");
+  if(PF.until&&!uw.includes(PF.until))PF.until=0;
   const iw=isoWeek(new Date()),defW=MAXW>=190000?iw.y*100+iw.w:iw.w,cands=new Set([...WEEKS,defW,cw].filter(Boolean));
   if(MAXW>=190000){for(let w=1;w<=53;w++)cands.add(iw.y*100+w)}
   $("pfCur").innerHTML=[...cands].sort((a,b)=>a-b).map(w=>`<option value="${w}"${w===cw?" selected":""}>${wkLabel(w)}${w===defW?" (hoje)":""}</option>`).join("");
@@ -1705,7 +1954,7 @@ function weekSvg(A,CW){
  const mx=Math.max(...A.map(o=>WM==="sd"?Math.max(0,o.falta):o.prog),1),st=niceStep(mx/4),top=Math.ceil(mx/st)*st,y=v=>pt+ih*(1-v/top),cw=(W-pl-pr)/n,bw=Math.min(42,cw*.62),rt=(x,yy,w,h,r)=>{r=Math.min(r,h,w/2);return`M${x},${yy+h}V${yy+r}Q${x},${yy} ${x+r},${yy}H${x+w-r}Q${x+w},${yy} ${x+w},${yy+r}V${yy+h}Z`};
  let g="",b="";for(let v=0;v<=top+1e-9;v+=st)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#263348" stroke-width="1" ${v?'stroke-dasharray="2 4"':""}/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${fm0(v)}</text>`;
  A.forEach((o,i)=>{
-  const cx=pl+cw*i+cw/2,x=cx-bw/2,sel=PF.sem&&PF.sem===o.k,dim=PF.sem&&!sel?.35:1,isLate=o.k&&o.k<=CW;
+  const cx=pl+cw*i+cw/2,x=cx-bw/2,sel=PF.sem&&PF.sem===o.k,dim=PF.sem&&!sel?.35:1,isLate=o.k&&o.k<CW;
   const tipx=`${wkLabel(o.k)} · ${FBN()}\nSaldo aberto: ${fm0(o.falta)} (${fm1(o.ds)} dias)\nProduzido: ${fm0(o.pro)} (${pctOf(o)}%)\nQtd. pedida: ${fm0(o.prog)}\nReposição: ${fm0(o.rp)} · Amostra: ${fm0(o.amo)}`;
   b+=`<g opacity="${dim}">`;if(sel)b+=`<rect x="${x-3}" y="${pt}" width="${bw+6}" height="${ih}" rx="6" fill="rgba(56,189,248,.10)" stroke="rgba(56,189,248,.45)"/>`;
   const hp=ih*Math.max(0,o.pro)/top,hf=ih*Math.max(0,o.falta)/top,yp=pt+ih-hp,yf=yp-hf-(hp>0&&hf>0?2:0);
@@ -1822,10 +2071,13 @@ function openM(k){MODE=k;$("md").classList.remove("hid");clearMx();$("mok").text
 function baixarSinc(){const l=(LINK_SINCRONISMO||"").trim();if(!l){showToast("Defina LINK_SINCRONISMO.",5500);return}const m=l.match(/\/d\/([\w-]+)/)||l.match(/[?&]id=([\w-]+)/);window.open(m?"https://drive.google.com/uc?export=download&id="+m[1]:l,"_blank")}
 function closeM(){$("md").classList.add("hid")}
 function htmlToTsv(html){const doc=new DOMParser().parseFromString(html,"text/html"),rows=[...doc.querySelectorAll("tr")];return rows.length?rows.map(tr=>[...tr.querySelectorAll("td,th")].map(td=>td.textContent.replace(/\s+/g," ").trim()).join("\t")).join("\n"):(doc.body?doc.body.innerText||doc.body.textContent||"":"")}
-function processTxt(t){
+async function processTxt(t){
  if(!t){PA=[];$("ms").textContent="";$("mok").disabled=true;return}
  const t0=performance.now(),L=t.split(/\r\n|\r|\n/).filter(l=>l.trim());
- PA=MODE=="b346"?parse346(t,L):parseConf(t);
+ $("ms").innerHTML=`<span class="spin"></span>Lendo ${L.length.toLocaleString("pt-BR")} linhas…`;
+ $("mok").disabled=true;
+ await new Promise(r=>setTimeout(r,0));
+ PA=MODE=="b346"?await parse346(t,L,p=>{$("ms").innerHTML=`<span class="spin"></span>Lendo ${L.length.toLocaleString("pt-BR")} linhas… ${Math.round(p*100)}%`}):parseConf(t);
  if(PA.length){
   let extra="";
   if(MODE=="b346"){const w=PA.map(x=>x.sem).filter(Boolean);extra=`<div style="margin-top:6px;padding:8px 10px;background:var(--bg);border:1px solid var(--bd);border-radius:7px;line-height:1.55"><b>Conferência Base 346 (${B346_META.rawRows.toLocaleString("pt-BR")} linhas):</b><br>• <b>PRE FORMA:</b> ${B346_META.nP} lin. · Saldo <b style="color:var(--ac)">${fm0(B346_META.sdP)}</b> (${fm1(B346_META.dsP)}d)<br>• <b>PRÉ INJETADA:</b> ${B346_META.nI} lin. · Saldo <b style="color:var(--inj-tx)">${fm0(B346_META.sdI)}</b><br>• <b>PRENSA EVA:</b> ${B346_META.nC} lin. · Saldo <b style="color:#fb923c">${fm0(B346_META.sdC)}</b> (${fm1(B346_META.dsC)}d)<br>• <b>Reposições:</b> ${fm0(B346_META.repSd)} · <b>Amostras (604/619):</b> ${fm0(B346_META.amoSd)} · <b>Com Cor/DN:</b> ${B346_META.corRows.toLocaleString("pt-BR")} lin. · <b>Sem:</b> ${w.length?wkLabel(Math.min(...w))+" a "+wkLabel(Math.max(...w)):"-"}</div>`}
@@ -1833,7 +2085,7 @@ function processTxt(t){
  }else $("ms").textContent=`⚠ ${L.length} linhas não reconhecidas.`;
  $("mok").disabled=!PA.length;
 }
-function ingestPasted(t){RAW_PASTE=t;IS_PREVIEW=true;$("ms").innerHTML=`<span class="spin"></span>Lendo…`;$("mok").disabled=true;requestAnimationFrame(()=>setTimeout(()=>{try{processTxt(t);const L=t.split(/\r\n|\r|\n/),mx=$("mx");mx.value=L.slice(0,5).join("\n")+(L.length>5?`\n... (+${L.length-5} linhas)`:"");mx.readOnly=L.length>5}catch(err){IS_PREVIEW=false;$("mx").readOnly=false;$("ms").textContent="Erro: "+err.message}},0))}
+function ingestPasted(t){RAW_PASTE=t;IS_PREVIEW=true;$("ms").innerHTML=`<span class="spin"></span>Lendo…`;$("mok").disabled=true;requestAnimationFrame(()=>setTimeout(()=>{try{processTxt(t).catch(err=>{IS_PREVIEW=false;$("mx").readOnly=false;$("ms").textContent="Erro: "+err.message});const L=t.split(/\r\n|\r|\n/),mx=$("mx");mx.value=L.slice(0,5).join("\n")+(L.length>5?`\n... (+${L.length-5} linhas)`:"");mx.readOnly=L.length>5}catch(err){IS_PREVIEW=false;$("mx").readOnly=false;$("ms").textContent="Erro: "+err.message}},0))}
 window.addEventListener("paste",e=>{if($("md").classList.contains("hid"))return;const cb=e.clipboardData||window.clipboardData;if(!cb)return;e.preventDefault();let t=cb.getData("text/plain")||cb.getData("text")||"";if(!t){const h=cb.getData("text/html");if(h)t=htmlToTsv(h)}if(t)ingestPasted(t)});
 async function pasteBtn(){try{const t=await navigator.clipboard.readText();if(t)ingestPasted(t)}catch(e){$("mx").focus()}}
 function prev(){if(IS_PREVIEW)return;RAW_PASTE=$("mx").value;processTxt(RAW_PASTE)}
@@ -1859,7 +2111,7 @@ function pzConfList(cmp,sd,ru){return getCellsGrouped().map(g=>{const rows=Objec
 const pzPreCards=(c,s)=>pzPreList(c,s).map(x=>x.h).join(""),pzConfCards=(c,s)=>pzConfList(c,s).map(x=>x.h).join("");
 function pzPaginate(items,bf,br){const pg=[[]];let used=0,cap=bf;items.forEach(it=>{if(used+it.u>cap&&pg[pg.length-1].length){pg.push([]);used=0;cap=br}pg[pg.length-1].push(it.h);used+=it.u});return pg}
 function pzCounts(){const P={ok:0,wn:0,er:0,used:0,tot:0};activeEsts().forEach(e=>{P.tot+=2;[[e.m1,e.t1],[e.m2,e.t2]].forEach(([m,t])=>{if(m&&t){P.used++;const c=clsPre(m,t);if(c)P[c]++}})});const C={ok:0,wn:0,er:0,tot:0};(D.c.itens||[]).forEach(r=>{C.tot++;C[clsConf(r.mod,r.tm)||"er"]++});return{P,C}}
-function pzSum(mode){const{P,C}=pzCounts(),k=(l,v)=>`<div class="pz-k"><b>${v}</b>${l}</div>`,cov=C.tot?Math.round(C.ok/C.tot*100):0,furos=[...CS].filter(x=>!PS.has(x)).length;let h="";if(mode!=="conf")h+=k("posições Pré",`${P.used}/${P.tot}`)+(CS.size?k("✔ sinc.",P.ok)+k("⚠ TM diff",P.wn)+k("✖ s/ Conf",P.er):"");if(mode!=="pre"&&C.tot)h+=k("mtz Conf",C.tot)+k("✔ c/ Pré",C.ok)+k("⚠ TM diff",P.wn)+k("✖ s/ Pré",C.er);if(mode==="cmp"&&C.tot)h+=k("cobertura",cov+"%")+k("furos",furos);return`<div class="pz-sum">${h}</div>`}
+function pzSum(mode){const{P,C}=pzCounts(),k=(l,v)=>`<div class="pz-k"><b>${v}</b>${l}</div>`,cov=C.tot?Math.round(C.ok/C.tot*100):0,furos=[...CS].filter(x=>!PS.has(x)).length;let h="";if(mode!=="conf")h+=k("posições Pré",`${P.used}/${P.tot}`)+(CS.size?k("✔ sinc.",P.ok)+k("⚠ TM diff",P.wn)+k("✖ s/ Conf",P.er):"");if(mode!=="pre"&&C.tot)h+=k("mtz Conf",C.tot)+k("✔ c/ Pré",C.ok)+k("⚠ TM diff",C.wn)+k("✖ s/ Pré",C.er);if(mode==="cmp"&&C.tot)h+=k("cobertura",cov+"%")+k("furos",furos);return`<div class="pz-sum">${h}</div>`}
 function pzHead(title,sub){const now=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}),fts=x=>x&&x.ts?new Date(x.ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";return`<div class="pz-hd"><div><div class="pz-tt">${title}</div><div class="pz-sb">${sub}</div></div><div class="pz-meta">Impresso: <b>${now}</b><br>${MAXW?"Base 346: <b>"+rng()+"</b> · "+fts(D.b):"Base 346 não importada"}<br>Conf: ${fts(D.c)}</div></div>`}
 const PZ_LEG=`<div class="pz-leg"><span><i style="background:#d8f5e6;border-color:#4cae7e">✔</i>Sincronizado</span><span><i style="background:#fdefc3;border-color:#d9a21b">⚠</i>TM diff</span><span><i style="background:#fbdcdc;border-color:#d05555">✖</i>Sem par</span></div>`;
 function pzPend(){if(!CS.size)return"";const items=Object.entries(R).map(([k,r])=>({k,m:r.m,t:r.t,p:PC[k]||0,c:CC[k]||0,x:E[k]||{sd:0,w:0,rp:0}})),fu=items.filter(r=>r.c>0&&r.p===0).sort((a,b)=>(b.x.rp-a.x.rp)||(b.c-a.c)||(b.x.sd-a.x.sd)).slice(0,40),pu=items.filter(r=>r.p>0&&r.c===0).sort((a,b)=>b.p-a.p).slice(0,40),row=(r,w)=>`<tr><td><b>${esc(r.m)}</b></td><td><b>${esc(r.t)}</b></td><td>${w}</td><td>${r.x.sd>0?fm(r.x.sd):"—"}</td><td>${r.x.w?wkLabel(r.x.w):"—"}</td></tr>`;return`<div class="pz-pend"><div class="pz-h2">✖ Furos: no Conformado SEM Pré (${fu.length})</div><table class="pz-pt"><thead><tr><th>Modelo</th><th>TM</th><th>Células</th><th>Saldo</th><th>Sem.</th></tr></thead><tbody>${fu.map(r=>row(r,"Cél. "+[...(CONF_CEL[r.k]||[])].sort().join(", "))).join("")||`<tr><td colspan="5">Nenhum ✔</td></tr>`}</tbody></table><div class="pz-h2">Pulmão: na Pré SEM Conf (${pu.length})</div><table class="pz-pt"><thead><tr><th>Modelo</th><th>TM</th><th>Máquinas</th><th>Saldo</th><th>Sem.</th></tr></thead><tbody>${pu.map(r=>row(r,esc((PRE_LOC[r.k]||[]).join(", ")))).join("")||`<tr><td colspan="5">Nenhum ✔</td></tr>`}</tbody></table></div>`}
@@ -2088,7 +2340,18 @@ function setSqZoom(delta){
  saveSqCfgLocal();refreshCalUi();drawSeq();
 }
 function setPoolSide(v){SQ_CFG.poolSide=v;saveSqCfgLocal();if(!POOL_OPEN)togglePoolTray(true);drawSeq()}
-
+function deb(key,fn,ms){clearTimeout(deb._[key]);deb._[key]=setTimeout(fn,ms||180)}deb._={};
+function setPoolGroup(v){SQ_CFG.poolGroup=v;saveSqCfgLocal();if(!POOL_OPEN)togglePoolTray(true);drawSeq()}
+function renderPoolGroups(items,total,CW,pxd){
+ if(!items.length)return`<span class="sm">Todas as ordens couberam na grade ✔</span>`;
+ const more=total>items.length?`<span class="sm" style="padding:6px;grid-column:1/-1">+${total-items.length} ordens ocultas (a tela mostra até 120)</span>`:"";
+ const g=SQ_CFG.poolGroup||"lote";
+ if(g==="lote")return items.map(x=>sqBlock(x,null,CW,false,pxd)).join("")+more;
+ const gm=new Map();
+ items.forEach(x=>{const k=g==="sem"?(x.o.sem?wkLabel(x.o.sem):"Sem semana"):g==="cor"?(x.o.cor||"Sem cor"):g==="mod"?(x.o.mn||x.o.mod||"S/ modelo"):(x.o.tm||"S/TM");if(!gm.has(k))gm.set(k,{sem:x.o.sem||0,items:[]});gm.get(k).items.push(x)});
+ const keys=[...gm.keys()].sort((a,b)=>g==="sem"?(gm.get(a).sem||9e9)-(gm.get(b).sem||9e9):a.localeCompare(b,"pt-BR"));
+ return keys.map(k=>{const xs=gm.get(k).items,tot=xs.reduce((a,x)=>a+x.o.falta,0),mods=new Set(xs.map(x=>x.o.mn)).size;return`<div class="sq-pool-grp"><div class="sq-pool-grp-hd"><b>${esc(k)}</b><span class="pill nu">${xs.length} ${xs.length===1?"lote":"lotes"} · ${fm0(tot)}p · ${mods} modelo${mods===1?"":"s"}</span></div><div class="sq-pool-grp-bd">${xs.map(x=>sqBlock(x,null,CW,false,pxd)).join("")}</div></div>`}).join("")+more;
+}
 function seqSlots(side){
  const out=[];
  if(side==="C"){
@@ -2160,7 +2423,7 @@ function seqOrders(side,viewMode,preSupMap){
   const semsArr=[...o.sems].sort((a,b)=>a-b);
   o.dias=o.diasBase/(eff/100);
   o.ped=o.peds.size===1?[...o.peds][0]:(o.peds.size?o.peds.size+" pedidos":"s/ lote");
-  o.cor=o.cors.size===1?[...o.cors][0]:(o.cors.size?o.cors.size+" cores":"");
+  o.cor=[...o.cors].sort((a,b)=>String(a).localeCompare(String(b),"pt-BR",{numeric:true})).join(" · ");
   o.semLbl=!semsArr.length?"s/sem":semsArr.length===1?wkLabel(semsArr[0]).replace("Sem ","S"):wkLabel(semsArr[0]).replace("Sem ","S")+"→"+wkLabel(semsArr[semsArr.length-1]).replace("Sem ","");
   o.pw=side==="C"?(o.sem||9e9):(o.need?shiftW(o.need,-lead):1e8+(o.sem||0));
   return o;
@@ -2358,8 +2621,8 @@ function renderSideColumn(M,side,celFilter,lim,pxd){
  const C=side==="C",CW=M.CW,by={};
  M.slots.forEach(s=>{if(celFilter&&String(s.cel)!==celFilter)return;(by[s.cel]=by[s.cel]||[]).push(s)});
  return Object.keys(by).sort(numc).map(c=>{
-  const L=by[c],ld=L.reduce((a,s)=>a+s.load,0),filled=L.filter(s=>s.q.length>0).length;
-  return`<div class="scard sq-cel"><h4><span>${C?"Célula":"Máquina"} ${esc(c)}</span><span class="sm">${filled}/${L.length} com ordem · ${fm1(ld)}d / ${fm1(L.length*lim)}d</span></h4>${L.map(s=>`<div class="sq-sl"><div class="hd"><b>Est ${esc(s.est)} · ${C?"Mtz "+esc(s.mtz):"P"+s.mtz}</b>hoje: ${s.mod?esc(s.mod)+" "+esc(s.tm):"livre"}<br>fila: <b>${fm1(s.load)}d</b> / ${fm1(lim)}d</div><div class="sq-q" data-s="${esc(s.id)}" style="--wk:${Math.max(40,lim*pxd-1)}px">${s.q.map((x,i)=>sqBlock(x,s,CW,(i?s.q[i-1].o.k:s.k)!==x.o.k,pxd)).join("")||'<span class="sm" style="padding:8px">livre — arraste uma ordem aqui</span>'}</div></div>`).join("")}</div>`;
+  const L=by[c];
+  return`<div class="scard sq-cel"><h4><span>${C?"Célula":"Máquina"} ${esc(c)}</span></h4>${L.map(s=>`<div class="sq-sl"><div class="hd"><b>Est ${esc(s.est)} · ${C?"Mtz "+esc(s.mtz):"P"+s.mtz}</b>hoje: ${s.mod?esc(s.mod)+" "+esc(s.tm):"livre"}<br>fila: <b>${fm1(s.load)}d</b> / ${fm1(lim)}d</div><div class="sq-q" data-s="${esc(s.id)}" style="--wk:${Math.max(40,lim*pxd-1)}px">${s.q.map((x,i)=>sqBlock(x,s,CW,(i?s.q[i-1].o.k:s.k)!==x.o.k,pxd)).join("")||'<span class="sm" style="padding:8px">livre — arraste uma ordem aqui</span>'}</div></div>`).join("")}</div>`;
  }).join("")||`<div class="note">Sem posições ${C?"no Conformado":"na Pré-forma"} para este filtro.</div>`;
 }
 
@@ -2377,15 +2640,17 @@ function drawSeq(){
  if($("btnSqExpP"))$("btnSqExpP").textContent=SQ_CFG.sideMode==="P"?"Restaurar":"Expandir";
  if($("btnSqExpC"))$("btnSqExpC").textContent=SQ_CFG.sideMode==="C"?"Restaurar":"Expandir";
 
- const allCels=[...new Set([...MP.slots.map(s=>String(s.cel)),...MC.slots.map(s=>String(s.cel))])].sort(numc);
- const sel=$("sqCel"),cur=sel.value;
- sel.innerHTML=`<option value="">Todas máq./cél. (${allCels.length})</option>`+allCels.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
- sel.value=allCels.includes(cur)?cur:"";
+ const allCelsP=[...new Set(MP.slots.map(s=>String(s.cel)))].sort(numc);
+ const allCelsC=[...new Set(MC.slots.map(s=>String(s.cel)))].sort(numc);
+ const selP=$("sqCelP"),curP=selP.value;
+ selP.innerHTML=`<option value="">Todas as máq. (${allCelsP.length})</option>`+allCelsP.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+ selP.value=allCelsP.includes(curP)?curP:"";
+ const selC=$("sqCelC"),curC=selC.value;
+ selC.innerHTML=`<option value="">Todas as cél. (${allCelsC.length})</option>`+allCelsC.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+ selC.value=allCelsC.includes(curC)?curC:"";
 
  const occ=M=>{const f=M.slots.filter(s=>s.q.length>0).length,t=M.slots.length,tot=M.slots.reduce((a,s)=>a+s.q.reduce((b,x)=>b+x.o.falta,0),0);let sw=0,late=0;M.slots.forEach(s=>s.q.forEach((x,i)=>{if((i?s.q[i-1].o.k:s.k)!==x.o.k)sw++;if(x.o.sem&&x.o.sem<=CW)late++}));return{f,t,pct:t?Math.round(f/t*100):0,tot,sw,late}};
  const oP=occ(MP),oC=occ(MC);
- $("sqOccP").textContent=`${oP.f}/${oP.t} pos. (${oP.pct}%) · ${fm0(oP.tot)}p`;
- $("sqOccC").textContent=`${oC.f}/${oC.t} mtz (${oC.pct}%) · ${fm0(oC.tot)}p`;
 
  const hasAnyCor=BR.some(r=>!!r.cor),warnEl=$("sqWarn");
  if(warnEl){
@@ -2402,14 +2667,15 @@ function drawSeq(){
   K("EVA Conformado",`${oC.f}/${oC.t} (${oC.pct}%)`,`${fm0(oC.tot)}p · Efic. ${SQ_CFG.effC}% · ${oC.sw} tr.`,oC.pct>=90?"var(--ok-tx)":"var(--wn-tx)")+
   K("Atendimento Pré → Conf",A.pct+"%",`${fm0(A.served)} de ${fm0(A.need)} pares (${A.lead} sem. antes)`,atCol(A.pct));
 
- $("sqLeg").innerHTML=`<div class="sq-leg"><span style="background:#e11d48">Atraso</span><span style="background:#0891b2">Futuro</span><span style="background:#9333ea">Reposição</span><span style="background:#ca8a04">Amostra (604/619)</span><span style="border:1.5px dashed #fde047;color:#fde047">Manual</span><span style="box-shadow:inset 0 0 0 2px #f59e0b;color:#f59e0b">Troca matriz</span><b class="sm" style="margin-left:auto">Agrupado por: ${{sem:"Semana",ped:"Pedido",tam:"Tamanho",cor:"Cor (DN)"}[SQ_CFG.view]} · Zoom ${SQ_CFG.zoom}% (Scroll sobre a fila)</b></div>`;
+ $("sqLeg").innerHTML=`<div class="sq-leg"><span style="background:#e11d48">Atraso</span><span style="background:#0891b2">Futuro</span><span style="background:#9333ea">Reposição</span><span style="background:#ca8a04">Amostra (604/619)</span><span class="lg-man">Manual</span><span class="lg-sw">Troca matriz</span><b class="sm" style="margin-left:auto">Agrupado por: ${{sem:"Semana",ped:"Pedido",tam:"Tamanho",cor:"Cor (DN)"}[SQ_CFG.view]} · Zoom ${SQ_CFG.zoom}% (Scroll sobre a fila)</b></div>`;
 
  const poolAll=[...MP.pool,...MC.pool].filter(x=>SQ_CFG.poolSide==="all"||x.o.side===SQ_CFG.poolSide);
  $("sqPoolCnt").textContent=`${poolAll.length} (${MP.pool.length} Pré · ${MC.pool.length} Conf)`;
- $("sqPool").innerHTML=poolAll.slice(0,120).map(x=>sqBlock(x,null,CW,false,pxd)).join("")||`<span class="sm">Todas as ordens couberam na grade ✔</span>`;
+ const pg=$("sqPoolGroup");if(pg)pg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===(SQ_CFG.poolGroup||"lote")));
+ $("sqPool").innerHTML=renderPoolGroups(poolAll.slice(0,120),poolAll.length,CW,pxd);
 
- boxP.innerHTML=renderSideColumn(MP,"P",sel.value,lim,pxd);
- boxC.innerHTML=renderSideColumn(MC,"C",sel.value,lim,pxd);
+ boxP.innerHTML=renderSideColumn(MP,"P",selP.value,lim,pxd);
+ boxC.innerHTML=renderSideColumn(MC,"C",selC.value,lim,pxd);
  addRuler(lim,pxd);
 }
 
@@ -2448,7 +2714,7 @@ document.addEventListener("dragend",()=>{SQD=null;document.querySelectorAll(".ov
 function serveGroup(pre,con,lead,dpw){
  let cum=0,served=0;
  const del=T=>pre.reduce((a,p)=>{const d=p.t1-p.t0,f=d>0?Math.max(0,Math.min(1,(T-p.t0)/d)):(T>=p.t1?1:0);return a+p.f*f},0);
- con.slice().sort((a,b)=>a.t0-b.t0).forEach(c=>{const checkT=lead>0?(c.t0+lead*dpw):c.t1,sup=del(checkT);served+=Math.max(0,Math.min(c.f,sup-cum));cum+=c.f});
+ con.slice().sort((a,b)=>a.t0-b.t0).forEach(c=>{const checkT=c.t0-lead*dpw,sup=del(checkT);served+=Math.max(0,Math.min(c.f,sup-cum));cum+=c.f});
  return{need:cum,served};
 }
 function atend(MP,MC){
@@ -2586,7 +2852,10 @@ function drawPlanta(){
 /* ================= IMPRESSÕES A4 ================= */
 const sideNm=sd=>sd==="P"?"PRÉ-FORMA":"CONFORMADO";
 function printSeq(side){
- const M=seqModelFor(side),C=side==="C",CW=curWk(),by={};M.slots.forEach(s=>{(by[s.cel]=by[s.cel]||[]).push(s)});
+ const M=seqModelFor(side),C=side==="C",CW=curWk(),by={};
+ const sqF=side==="C"?($("sqCelC")&&$("sqCelC").value):($("sqCelP")&&$("sqCelP").value);
+ if(sqF)M.slots=M.slots.filter(s=>String(s.cel)===sqF);
+ M.slots.forEach(s=>{(by[s.cel]=by[s.cel]||[]).push(s)});
  const eff=C?SQ_CFG.effC:SQ_CFG.effP,cal=calcHorDays();
  const html=pzHead("PLANO DE PRENSA · "+sideNm(side),`${cal.label} (${fm2(cal.days)}d) · Efic. ${eff}% · Agrupado por: ${SQ_CFG.view}`)+Object.keys(by).sort(numc).map(c=>`<table class="pq"><caption>${C?"Célula":"Máquina"} ${esc(c)}</caption><thead><tr><th style="width:24mm">Est · ${C?"Mtz":"Posto"}</th><th style="width:34mm">Hoje</th><th>Sequência (1º, 2º, 3º…) · semana · modelo · TM · cor · pares · dias</th></tr></thead><tbody>${by[c].map(s=>{let t=0;return`<tr><td><b>${esc(s.est)} · ${C?esc(s.mtz):"P"+esc(s.mtz)}</b></td><td>${s.mod?esc(s.mod)+" "+esc(s.tm):"livre"}</td><td>${s.q.map((x,i)=>{const o=x.o,a=t;t+=o.dias;return`<span class="pqc ${o.amo?"amo":o.rp?"rp":(o.sem&&o.sem<=CW?"late":"")} ${(i?s.q[i-1].o.k:s.k)!==o.k?"sw":""}"><b>${i+1}º</b> ${o.semLbl} · ${esc(o.mod)} ${esc(o.tm)}${o.cor?" · "+esc(o.cor):""}${o.amo?" [AMOSTRA]":""} · ${fm0(o.falta)}p · ${fm1(a)}→${fm1(t)}d</span>`}).join("")||"—"}</td></tr>`}).join("")}</tbody></table>`).join("");
  printHtml(html,"landscape");
@@ -2611,6 +2880,9 @@ function mxPrint(cel){
 }
 
 /* Inicialização */
+applyTheme();
+bootSet(10,"Conectando ao banco…");
+initRole();
 refreshCalUi();
 applyViewState();
 recalc(true);
