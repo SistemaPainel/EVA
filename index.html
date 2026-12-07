@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>EVA Sync 346 · Chão de Fábrica · Plano de Prensa</title>
+<title>E.V.A · Chão de Fábrica · Plano de Prensa</title>
 <style id="pgStyle">@page{size:A4 landscape;margin:8mm}
 body.vm-cmp .prog-col{display:none!important}
 body.vm-cmp .can-split{grid-template-columns:minmax(0,1fr)!important}
@@ -584,14 +584,14 @@ body.theme-light .sq-leg .lg-sw{box-shadow:inset 0 0 0 2px #D97706;color:#B45309
 
 <body>
 
-<div id="bootLoad"><div class="bl-card"><div class="bl-logo">346</div><div class="bl-tt">EVA Sync 346</div><div class="bl-bar"><i id="blFill"></i></div><div class="bl-tx" id="blTx">Conectando ao banco…</div></div></div>
+<div id="bootLoad"><div class="bl-card"><div class="bl-logo">346</div><div class="bl-tt">E.V.A SYNC</div><div class="bl-bar"><i id="blFill"></i></div><div class="bl-tx" id="blTx">Conectando ao banco…</div></div></div>
 
 <div id="gate">
  <div class="gate-wrap">
   <div class="gate-card">
    <div class="gate-head">
     <div class="gate-logo">346</div>
-    <h1>EVA Sync 346</h1>
+    <h1>E.V.A SYNC</h1>
     <p>Chão de fábrica · Plano de prensa · Programação · Carteira</p>
    </div>
    <div class="gate-list">
@@ -616,7 +616,7 @@ body.theme-light .sq-leg .lg-sw{box-shadow:inset 0 0 0 2px #D97706;color:#B45309
 </div>
 
 <header>
- <div class="brand"><div class="brand-ic">346</div><div><div class="brand-tt">EVA SYNC 346 · CHÃO DE FÁBRICA</div><div class="brand-sb">Pré-forma × EVA Conformado · Plano de Prensa &amp; Programação</div></div></div>
+ <div class="brand"><div class="brand-ic">346</div><div><div class="brand-tt">E.V.A SYNC · CHÃO DE FÁBRICA</div><div class="brand-sb">Pré-forma × EVA Conformado · Plano de Prensa &amp; Programação</div></div></div>
  <div class="tabs">
   <button id="t0" class="on" onclick="tab(0)"><span class="l-long">Chão de Fábrica</span><span class="l-short">Fábrica</span></button>
   <button id="t5" onclick="tab(5)"><span class="l-long">Plano de Prensa</span><span class="l-short">Prensa</span></button>
@@ -2116,7 +2116,7 @@ function pzHead(title,sub){const now=new Date().toLocaleString("pt-BR",{dateStyl
 const PZ_LEG=`<div class="pz-leg"><span><i style="background:#d8f5e6;border-color:#4cae7e">✔</i>Sincronizado</span><span><i style="background:#fdefc3;border-color:#d9a21b">⚠</i>TM diff</span><span><i style="background:#fbdcdc;border-color:#d05555">✖</i>Sem par</span></div>`;
 function pzPend(){if(!CS.size)return"";const items=Object.entries(R).map(([k,r])=>({k,m:r.m,t:r.t,p:PC[k]||0,c:CC[k]||0,x:E[k]||{sd:0,w:0,rp:0}})),fu=items.filter(r=>r.c>0&&r.p===0).sort((a,b)=>(b.x.rp-a.x.rp)||(b.c-a.c)||(b.x.sd-a.x.sd)).slice(0,40),pu=items.filter(r=>r.p>0&&r.c===0).sort((a,b)=>b.p-a.p).slice(0,40),row=(r,w)=>`<tr><td><b>${esc(r.m)}</b></td><td><b>${esc(r.t)}</b></td><td>${w}</td><td>${r.x.sd>0?fm(r.x.sd):"—"}</td><td>${r.x.w?wkLabel(r.x.w):"—"}</td></tr>`;return`<div class="pz-pend"><div class="pz-h2">✖ Furos: no Conformado SEM Pré (${fu.length})</div><table class="pz-pt"><thead><tr><th>Modelo</th><th>TM</th><th>Células</th><th>Saldo</th><th>Sem.</th></tr></thead><tbody>${fu.map(r=>row(r,"Cél. "+[...(CONF_CEL[r.k]||[])].sort().join(", "))).join("")||`<tr><td colspan="5">Nenhum ✔</td></tr>`}</tbody></table><div class="pz-h2">Pulmão: na Pré SEM Conf (${pu.length})</div><table class="pz-pt"><thead><tr><th>Modelo</th><th>TM</th><th>Máquinas</th><th>Saldo</th><th>Sem.</th></tr></thead><tbody>${pu.map(r=>row(r,esc((PRE_LOC[r.k]||[]).join(", ")))).join("")||`<tr><td colspan="5">Nenhum ✔</td></tr>`}</tbody></table></div>`}
 function buildPrint(mode,ori,sd){
- const land=ori==="landscape",foot=`<div class="pz-ft"><span>EVA Sync 346 · Chão de Fábrica</span><span>Documento operacional</span></div>`,noConf=!(D.c.itens||[]).length;
+ const land=ori==="landscape",foot=`<div class="pz-ft"><span>E.V.A SYNC · Chão de Fábrica</span><span>Documento operacional</span></div>`,noConf=!(D.c.itens||[]).length;
  if(mode==="prog"){
   const rows=D.plan.map((p,i)=>`<tr><td style="text-align:center;font-weight:900">${i+1}</td><td><b>${esc(p.pri)}</b></td><td><b>${esc(p.acao)}</b></td><td><b>${esc(p.mod)}</b></td><td style="text-align:center;font-weight:900">${esc(p.tm)}</td><td>${esc(p.dest)}</td><td style="text-align:center;font-weight:900">${p.qtd}</td><td>${esc(p.obs||"")}</td><td style="width:70px">☐ Feito</td></tr>`).join("")||`<tr><td colspan="9" style="text-align:center;padding:18px">Lista vazia.</td></tr>`;
   return pzHead("LISTA DE SETUP","Pré-forma × Conformado · Base 346")+`<table class="pz-pt"><thead><tr><th>#</th><th>Prioridade</th><th>Ação</th><th>Modelo</th><th>TM</th><th>Máquina / Célula</th><th>Qtd Mtz</th><th>Observação</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`+foot;
